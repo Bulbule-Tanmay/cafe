@@ -2,45 +2,13 @@
 -- Target: Supabase Postgres (Free Tier)
 -- Strict tenant isolation: every tenant table carries restaurant_id uuid not null.
 
--- 1. EXTENSIONS
+-- =========================================================================
+-- 1. EXTENSIONS & SYSTEM TRIGGERS
+-- =========================================================================
 create extension if not exists "uuid-ossp";
 create extension if not exists "pgcrypto";
 
--- 2. HELPER FUNCTIONS FOR SECURITY & ROLES
-create or replace function public.is_super_admin(check_user_id uuid default auth.uid())
-returns boolean
-language sql
-security definer
-stable
-as $$
-  select exists (
-    select 1 from public.memberships
-    where user_id = check_user_id
-      and role = 'super_admin'
-      and is_active = true
-  );
-$$;
-
-create or replace function public.has_restaurant_role(
-  target_restaurant_id uuid,
-  allowed_roles text[],
-  check_user_id uuid default auth.uid()
-)
-returns boolean
-language sql
-security definer
-stable
-as $$
-  select public.is_super_admin(check_user_id) or exists (
-    select 1 from public.memberships
-    where user_id = check_user_id
-      and restaurant_id = target_restaurant_id
-      and role = any(allowed_roles)
-      and is_active = true
-  );
-$$;
-
--- Generic updated_at timestamp trigger
+-- Generic updated_at timestamp trigger function (no table dependencies)
 create or replace function public.handle_updated_at()
 returns trigger as $$
 begin
@@ -49,7 +17,11 @@ begin
 end;
 $$ language plpgsql;
 
--- 3. RESTAURANTS TABLE
+-- =========================================================================
+-- 2. CORE TABLES DDL
+-- =========================================================================
+
+-- 2.1 RESTAURANTS TABLE
 create table if not exists public.restaurants (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -83,7 +55,7 @@ create trigger tr_restaurants_updated_at
   before update on public.restaurants
   for each row execute function public.handle_updated_at();
 
--- 4. MEMBERSHIPS TABLE
+-- 2.2 MEMBERSHIPS TABLE
 create table if not exists public.memberships (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -94,7 +66,7 @@ create table if not exists public.memberships (
   constraint uq_user_restaurant unique (user_id, restaurant_id)
 );
 
--- 5. CATEGORIES TABLE
+-- 2.3 CATEGORIES TABLE
 create table if not exists public.categories (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -109,7 +81,7 @@ create trigger tr_categories_updated_at
   before update on public.categories
   for each row execute function public.handle_updated_at();
 
--- 6. MENU ITEMS TABLE
+-- 2.4 MENU ITEMS TABLE
 create table if not exists public.menu_items (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -132,7 +104,7 @@ create trigger tr_menu_items_updated_at
   before update on public.menu_items
   for each row execute function public.handle_updated_at();
 
--- 7. MODIFIER GROUPS & MODIFIERS
+-- 2.5 MODIFIER GROUPS & MODIFIERS
 create table if not exists public.modifier_groups (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -157,7 +129,7 @@ create table if not exists public.menu_item_modifier_groups (
   primary key (item_id, group_id)
 );
 
--- 8. DINING TABLES
+-- 2.6 DINING TABLES
 create table if not exists public.dining_tables (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -171,7 +143,7 @@ create table if not exists public.dining_tables (
   constraint uq_restaurant_table_slug unique (restaurant_id, slug)
 );
 
--- 9. ORDERS TABLE
+-- 2.7 ORDERS TABLE
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -194,24 +166,7 @@ create table if not exists public.orders (
   completed_at timestamptz
 );
 
--- Daily sequential order number generator per restaurant
-create or replace function public.next_daily_order_no(p_restaurant_id uuid)
-returns text
-language plpgsql
-as $$
-declare
-  v_count integer;
-  v_today_start timestamptz := date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata';
-begin
-  select count(*) + 1 into v_count
-  from public.orders
-  where restaurant_id = p_restaurant_id
-    and created_at >= v_today_start;
-  return lpad(v_count::text, 4, '0');
-end;
-$$;
-
--- 10. ORDER ITEMS TABLE
+-- 2.8 ORDER ITEMS TABLE
 create table if not exists public.order_items (
   id uuid primary key default gen_random_uuid(),
   order_id uuid not null references public.orders(id) on delete cascade,
@@ -225,7 +180,7 @@ create table if not exists public.order_items (
   created_at timestamptz not null default now()
 );
 
--- 11. PAYMENTS TABLE
+-- 2.9 PAYMENTS TABLE
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -237,7 +192,7 @@ create table if not exists public.payments (
   created_at timestamptz not null default now()
 );
 
--- 12. INVENTORY & STOCK
+-- 2.10 INVENTORY ITEMS & MOVEMENTS
 create table if not exists public.inventory_items (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -267,7 +222,7 @@ create table if not exists public.recipes (
   primary key (menu_item_id, inventory_item_id)
 );
 
--- 13. CUSTOMERS (CRM)
+-- 2.11 CUSTOMERS CRM
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -280,7 +235,7 @@ create table if not exists public.customers (
   constraint uq_restaurant_customer_phone unique (restaurant_id, phone)
 );
 
--- 14. SUBSCRIPTION LOG (Manual Owner Payments)
+-- 2.12 SUBSCRIPTION LOG
 create table if not exists public.subscription_log (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -293,7 +248,7 @@ create table if not exists public.subscription_log (
   created_at timestamptz not null default now()
 );
 
--- 15. AUDIT LOG
+-- 2.13 AUDIT LOG
 create table if not exists public.audit_log (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid references public.restaurants(id) on delete cascade,
@@ -305,7 +260,7 @@ create table if not exists public.audit_log (
   created_at timestamptz not null default now()
 );
 
--- 16. CALL WAITER & BILL REQUESTS
+-- 2.14 CALL WAITER REQUESTS
 create table if not exists public.call_waiter_requests (
   id uuid primary key default gen_random_uuid(),
   restaurant_id uuid not null references public.restaurants(id) on delete cascade,
@@ -316,7 +271,61 @@ create table if not exists public.call_waiter_requests (
 );
 
 -- =========================================================================
--- ROW LEVEL SECURITY (RLS) POLICIES
+-- 3. SECURITY & BUSINESS HELPER FUNCTIONS
+-- Defined AFTER tables exist to ensure strict validation succeeds
+-- =========================================================================
+
+create or replace function public.is_super_admin(check_user_id uuid default auth.uid())
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select exists (
+    select 1 from public.memberships
+    where user_id = check_user_id
+      and role = 'super_admin'
+      and is_active = true
+  );
+$$;
+
+create or replace function public.has_restaurant_role(
+  target_restaurant_id uuid,
+  allowed_roles text[],
+  check_user_id uuid default auth.uid()
+)
+returns boolean
+language sql
+security definer
+stable
+as $$
+  select public.is_super_admin(check_user_id) or exists (
+    select 1 from public.memberships
+    where user_id = check_user_id
+      and restaurant_id = target_restaurant_id
+      and role = any(allowed_roles)
+      and is_active = true
+  );
+$$;
+
+create or replace function public.next_daily_order_no(p_restaurant_id uuid)
+returns text
+language plpgsql
+as $$
+declare
+  v_count integer;
+  v_today_start timestamptz := date_trunc('day', now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata';
+begin
+  select count(*) + 1 into v_count
+  from public.orders
+  where restaurant_id = p_restaurant_id
+    and created_at >= v_today_start;
+  return lpad(v_count::text, 4, '0');
+end;
+$$;
+
+-- =========================================================================
+-- 4. ROW LEVEL SECURITY (RLS) POLICIES
 -- =========================================================================
 
 -- Enable RLS on all tables
@@ -339,7 +348,7 @@ alter table public.subscription_log enable row level security;
 alter table public.audit_log enable row level security;
 alter table public.call_waiter_requests enable row level security;
 
--- 1. RESTAURANTS POLICIES
+-- 4.1 RESTAURANTS POLICIES
 create policy "Super admin full access on restaurants"
   on public.restaurants for all
   using (public.is_super_admin(auth.uid()));
@@ -365,7 +374,7 @@ create policy "Owner can update their restaurant"
     public.has_restaurant_role(id, array['owner'], auth.uid())
   );
 
--- 2. MEMBERSHIPS POLICIES
+-- 4.2 MEMBERSHIPS POLICIES
 create policy "Super admin full access on memberships"
   on public.memberships for all
   using (public.is_super_admin(auth.uid()));
@@ -380,7 +389,7 @@ create policy "Restaurant owners can manage staff memberships"
     public.has_restaurant_role(restaurant_id, array['owner'], auth.uid())
   );
 
--- 3. CATEGORIES POLICIES
+-- 4.3 CATEGORIES POLICIES
 create policy "Super admin full access on categories"
   on public.categories for all
   using (public.is_super_admin(auth.uid()));
@@ -401,7 +410,7 @@ create policy "Owner and Manager can manage categories"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager'], auth.uid())
   );
 
--- 4. MENU ITEMS POLICIES
+-- 4.4 MENU ITEMS POLICIES
 create policy "Super admin full access on menu items"
   on public.menu_items for all
   using (public.is_super_admin(auth.uid()));
@@ -428,7 +437,7 @@ create policy "Owner and Manager can insert or delete menu items"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager'], auth.uid())
   );
 
--- 5. MODIFIERS POLICIES
+-- 4.5 MODIFIERS POLICIES
 create policy "Public can view modifier groups"
   on public.modifier_groups for select
   using (true);
@@ -467,7 +476,7 @@ create policy "Staff can manage item modifier links"
     )
   );
 
--- 6. DINING TABLES POLICIES
+-- 4.6 DINING TABLES POLICIES
 create policy "Public can view active tables"
   on public.dining_tables for select
   using (is_active = true and deleted_at is null);
@@ -484,7 +493,7 @@ create policy "Owner and Manager can manage tables"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager'], auth.uid())
   );
 
--- 7. ORDERS POLICIES
+-- 4.7 ORDERS POLICIES
 create policy "Super admin full access on orders"
   on public.orders for all
   using (public.is_super_admin(auth.uid()));
@@ -503,7 +512,7 @@ create policy "Staff can view and update orders"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager', 'cashier', 'waiter'], auth.uid())
   );
 
--- 8. ORDER ITEMS POLICIES
+-- 4.8 ORDER ITEMS POLICIES
 create policy "Public can insert order items"
   on public.order_items for insert
   with check (true);
@@ -522,7 +531,7 @@ create policy "Staff can manage order items"
     )
   );
 
--- 9. PAYMENTS POLICIES
+-- 4.9 PAYMENTS POLICIES
 create policy "Super admin full access on payments"
   on public.payments for all
   using (public.is_super_admin(auth.uid()));
@@ -533,7 +542,7 @@ create policy "Cashier, Manager, Owner can manage payments"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager', 'cashier'], auth.uid())
   );
 
--- 10. INVENTORY POLICIES
+-- 4.10 INVENTORY POLICIES
 create policy "Owner and Manager can manage inventory"
   on public.inventory_items for all
   using (
@@ -556,14 +565,14 @@ create policy "Owner and Manager can manage recipes"
     )
   );
 
--- 11. CUSTOMERS POLICIES
+-- 4.11 CUSTOMERS POLICIES
 create policy "Staff can view and manage customers"
   on public.customers for all
   using (
     public.has_restaurant_role(restaurant_id, array['owner', 'manager', 'cashier', 'waiter'], auth.uid())
   );
 
--- 12. SUBSCRIPTION LOG POLICIES
+-- 4.12 SUBSCRIPTION LOG POLICIES
 create policy "Super admin can manage subscription log"
   on public.subscription_log for all
   using (public.is_super_admin(auth.uid()));
@@ -574,7 +583,7 @@ create policy "Restaurant owner can view subscription log"
     public.has_restaurant_role(restaurant_id, array['owner'], auth.uid())
   );
 
--- 13. AUDIT LOG POLICIES
+-- 4.13 AUDIT LOG POLICIES
 create policy "Super admin can view all audit logs"
   on public.audit_log for select
   using (public.is_super_admin(auth.uid()));
@@ -589,7 +598,7 @@ create policy "Authenticated users can insert audit logs"
   on public.audit_log for insert
   with check (auth.uid() is not null);
 
--- 14. CALL WAITER POLICIES
+-- 4.14 CALL WAITER POLICIES
 create policy "Public can insert call waiter requests"
   on public.call_waiter_requests for insert
   with check (true);
@@ -600,7 +609,29 @@ create policy "Staff can manage call waiter requests"
     public.has_restaurant_role(restaurant_id, array['owner', 'manager', 'cashier', 'waiter'], auth.uid())
   );
 
--- Enable Supabase Realtime for live order tracking
-alter publication supabase_realtime add table public.orders;
-alter publication supabase_realtime add table public.order_items;
-alter publication supabase_realtime add table public.call_waiter_requests;
+-- =========================================================================
+-- 5. REALTIME REPLICATION CONFIGURATION
+-- =========================================================================
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and tablename = 'orders'
+  ) then
+    alter publication supabase_realtime add table public.orders;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and tablename = 'order_items'
+  ) then
+    alter publication supabase_realtime add table public.order_items;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables 
+    where pubname = 'supabase_realtime' and tablename = 'call_waiter_requests'
+  ) then
+    alter publication supabase_realtime add table public.call_waiter_requests;
+  end if;
+end $$;
