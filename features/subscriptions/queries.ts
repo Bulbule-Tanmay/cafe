@@ -1,5 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getRestaurantEntitlement } from "@/lib/auth";
+import { getRazorpaySubscription, calculateSubscriptionTax } from "@/lib/razorpay";
 import {
   RestaurantSubscriptionView,
   SubscriptionRecord,
@@ -10,6 +12,7 @@ import {
 /**
  * Fetches the complete subscription status, current plan, invoices, and entitlement
  * for a restaurant owner.
+ * Automatically reconciles live status with Razorpay if pending/past-due.
  */
 export async function getRestaurantSubscriptionDetails(
   restaurantSlug: string
@@ -83,6 +86,78 @@ export async function getRestaurantSubscriptionDetails(
     };
   }
 
+  // Auto-reconciliation: If restaurant is pending or past_due, verify live Razorpay state
+  let currentPlanStatus = restaurant.plan_status;
+  let currentActiveUntil = restaurant.active_until;
+
+  if (
+    (currentPlanStatus === "pending" || currentPlanStatus === "past_due") &&
+    formattedSub?.razorpay_subscription_id
+  ) {
+    try {
+      const liveData = await getRazorpaySubscription(formattedSub.razorpay_subscription_id);
+      if (liveData?.status === "active") {
+        const admin = createAdminClient();
+        const periodEnd = liveData.current_end
+          ? new Date(liveData.current_end * 1000).toISOString()
+          : new Date(Date.now() + 30 * 86400000).toISOString();
+
+        await admin
+          .from("subscriptions")
+          .update({
+            status: "active",
+            current_period_start: liveData.current_start
+              ? new Date(liveData.current_start * 1000).toISOString()
+              : new Date().toISOString(),
+            current_period_end: periodEnd,
+            last_payment_at: new Date().toISOString(),
+            failure_count: 0,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", formattedSub.id);
+
+        await admin
+          .from("restaurants")
+          .update({
+            plan_status: "active",
+            active_until: periodEnd,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", restaurant.id);
+
+        currentPlanStatus = "active";
+        currentActiveUntil = periodEnd;
+        formattedSub.status = "active";
+        formattedSub.current_period_end = periodEnd;
+
+        // Auto-create initial invoice if missing
+        const { data: invs } = await admin
+          .from("invoices")
+          .select("id")
+          .eq("subscription_id", formattedSub.id);
+
+        if (!invs || invs.length === 0) {
+          const tax = calculateSubscriptionTax(499);
+          const invoiceNo = `INV-CRY-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
+          await admin.from("invoices").insert({
+            restaurant_id: restaurant.id,
+            subscription_id: formattedSub.id,
+            amount: tax.total,
+            base_amount: tax.base,
+            gst_rate: tax.gstRate,
+            cgst: tax.cgst,
+            sgst: tax.sgst,
+            invoice_no: invoiceNo,
+            status: "paid",
+            issued_at: new Date().toISOString(),
+          });
+        }
+      }
+    } catch (reconcileErr) {
+      console.warn("Auto-reconcile notice in getRestaurantSubscriptionDetails:", reconcileErr);
+    }
+  }
+
   // 4. Fetch invoices
   const { data: invoices } = await supabase
     .from("invoices")
@@ -108,15 +183,15 @@ export async function getRestaurantSubscriptionDetails(
     created_at: inv.created_at,
   }));
 
-  const entitlement = getRestaurantEntitlement(restaurant.plan_status);
+  const entitlement = getRestaurantEntitlement(currentPlanStatus);
 
   return {
     restaurant: {
       id: restaurant.id,
       name: restaurant.name,
       slug: restaurant.slug,
-      plan_status: restaurant.plan_status,
-      active_until: restaurant.active_until,
+      plan_status: currentPlanStatus,
+      active_until: currentActiveUntil,
     },
     subscription: formattedSub,
     availablePlans: formattedPlans,

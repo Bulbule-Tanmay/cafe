@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Script from "next/script";
 import { formatINR } from "@/lib/money";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import {
 import {
   createSubscriptionAction,
   verifySubscriptionPaymentAction,
+  syncSubscriptionStatusAction,
   cancelSubscriptionAction,
   resumeSubscriptionAction,
   CheckoutSubscriptionData,
@@ -25,6 +26,8 @@ import {
   ShieldCheck,
   Sparkles,
   Zap,
+  Clock,
+  RefreshCw,
 } from "lucide-react";
 
 interface RazorpayOptions {
@@ -66,9 +69,32 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
   const { restaurant, subscription, invoices, entitlement } = data;
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isRazorpayLoaded, setIsRazorpayLoaded] = useState(false);
+
+  // Slow Mode & Anti-Double-Click Lock
+  const isSubscribingRef = useRef(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  // Cooldown countdown effect
+  useEffect(() => {
+    if (cooldownSeconds <= 0) {
+      isSubscribingRef.current = false;
+      return;
+    }
+    const timer = setInterval(() => {
+      setCooldownSeconds((prev) => {
+        if (prev <= 1) {
+          isSubscribingRef.current = false;
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldownSeconds]);
 
   // Status badge helper
   const renderStatusBadge = () => {
@@ -86,8 +112,15 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
     }
   };
 
-  // Trigger Razorpay Checkout Modal
+  // Trigger Razorpay Checkout Modal with Slow Mode (Anti-Double-Click Protection)
   const handleSubscribe = async (planCode: string = "starter") => {
+    // If slow mode lock is active, drop duplicate clicks immediately
+    if (isSubscribingRef.current || cooldownSeconds > 0 || isLoading) {
+      return;
+    }
+
+    isSubscribingRef.current = true;
+    setCooldownSeconds(10); // 10-second slow mode timer
     setIsLoading(true);
     setErrorMessage(null);
     setSuccessMessage(null);
@@ -138,7 +171,7 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
             }
             setTimeout(() => {
               window.location.reload();
-            }, 2000);
+            }, 1800);
           },
           modal: {
             ondismiss: () => {
@@ -157,6 +190,35 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
       setErrorMessage(
         err instanceof Error ? err.message : "An unexpected error occurred while launching payment."
       );
+    }
+  };
+
+  // Manually check / synchronize payment status with Razorpay
+  const handleSyncStatus = async () => {
+    if (isSyncing) return;
+    setIsSyncing(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      const res = await syncSubscriptionStatusAction(restaurant.slug);
+      setIsSyncing(false);
+
+      if (res.success) {
+        if (res.data?.activated) {
+          setSuccessMessage(res.data.message || "Payment verified! Your restaurant is now active.");
+          setTimeout(() => {
+            window.location.reload();
+          }, 1500);
+        } else {
+          setSuccessMessage(res.data?.message || "Status synced successfully with Razorpay.");
+        }
+      } else {
+        setErrorMessage(res.error || "Failed to synchronize status with Razorpay.");
+      }
+    } catch (err: unknown) {
+      setIsSyncing(false);
+      setErrorMessage(err instanceof Error ? err.message : "Synchronization request failed.");
     }
   };
 
@@ -215,7 +277,7 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
               <div>
                 <p className="text-sm text-danger font-medium">{errorMessage}</p>
                 <p className="text-xs text-danger/80 mt-1">
-                  Ensure your Razorpay test keys are configured and network access is available.
+                  If you have already completed payment on Razorpay, click &ldquo;Check / Sync Payment Status&rdquo; below.
                 </p>
               </div>
             </div>
@@ -235,6 +297,17 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
           </div>
         )}
 
+        {/* Slow Mode Indicator */}
+        {cooldownSeconds > 0 && (
+          <div className="p-3 rounded-[8px] bg-primary/10 border border-primary/20 flex items-center justify-between gap-2 text-xs text-primary font-medium">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 animate-pulse shrink-0" />
+              <span>Slow mode active: Anti-double-click protection is enabled.</span>
+            </div>
+            <span className="font-semibold tabular-nums">Please wait {cooldownSeconds}s</span>
+          </div>
+        )}
+
         {/* Lock Warning Banner if Pending or Expired */}
         {entitlement.warningMessage && (
           <div className="p-5 rounded-[12px] bg-warning/10 border border-warning/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -245,14 +318,33 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
                 <p className="text-xs text-muted mt-0.5">{entitlement.warningMessage}</p>
               </div>
             </div>
-            <button
-              onClick={() => handleSubscribe("starter")}
-              disabled={isLoading || !isRazorpayLoaded}
-              className="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-[8px] hover:bg-primary-hover transition-colors shrink-0 flex items-center gap-2 cursor-pointer disabled:opacity-60"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Subscribe Now • ₹499/mo</span>
-            </button>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                onClick={() => handleSubscribe("starter")}
+                disabled={isLoading || cooldownSeconds > 0 || !isRazorpayLoaded}
+                className="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-[8px] hover:bg-primary-hover transition-colors shrink-0 flex items-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>
+                  {cooldownSeconds > 0
+                    ? `Please wait (${cooldownSeconds}s)`
+                    : isLoading
+                    ? "Opening..."
+                    : "Subscribe Now • ₹499/mo"}
+                </span>
+              </button>
+
+              <button
+                onClick={handleSyncStatus}
+                disabled={isSyncing}
+                title="Check Razorpay for completed payment"
+                className="px-3 py-2 border border-line bg-surface hover:bg-bg text-ink text-xs font-medium rounded-[8px] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+                <span>{isSyncing ? "Checking..." : "Sync Status"}</span>
+              </button>
+            </div>
           </div>
         )}
 
@@ -316,14 +408,31 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
             {/* Subscription Actions */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {restaurant.plan_status === "pending" || restaurant.plan_status === "expired" ? (
-                <button
-                  onClick={() => handleSubscribe("starter")}
-                  disabled={isLoading || !isRazorpayLoaded}
-                  className="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary-hover transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60 shadow-sm"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Activate Starter Subscription (₹499/mo)</span>
-                </button>
+                <>
+                  <button
+                    onClick={() => handleSubscribe("starter")}
+                    disabled={isLoading || cooldownSeconds > 0 || !isRazorpayLoaded}
+                    className="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-[8px] hover:bg-primary-hover transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60 shadow-sm"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>
+                      {cooldownSeconds > 0
+                        ? `Please wait (${cooldownSeconds}s)`
+                        : isLoading
+                        ? "Opening Checkout..."
+                        : "Activate Starter Subscription (₹499/mo)"}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={handleSyncStatus}
+                    disabled={isSyncing}
+                    className="px-4 py-2.5 border border-line bg-surface hover:bg-bg text-ink text-sm font-medium rounded-[8px] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
+                    <span>{isSyncing ? "Checking Razorpay..." : "Check / Sync Payment Status"}</span>
+                  </button>
+                </>
               ) : null}
 
               {subscription && subscription.cancel_at_period_end ? (
@@ -336,13 +445,23 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
                   <span>Resume Auto-Renewal</span>
                 </button>
               ) : restaurant.plan_status === "active" ? (
-                <button
-                  onClick={handleCancelSubscription}
-                  disabled={isLoading}
-                  className="px-4 py-2 border border-line text-muted hover:text-danger hover:border-danger/40 text-xs font-medium rounded-[8px] transition-colors cursor-pointer"
-                >
-                  Cancel Auto-Renewal at Period End
-                </button>
+                <>
+                  <button
+                    onClick={handleCancelSubscription}
+                    disabled={isLoading}
+                    className="px-4 py-2 border border-line text-muted hover:text-danger hover:border-danger/40 text-xs font-medium rounded-[8px] transition-colors cursor-pointer"
+                  >
+                    Cancel Auto-Renewal at Period End
+                  </button>
+                  <button
+                    onClick={handleSyncStatus}
+                    disabled={isSyncing}
+                    className="px-3 py-2 border border-line text-muted hover:text-ink text-xs font-medium rounded-[8px] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+                    <span>{isSyncing ? "Syncing..." : "Sync Billing"}</span>
+                  </button>
+                </>
               ) : null}
             </div>
           </CardContent>
