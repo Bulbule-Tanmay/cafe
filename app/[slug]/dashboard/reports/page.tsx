@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRestaurantAccess } from "@/lib/auth";
 import { DateRangeKey } from "@/features/reports/types";
 import { getSalesReportData } from "@/features/reports/queries";
 import { ReportsDashboard } from "@/features/reports/components/reports-dashboard";
@@ -19,18 +18,7 @@ export default async function ReportsPage({
     ? (rangeParam as DateRangeKey)
     : "30d";
 
-  const supabase = createAdminClient();
-
-  const { data: restaurant, error } = await supabase
-    .from("restaurants")
-    .select("id, name, slug, gst_enabled, gst_rate")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (error || !restaurant) {
-    console.error("Reports page error fetching restaurant:", error);
-    return notFound();
-  }
+  const { restaurant } = await requireRestaurantAccess(slug, ["owner", "manager"]);
 
   const salesData = await getSalesReportData(restaurant.id, range);
 

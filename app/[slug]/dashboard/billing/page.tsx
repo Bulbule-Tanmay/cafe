@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRestaurantAccess } from "@/lib/auth";
 import { getActiveOrdersForBilling, getSettledBills } from "@/features/billing/queries";
 import { BillingView } from "@/features/billing/components/billing-view";
 
@@ -9,34 +8,11 @@ export default async function BillingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = createAdminClient();
-
-  const { data: restaurant, error } = await supabase
-    .from("restaurants")
-    .select(`
-      id,
-      name,
-      slug,
-      phone,
-      address,
-      city,
-      state,
-      pincode,
-      gstin,
-      gst_enabled,
-      gst_rate,
-      prices_include_gst,
-      upi_id,
-      receipt_header,
-      receipt_footer
-    `)
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (error || !restaurant) {
-    console.error("Billing page error fetching restaurant:", error);
-    return notFound();
-  }
+  const { restaurant } = await requireRestaurantAccess(slug, [
+    "owner",
+    "manager",
+    "cashier",
+  ]);
 
   const [activeOrders, settledBills] = await Promise.all([
     getActiveOrdersForBilling(restaurant.id),
@@ -46,8 +22,21 @@ export default async function BillingPage({
   return (
     <BillingView
       restaurant={{
-        ...restaurant,
+        id: restaurant.id,
+        name: restaurant.name,
+        slug: restaurant.slug,
+        phone: restaurant.phone ?? null,
+        address: restaurant.address ?? null,
+        city: restaurant.city ?? null,
+        state: restaurant.state ?? null,
+        pincode: restaurant.pincode ?? null,
+        gstin: restaurant.gstin ?? null,
+        gst_enabled: Boolean(restaurant.gst_enabled),
         gst_rate: Number(restaurant.gst_rate),
+        prices_include_gst: Boolean(restaurant.prices_include_gst),
+        upi_id: restaurant.upi_id ?? null,
+        receipt_header: restaurant.receipt_header ?? null,
+        receipt_footer: restaurant.receipt_footer ?? null,
       }}
       initialActiveOrders={activeOrders}
       initialSettledBills={settledBills}

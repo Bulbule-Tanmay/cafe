@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Category, MenuItem, ModifierGroup, MenuData } from "./types";
+import { unstable_cache } from "next/cache";
 
 interface DbMenuItemRow {
   id: string;
@@ -20,44 +21,40 @@ interface DbMenuItemRow {
   menu_item_modifier_groups?: Array<{ group_id: string }>;
 }
 
-/**
- * Fetches the complete menu structure (categories, active items, modifier groups)
- * for a restaurant.
- */
-export async function getRestaurantMenu(restaurantId: string): Promise<MenuData> {
+async function fetchRestaurantMenu(restaurantId: string): Promise<MenuData> {
   const supabase = createAdminClient();
 
-  // 1. Fetch Categories
-  const { data: categories, error: catError } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("restaurant_id", restaurantId)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
+  // 1. Fetch Categories, Modifier Groups, and Menu Items concurrently with Promise.all
+  const [
+    { data: categories, error: catError },
+    { data: modifierGroups, error: modGroupError },
+    { data: items, error: itemError },
+  ] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("*")
+      .eq("restaurant_id", restaurantId)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("modifier_groups")
+      .select("*, modifiers(*)")
+      .eq("restaurant_id", restaurantId),
+    supabase
+      .from("menu_items")
+      .select("*, menu_item_modifier_groups(group_id)")
+      .eq("restaurant_id", restaurantId)
+      .is("deleted_at", null)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true }),
+  ]);
 
   if (catError) {
     console.error("Error fetching categories:", catError);
   }
-
-  // 2. Fetch Modifier Groups with Modifiers
-  const { data: modifierGroups, error: modGroupError } = await supabase
-    .from("modifier_groups")
-    .select("*, modifiers(*)")
-    .eq("restaurant_id", restaurantId);
-
   if (modGroupError) {
     console.error("Error fetching modifier groups:", modGroupError);
   }
-
-  // 3. Fetch Menu Items (non-deleted)
-  const { data: items, error: itemError } = await supabase
-    .from("menu_items")
-    .select("*, menu_item_modifier_groups(group_id)")
-    .eq("restaurant_id", restaurantId)
-    .is("deleted_at", null)
-    .order("sort_order", { ascending: true })
-    .order("name", { ascending: true });
-
   if (itemError) {
     console.error("Error fetching menu items:", itemError);
   }
@@ -101,4 +98,23 @@ export async function getRestaurantMenu(restaurantId: string): Promise<MenuData>
     items: mappedItems,
     modifierGroups: (modifierGroups as ModifierGroup[]) || [],
   };
+}
+
+/**
+ * Fetches the complete menu structure (categories, active items, modifier groups)
+ * for a restaurant. Cached with tags scoped per restaurant ID.
+ */
+export async function getRestaurantMenu(restaurantId: string): Promise<MenuData> {
+  try {
+    return await unstable_cache(
+      () => fetchRestaurantMenu(restaurantId),
+      [`menu-${restaurantId}`],
+      {
+        tags: [`menu-${restaurantId}`],
+        revalidate: 3600,
+      }
+    )();
+  } catch {
+    return await fetchRestaurantMenu(restaurantId);
+  }
 }

@@ -21,39 +21,40 @@ export async function getRestaurantsList(): Promise<RestaurantListItem[]> {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-  const results: RestaurantListItem[] = [];
+  // Concurrently fetch metrics for all restaurants
+  const results: RestaurantListItem[] = await Promise.all(
+    restaurants.map(async (r) => {
+      const [{ count: ordersCount }, { data: latestOrder }] = await Promise.all([
+        supabase
+          .from("orders")
+          .select("id", { count: "exact", head: true })
+          .eq("restaurant_id", r.id)
+          .gte("created_at", startOfMonth),
+        supabase
+          .from("orders")
+          .select("created_at")
+          .eq("restaurant_id", r.id)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
-  for (const r of restaurants) {
-    // Query order metrics
-    const { count: ordersCount } = await supabase
-      .from("orders")
-      .select("id", { count: "exact", head: true })
-      .eq("restaurant_id", r.id)
-      .gte("created_at", startOfMonth);
-
-    const { data: latestOrder } = await supabase
-      .from("orders")
-      .select("created_at")
-      .eq("restaurant_id", r.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    results.push({
-      id: r.id,
-      name: r.name,
-      slug: r.slug,
-      city: r.city,
-      state: r.state,
-      phone: r.phone,
-      plan_status: r.plan_status as RestaurantListItem["plan_status"],
-      trial_ends_at: r.trial_ends_at,
-      active_until: r.active_until,
-      created_at: r.created_at,
-      orders_this_month: ordersCount ?? 0,
-      last_order_at: latestOrder?.created_at ?? null,
-    });
-  }
+      return {
+        id: r.id,
+        name: r.name,
+        slug: r.slug,
+        city: r.city,
+        state: r.state,
+        phone: r.phone,
+        plan_status: r.plan_status as RestaurantListItem["plan_status"],
+        trial_ends_at: r.trial_ends_at,
+        active_until: r.active_until,
+        created_at: r.created_at,
+        orders_this_month: ordersCount ?? 0,
+        last_order_at: latestOrder?.created_at ?? null,
+      };
+    })
+  );
 
   return results;
 }
@@ -159,26 +160,28 @@ export async function getPlatformStats(): Promise<PlatformStats> {
     }
   }
 
-  // Orders today
+  // Concurrently fetch orders today, orders this month, and subscription logs
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
-
-  const { count: ordersToday } = await supabase
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", todayStart.toISOString());
-
-  // Orders this month
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-  const { count: ordersThisMonth } = await supabase
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .gte("created_at", startOfMonth);
 
-  // Total recorded manual subscription revenue in INR
-  const { data: logs } = await supabase
-    .from("subscription_log")
-    .select("amount_inr");
+  const [
+    { count: ordersToday },
+    { count: ordersThisMonth },
+    { data: logs },
+  ] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", todayStart.toISOString()),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", startOfMonth),
+    supabase
+      .from("subscription_log")
+      .select("amount_inr"),
+  ]);
 
   const totalRevenue = logs?.reduce((sum, item) => sum + (Number(item.amount_inr) || 0), 0) || 0;
 

@@ -30,11 +30,29 @@ export async function getRestaurantSubscriptionDetails(
     return null;
   }
 
-  // 2. Fetch available plans
-  const { data: plans } = await supabase
-    .from("plans")
-    .select("*")
-    .order("price_inr", { ascending: true });
+  // 2. Fetch available plans, latest subscription, and invoices in parallel
+  const [
+    { data: plans },
+    { data: subscription },
+    { data: invoices },
+  ] = await Promise.all([
+    supabase
+      .from("plans")
+      .select("*")
+      .order("price_inr", { ascending: true }),
+    supabase
+      .from("subscriptions")
+      .select("*, plans(*)")
+      .eq("restaurant_id", restaurant.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("invoices")
+      .select("*")
+      .eq("restaurant_id", restaurant.id)
+      .order("issued_at", { ascending: false }),
+  ]);
 
   const formattedPlans: PlanRecord[] = (plans || []).map((p) => ({
     id: p.id,
@@ -46,15 +64,6 @@ export async function getRestaurantSubscriptionDetails(
     interval: p.interval,
     active: p.active,
   }));
-
-  // 3. Fetch latest subscription
-  const { data: subscription } = await supabase
-    .from("subscriptions")
-    .select("*, plans(*)")
-    .eq("restaurant_id", restaurant.id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
 
   let formattedSub: SubscriptionRecord | null = null;
   if (subscription) {
@@ -158,14 +167,20 @@ export async function getRestaurantSubscriptionDetails(
     }
   }
 
-  // 4. Fetch invoices
-  const { data: invoices } = await supabase
-    .from("invoices")
-    .select("*")
-    .eq("restaurant_id", restaurant.id)
-    .order("issued_at", { ascending: false });
+  // If invoices were modified during auto-reconcile, re-query, otherwise use the parallel-fetched invoices
+  let finalInvoices = invoices;
+  if ((currentPlanStatus === "pending" || currentPlanStatus === "past_due") && formattedSub?.razorpay_subscription_id) {
+    const { data: reloadedInvoices } = await supabase
+      .from("invoices")
+      .select("*")
+      .eq("restaurant_id", restaurant.id)
+      .order("issued_at", { ascending: false });
+    if (reloadedInvoices) {
+      finalInvoices = reloadedInvoices;
+    }
+  }
 
-  const formattedInvoices: PlatformInvoiceRecord[] = (invoices || []).map((inv) => ({
+  const formattedInvoices: PlatformInvoiceRecord[] = (finalInvoices || []).map((inv) => ({
     id: inv.id,
     restaurant_id: inv.restaurant_id,
     subscription_id: inv.subscription_id,

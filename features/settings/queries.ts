@@ -1,13 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { RestaurantSettingsRecord } from "./types";
+import { unstable_cache } from "next/cache";
 
-/**
- * Fetches complete settings for a restaurant.
- */
-export async function getRestaurantSettings(
+async function fetchRestaurantSettings(
   restaurantSlug: string
 ): Promise<RestaurantSettingsRecord | null> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data: restaurant, error } = await supabase
     .from("restaurants")
@@ -43,4 +41,25 @@ export async function getRestaurantSettings(
     max_discount_percent: Number(restaurant.max_discount_percent ?? 50.0),
     plan_status: restaurant.plan_status,
   };
+}
+
+/**
+ * Fetches complete settings for a restaurant.
+ * Cached with tags scoped per restaurant slug.
+ */
+export async function getRestaurantSettings(
+  restaurantSlug: string
+): Promise<RestaurantSettingsRecord | null> {
+  try {
+    return await unstable_cache(
+      () => fetchRestaurantSettings(restaurantSlug),
+      [`settings-${restaurantSlug}`],
+      {
+        tags: [`settings-${restaurantSlug}`],
+        revalidate: 3600,
+      }
+    )();
+  } catch {
+    return await fetchRestaurantSettings(restaurantSlug);
+  }
 }

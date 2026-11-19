@@ -1,10 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DiningTable } from "./types";
+import { unstable_cache } from "next/cache";
 
-/**
- * Fetches all non-deleted dining tables for a restaurant.
- */
-export async function getRestaurantTables(restaurantId: string): Promise<DiningTable[]> {
+async function fetchRestaurantTables(restaurantId: string): Promise<DiningTable[]> {
   const supabase = createAdminClient();
 
   const { data, error } = await supabase
@@ -20,4 +18,23 @@ export async function getRestaurantTables(restaurantId: string): Promise<DiningT
   }
 
   return data as DiningTable[];
+}
+
+/**
+ * Fetches all non-deleted dining tables for a restaurant.
+ * Cached with tags scoped per restaurant ID.
+ */
+export async function getRestaurantTables(restaurantId: string): Promise<DiningTable[]> {
+  try {
+    return await unstable_cache(
+      () => fetchRestaurantTables(restaurantId),
+      [`tables-${restaurantId}`],
+      {
+        tags: [`tables-${restaurantId}`],
+        revalidate: 3600,
+      }
+    )();
+  } catch {
+    return await fetchRestaurantTables(restaurantId);
+  }
 }

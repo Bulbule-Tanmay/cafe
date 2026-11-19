@@ -71,7 +71,19 @@ Configure the following environment variables in Vercel (**Settings → Environm
 
 ---
 
-## 4. Background Scheduled Tasks (`vercel.json`)
+## 4. Vercel Serverless Function Region & Database Colocation
+
+> [!IMPORTANT]
+> **Match Function Region to Database Region**:
+> Set your Vercel Serverless Function region in **Vercel Project Settings → Functions → Function Region** (or by adding `"regions": ["<region>"]` to `vercel.json`) to match your Supabase database region:
+> - **Mumbai (India)**: `bom1` (recommended if Supabase is deployed in AWS Mumbai `ap-south-1`)
+> - **Singapore**: `sin1` (if Supabase is deployed in AWS Singapore `ap-southeast-1`)
+> 
+> Colocating Vercel Serverless Functions in the same physical region as your Supabase database eliminates cross-continent latency, dropping round-trip query time from ~150–250ms down to ~5–15ms per query.
+
+---
+
+## 5. Background Scheduled Tasks (`vercel.json`)
 
 Cron schedules configured in [`vercel.json`](./vercel.json):
 
@@ -86,7 +98,7 @@ Cron schedules configured in [`vercel.json`](./vercel.json):
 
 ---
 
-## 5. Security & Architecture Checklist
+## 6. Security & Architecture Checklist
 
 - **Two-Layer Tenant Isolation**: Every server action validates session and role with `withRestaurantAuth(slug, allowedRoles, ...)`. Database tables enforce PostgreSQL Row-Level Security (RLS).
 - **Public Ordering Safeguards**: The public menu exposes only the safe `public_restaurants` view. Customer orders generate an unguessable `public_token` (UUIDv4) for tracking without exposing customer phone numbers.

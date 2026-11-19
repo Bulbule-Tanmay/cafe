@@ -38,10 +38,23 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Refresh auth session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Local JWT / session check for proxy redirect-to-login decision (avoids network roundtrip)
+  let hasValidAuth = false;
+  try {
+    if (typeof supabase.auth.getClaims === "function") {
+      const { data: claimsData } = await supabase.auth.getClaims();
+      if (claimsData?.claims) {
+        hasValidAuth = true;
+      }
+    }
+  } catch {
+    // Fallback to getSession if getClaims errors
+  }
+
+  if (!hasValidAuth) {
+    const { data: sessionData } = await supabase.auth.getSession();
+    hasValidAuth = Boolean(sessionData?.session?.user);
+  }
 
   const pathname = request.nextUrl.pathname;
 
@@ -49,7 +62,7 @@ export async function proxy(request: NextRequest) {
   const isProtectedPath =
     pathname.startsWith("/admin") || pathname.includes("/dashboard");
 
-  if (isProtectedPath && !user) {
+  if (isProtectedPath && !hasValidAuth) {
     const loginUrl = new URL("/login", request.url);
     const returnUrl = validateReturnUrl(pathname + request.nextUrl.search);
     if (returnUrl) {

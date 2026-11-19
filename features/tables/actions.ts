@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import { TableSchema, type TableInput } from "./validations";
@@ -57,6 +57,7 @@ export async function createTableAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/qr`);
     revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    revalidateTag(`tables-${restaurant.id}`, { expire: 0 });
     return { success: true, data: { id: newTable.id } };
   });
 }
@@ -97,6 +98,7 @@ export async function updateTableAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/qr`);
     revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    revalidateTag(`tables-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -122,6 +124,7 @@ export async function deleteTableAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/qr`);
     revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    revalidateTag(`tables-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -151,6 +154,7 @@ export async function toggleTableActiveAction(
 
       revalidatePath(`/${restaurantSlug}/dashboard/qr`);
       revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+      revalidateTag(`tables-${restaurant.id}`, { expire: 0 });
       return { success: true };
     }
   );

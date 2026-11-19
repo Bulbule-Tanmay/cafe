@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { APP_CONFIG } from "@/lib/config";
 import type { User, SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 
 export type Role = "super_admin" | "owner" | "manager" | "cashier" | "waiter";
 
@@ -98,8 +99,9 @@ export function validateReturnUrl(url: string | null | undefined): string {
 
 /**
  * Gets the current authenticated Supabase user from the server session.
+ * Cached per request so the layout and page share one result.
  */
-export async function getCurrentUser(): Promise<User | null> {
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   try {
     const supabase = await createClient();
     const {
@@ -115,12 +117,13 @@ export async function getCurrentUser(): Promise<User | null> {
   } catch {
     return null;
   }
-}
+});
 
 /**
  * Checks if the specified user is a platform super-admin.
+ * Cached per request so duplicate checks in the same request are avoided.
  */
-export async function isSuperAdmin(userId: string): Promise<boolean> {
+export const isSuperAdmin = cache(async (userId: string): Promise<boolean> => {
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -135,7 +138,7 @@ export async function isSuperAdmin(userId: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
+});
 
 /**
  * Computes feature access entitlements based on restaurant subscription status.
@@ -202,8 +205,9 @@ export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
 
 /**
  * Resolves the authenticated user's context and membership for a restaurant.
+ * Cached per request so the layout and page share one result.
  */
-export async function getRestaurantAuthContext(restaurantSlug: string) {
+export const getRestaurantAuthContext = cache(async (restaurantSlug: string) => {
   const user = await getCurrentUser();
   if (!user) {
     return { user: null, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
@@ -211,10 +215,34 @@ export async function getRestaurantAuthContext(restaurantSlug: string) {
 
   const supabase = await createClient();
 
-  // 1. Fetch restaurant
+  // 1. Fetch restaurant with only needed columns
   const { data: restaurant } = await supabase
     .from("restaurants")
-    .select("*")
+    .select(`
+      id,
+      name,
+      slug,
+      phone,
+      address,
+      city,
+      state,
+      pincode,
+      gstin,
+      gst_enabled,
+      gst_rate,
+      prices_include_gst,
+      upi_id,
+      logo_url,
+      cover_url,
+      receipt_header,
+      receipt_footer,
+      plan_status,
+      trial_ends_at,
+      active_until,
+      order_acceptance_mode,
+      created_at,
+      updated_at
+    `)
     .eq("slug", restaurantSlug)
     .maybeSingle();
 
@@ -222,22 +250,21 @@ export async function getRestaurantAuthContext(restaurantSlug: string) {
     return { user, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
   }
 
-  // 2. Check if super admin
-  const userIsSuperAdmin = await isSuperAdmin(user.id);
+  // 2. Run isSuperAdmin, membership query, and cookies in parallel with Promise.all
+  const [userIsSuperAdmin, { data: membership }, cookieStore] = await Promise.all([
+    isSuperAdmin(user.id),
+    supabase
+      .from("memberships")
+      .select("id, user_id, restaurant_id, role, is_active")
+      .eq("user_id", user.id)
+      .eq("restaurant_id", restaurant.id)
+      .eq("is_active", true)
+      .maybeSingle(),
+    cookies(),
+  ]);
 
-  // 3. Check impersonation cookie (only valid if user is super admin)
-  const cookieStore = await cookies();
   const impersonateCookie = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
   const isImpersonating = userIsSuperAdmin && impersonateCookie === restaurant.id;
-
-  // 4. Fetch user's direct membership in this restaurant
-  const { data: membership } = await supabase
-    .from("memberships")
-    .select("id, user_id, restaurant_id, role, is_active")
-    .eq("user_id", user.id)
-    .eq("restaurant_id", restaurant.id)
-    .eq("is_active", true)
-    .maybeSingle();
 
   return {
     user,
@@ -246,7 +273,7 @@ export async function getRestaurantAuthContext(restaurantSlug: string) {
     isSuperAdmin: userIsSuperAdmin,
     isImpersonating,
   };
-}
+});
 
 /**
  * Route-level guard that enforces required roles for a restaurant page.

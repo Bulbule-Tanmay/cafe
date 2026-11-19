@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
 import {
   ProfileSettingsSchema,
@@ -61,6 +61,8 @@ export async function updateProfileSettingsAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
     revalidatePath(`/${restaurantSlug}`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -107,6 +109,8 @@ export async function updateBillingTaxSettingsAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
     revalidatePath(`/${restaurantSlug}/dashboard/billing`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -149,6 +153,8 @@ export async function updatePaymentSettingsAction(
     });
 
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -193,6 +199,8 @@ export async function updateReceiptSettingsAction(
     });
 
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -237,6 +245,8 @@ export async function updateOperationsSettingsAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
     revalidatePath(`/${restaurantSlug}`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }

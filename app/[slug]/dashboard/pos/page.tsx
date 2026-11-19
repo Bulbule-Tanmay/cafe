@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRestaurantAccess } from "@/lib/auth";
 import { getRestaurantTables } from "@/features/tables/queries";
 import { getRestaurantMenu } from "@/features/menu/queries";
 import { POSTerminal } from "@/features/pos/components/pos-terminal";
@@ -14,18 +13,12 @@ export default async function POSPage({
   const { slug } = await params;
   const { table: initialTableId } = await searchParams;
 
-  const supabase = createAdminClient();
-
-  const { data: restaurant, error } = await supabase
-    .from("restaurants")
-    .select("id, name, slug, gst_enabled, gst_rate, prices_include_gst")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (error || !restaurant) {
-    console.error("POS page error fetching restaurant:", error);
-    return notFound();
-  }
+  const { restaurant } = await requireRestaurantAccess(slug, [
+    "owner",
+    "manager",
+    "cashier",
+    "waiter",
+  ]);
 
   const [tables, menuData] = await Promise.all([
     getRestaurantTables(restaurant.id),

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import {
@@ -49,6 +49,7 @@ export async function createCategoryAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true, data: { id: newCat.id } };
   });
 }
@@ -80,6 +81,7 @@ export async function updateCategoryAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -101,6 +103,7 @@ export async function deleteCategoryAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -159,6 +162,7 @@ export async function createMenuItemAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true, data: { id: newItem.id } };
   });
 }
@@ -211,6 +215,7 @@ export async function updateMenuItemAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -232,6 +237,7 @@ export async function deleteMenuItemAction(itemId: string, slug: string): Promis
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -261,6 +267,7 @@ export async function toggleItemAvailabilityAction(
 
       revalidatePath(`/${slug}/dashboard/menu`);
       revalidatePath(`/${slug}`);
+      revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
       return { success: true };
     }
   );
@@ -314,6 +321,8 @@ export async function createModifierGroupAction(
     }
 
     revalidatePath(`/${slug}/dashboard/menu`);
+    revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true, data: { id: newGroup.id } };
   });
 }
@@ -334,6 +343,8 @@ export async function deleteModifierGroupAction(
     }
 
     revalidatePath(`/${slug}/dashboard/menu`);
+    revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -362,6 +373,7 @@ export async function bulkUpdatePricesAction(
 
     revalidatePath(`/${slug}/dashboard/menu`);
     revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { requireRestaurantAccess } from "@/lib/auth";
 import { getRestaurantSubscriptionDetails } from "@/features/subscriptions/queries";
 import { SubscriptionManager } from "@/features/subscriptions/components/subscription-manager";
 
@@ -10,6 +11,9 @@ interface SubscriptionPageProps {
 
 export default async function RestaurantSubscriptionPage({ params }: SubscriptionPageProps) {
   const { slug } = await params;
+
+  // Guard: Owner-only access (cached)
+  await requireRestaurantAccess(slug, ["owner"]);
 
   const data = await getRestaurantSubscriptionDetails(slug);
   if (!data) {
