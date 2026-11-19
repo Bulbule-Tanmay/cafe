@@ -8,6 +8,7 @@ import { APP_CONFIG } from "@/lib/config";
 import { slugify, isValidRestaurantSlug } from "@/lib/slug";
 import { validateReturnUrl } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { sendWelcomeEmail } from "@/lib/email";
 import {
   LoginSchema,
   SignupSchema,
@@ -237,6 +238,17 @@ export async function signupAction(
       entity_id: restaurant.id,
       meta: { email, slug: targetSlug, status: "pending" },
     });
+
+    // 7. Dispatch Transactional Welcome Email
+    try {
+      await sendWelcomeEmail({
+        to: email,
+        restaurantName,
+        slug: targetSlug,
+      });
+    } catch (emailErr) {
+      console.warn("Welcome email notice:", emailErr);
+    }
 
     return {
       success: true,

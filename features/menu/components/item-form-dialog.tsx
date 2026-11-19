@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FoodMark } from "@/components/ui/food-mark";
 import { Category, MenuItem, ModifierGroup } from "../types";
-import { createMenuItemAction, updateMenuItemAction } from "../actions";
+import { createMenuItemAction, updateMenuItemAction, uploadMenuItemImageAction } from "../actions";
 import { compressImageToWebP } from "../utils/image-compressor";
 
 interface ItemFormDialogProps {
@@ -62,9 +62,19 @@ export function ItemFormDialog({
         maxSizeKB: 200,
       });
 
-      // Data URL ready for preview and saving
-      setImageUrl(compressed.dataUrl);
+      // Data URL ready for preview
       setImageSizeKB(compressed.sizeKB);
+
+      // Upload to Supabase Storage bucket 'menu-images'
+      const formData = new FormData();
+      formData.append("file", compressed.file);
+      const uploadRes = await uploadMenuItemImageAction(slug, formData);
+      if (uploadRes.success && uploadRes.data?.publicUrl) {
+        setImageUrl(uploadRes.data.publicUrl);
+      } else {
+        // Fallback to client-compressed WebP Data URL
+        setImageUrl(compressed.dataUrl);
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Image compression failed";
       setError(msg);

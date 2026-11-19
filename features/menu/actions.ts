@@ -365,3 +365,54 @@ export async function bulkUpdatePricesAction(
     return { success: true };
   });
 }
+
+// ==========================================
+// IMAGE UPLOAD ACTION (SUPABASE STORAGE)
+// ==========================================
+
+export async function uploadMenuItemImageAction(
+  slug: string,
+  formData: FormData
+): Promise<ActionResult<{ publicUrl: string }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const file = formData.get("file") as File | null;
+    if (!file) {
+      return { success: false, error: "No image file provided." };
+    }
+
+    // Size limit: 3 MB
+    if (file.size > 3 * 1024 * 1024) {
+      return { success: false, error: "Image file exceeds maximum 3 MB limit." };
+    }
+
+    // MIME type check
+    const allowedTypes = ["image/webp", "image/jpeg", "image/png"];
+    if (!allowedTypes.includes(file.type)) {
+      return { success: false, error: "Invalid image format. Supported: WebP, JPEG, PNG." };
+    }
+
+    const filename = `${restaurant.id}/${Date.now()}-${Math.random().toString(36).substring(2, 8)}.webp`;
+    const buffer = Buffer.from(await file.arrayBuffer());
+
+    const { error: uploadError } = await supabase.storage
+      .from("menu-images")
+      .upload(filename, buffer, {
+        contentType: file.type || "image/webp",
+        upsert: true,
+      });
+
+    if (uploadError) {
+      console.error("Storage upload error:", uploadError);
+      return { success: false, error: uploadError.message };
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from("menu-images")
+      .getPublicUrl(filename);
+
+    return {
+      success: true,
+      data: { publicUrl: publicUrlData.publicUrl },
+    };
+  });
+}

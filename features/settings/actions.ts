@@ -1,0 +1,242 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { withRestaurantAuth, ActionResult } from "@/lib/auth";
+import {
+  ProfileSettingsSchema,
+  BillingTaxSettingsSchema,
+  PaymentSettingsSchema,
+  ReceiptSettingsSchema,
+  OperationsSettingsSchema,
+  type ProfileSettingsInput,
+  type BillingTaxSettingsInput,
+  type PaymentSettingsInput,
+  type ReceiptSettingsInput,
+  type OperationsSettingsInput,
+} from "./validations";
+
+/**
+ * Updates restaurant profile and physical address.
+ * Role required: owner
+ */
+export async function updateProfileSettingsAction(
+  restaurantSlug: string,
+  input: ProfileSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner"], async ({ restaurant, user, supabase }) => {
+    const parsed = ProfileSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { name, phone, address, city, state, pincode, cuisine } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        name,
+        phone: phone || null,
+        address: address || null,
+        city: city || null,
+        state: state || null,
+        pincode: pincode || null,
+        cuisine,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      console.error("Profile update error:", error);
+      return { success: false, error: error.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "settings.profile_updated",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: { name, phone, city },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/${restaurantSlug}`);
+    return { success: true };
+  });
+}
+
+/**
+ * Updates GST tax parameters and invoice display settings.
+ * Role required: owner
+ */
+export async function updateBillingTaxSettingsAction(
+  restaurantSlug: string,
+  input: BillingTaxSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner"], async ({ restaurant, user, supabase }) => {
+    const parsed = BillingTaxSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { gst_enabled, gstin, gst_rate, prices_include_gst } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        gst_enabled,
+        gstin: gstin || null,
+        gst_rate,
+        prices_include_gst,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "settings.tax_updated",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: { gst_enabled, gstin, gst_rate, prices_include_gst },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/${restaurantSlug}/dashboard/billing`);
+    return { success: true };
+  });
+}
+
+/**
+ * Updates UPI payment details for customer on-receipt QR payments.
+ * Role required: owner
+ */
+export async function updatePaymentSettingsAction(
+  restaurantSlug: string,
+  input: PaymentSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner"], async ({ restaurant, user, supabase }) => {
+    const parsed = PaymentSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { upi_id } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        upi_id: upi_id || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "settings.payments_updated",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: { upi_id },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    return { success: true };
+  });
+}
+
+/**
+ * Updates thermal receipt branding, notes, and maximum discount percentage limits.
+ * Role required: owner
+ */
+export async function updateReceiptSettingsAction(
+  restaurantSlug: string,
+  input: ReceiptSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner"], async ({ restaurant, user, supabase }) => {
+    const parsed = ReceiptSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { receipt_header, receipt_footer, max_discount_percent } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        receipt_header: receipt_header || null,
+        receipt_footer: receipt_footer || null,
+        max_discount_percent,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "settings.receipts_updated",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: { max_discount_percent },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    return { success: true };
+  });
+}
+
+/**
+ * Updates operational order acceptance mode and daily operating hours.
+ * Role required: owner
+ */
+export async function updateOperationsSettingsAction(
+  restaurantSlug: string,
+  input: OperationsSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner"], async ({ restaurant, user, supabase }) => {
+    const parsed = OperationsSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { order_acceptance_mode, opening_hours } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        order_acceptance_mode,
+        opening_hours,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "settings.operations_updated",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: { order_acceptance_mode },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/${restaurantSlug}`);
+    return { success: true };
+  });
+}

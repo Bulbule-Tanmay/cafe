@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRestaurantAccess } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getLiveOrders, getPendingWaiterCalls } from "@/features/orders/queries";
 import { LiveOrdersBoard } from "@/features/orders/components/live-orders-board";
+import { OnboardingChecklist } from "@/features/onboarding/components/onboarding-checklist";
 
 export default async function DashboardLiveOrdersPage({
   params,
@@ -9,37 +11,67 @@ export default async function DashboardLiveOrdersPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = createAdminClient();
 
-  const { data: restaurant, error } = await supabase
-    .from("restaurants")
-    .select("id, name, slug, gst_enabled, gst_rate, prices_include_gst")
-    .eq("slug", slug)
-    .maybeSingle();
+  // 1. Enforce real auth guard & resolve tenant context with user client
+  const { restaurant } = await requireRestaurantAccess(slug, [
+    "owner",
+    "manager",
+    "cashier",
+    "waiter",
+  ]);
 
-  if (error || !restaurant) {
-    console.error("Dashboard fetch restaurant error:", error);
+  if (!restaurant) {
     return notFound();
   }
 
-  const [liveOrders, pendingWaiterCalls] = await Promise.all([
-    getLiveOrders(restaurant.id),
-    getPendingWaiterCalls(restaurant.id),
-  ]);
+  const supabase = await createClient();
+
+  // 2. Query live orders and pending waiter calls
+  const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes] =
+    await Promise.all([
+      getLiveOrders(restaurant.id),
+      getPendingWaiterCalls(restaurant.id),
+      supabase
+        .from("categories")
+        .select("id", { count: "exact", head: true })
+        .eq("restaurant_id", restaurant.id),
+      supabase
+        .from("menu_items")
+        .select("id", { count: "exact", head: true })
+        .eq("restaurant_id", restaurant.id),
+      supabase
+        .from("dining_tables")
+        .select("id", { count: "exact", head: true })
+        .eq("restaurant_id", restaurant.id),
+    ]);
+
+  const onboardingStatus = {
+    hasProfile: Boolean(restaurant.phone && restaurant.address),
+    hasPayments: Boolean(restaurant.upi_id || restaurant.gstin),
+    hasMenu: Boolean((categoriesRes.count || 0) > 0 && (itemsRes.count || 0) > 0),
+    hasTables: Boolean((tablesRes.count || 0) > 0),
+    hasSubscription: restaurant.plan_status === "active",
+  };
 
   return (
-    <LiveOrdersBoard
-      restaurant={{
-        id: restaurant.id,
-        name: restaurant.name,
-        slug: restaurant.slug,
-        currency: "INR",
-        gst_enabled: restaurant.gst_enabled,
-        gst_rate: Number(restaurant.gst_rate),
-        prices_include_gst: restaurant.prices_include_gst,
-      }}
-      initialOrders={liveOrders}
-      initialWaiterCalls={pendingWaiterCalls}
-    />
+    <div className="space-y-6">
+      {/* Onboarding Checklist (if incomplete or pending) */}
+      <OnboardingChecklist slug={slug} status={onboardingStatus} />
+
+      {/* Live Orders & Kitchen Dispatch Board */}
+      <LiveOrdersBoard
+        restaurant={{
+          id: restaurant.id,
+          name: restaurant.name,
+          slug: restaurant.slug,
+          currency: "INR",
+          gst_enabled: restaurant.gst_enabled,
+          gst_rate: Number(restaurant.gst_rate),
+          prices_include_gst: restaurant.prices_include_gst,
+        }}
+        initialOrders={liveOrders}
+        initialWaiterCalls={pendingWaiterCalls}
+      />
+    </div>
   );
 }

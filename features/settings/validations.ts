@@ -1,0 +1,77 @@
+import { z } from "zod";
+
+// Official 15-digit Indian GSTIN Regex
+export const INDIAN_GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+// Standard Indian VPA / UPI ID format (e.g. cafename@okaxis, merchant.pay@hdfcbank)
+export const UPI_ID_REGEX = /^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/;
+
+// 6-digit Indian PIN code
+export const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
+
+export const ProfileSettingsSchema = z.object({
+  name: z.string().trim().min(2, "Restaurant name must be at least 2 characters").max(100),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .optional()
+    .or(z.literal("")),
+  address: z.string().trim().max(250).optional().or(z.literal("")),
+  city: z.string().trim().max(100).optional().or(z.literal("")),
+  state: z.string().trim().max(100).optional().or(z.literal("")),
+  pincode: z
+    .string()
+    .trim()
+    .regex(PINCODE_REGEX, "Must be a valid 6-digit Indian PIN code")
+    .optional()
+    .or(z.literal("")),
+  cuisine: z.array(z.string().trim()).max(10, "Maximum 10 cuisine tags allowed"),
+});
+
+export const BillingTaxSettingsSchema = z.object({
+  gst_enabled: z.boolean(),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((val) => !val || INDIAN_GSTIN_REGEX.test(val), {
+      message: "Invalid GSTIN format. Expected 15 characters (e.g. 29AAAAA0000A1Z5)",
+    })
+    .optional()
+    .or(z.literal("")),
+  gst_rate: z.coerce.number().min(0, "GST rate must be at least 0%").max(28, "Max GST rate is 28%"),
+  prices_include_gst: z.boolean(),
+});
+
+export const PaymentSettingsSchema = z.object({
+  upi_id: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .refine((val) => !val || UPI_ID_REGEX.test(val), {
+      message: "Invalid UPI ID format (e.g. cafename@okaxis or payments@hdfcbank)",
+    })
+    .optional()
+    .or(z.literal("")),
+});
+
+export const ReceiptSettingsSchema = z.object({
+  receipt_header: z.string().trim().max(500, "Header must be under 500 characters").optional().or(z.literal("")),
+  receipt_footer: z.string().trim().max(500, "Footer must be under 500 characters").optional().or(z.literal("")),
+  max_discount_percent: z.coerce
+    .number()
+    .min(0, "Discount limit cannot be negative")
+    .max(100, "Discount limit cannot exceed 100%"),
+});
+
+export const OperationsSettingsSchema = z.object({
+  order_acceptance_mode: z.enum(["manual", "auto"]),
+  opening_hours: z.record(z.string(), z.string()),
+});
+
+export type ProfileSettingsInput = z.infer<typeof ProfileSettingsSchema>;
+export type BillingTaxSettingsInput = z.infer<typeof BillingTaxSettingsSchema>;
+export type PaymentSettingsInput = z.infer<typeof PaymentSettingsSchema>;
+export type ReceiptSettingsInput = z.infer<typeof ReceiptSettingsSchema>;
+export type OperationsSettingsInput = z.infer<typeof OperationsSettingsSchema>;

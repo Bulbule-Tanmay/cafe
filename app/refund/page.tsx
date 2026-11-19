@@ -1,0 +1,94 @@
+import { Metadata } from "next";
+import Link from "next/link";
+import { UtensilsCrossed, ArrowLeft, ShieldAlert } from "lucide-react";
+import { APP_CONFIG } from "@/lib/config";
+
+export const metadata: Metadata = {
+  title: `Cancellation & Refund Policy — ${APP_CONFIG.name}`,
+  description: "Subscription cancellation, renewal terms, and refund policy for Cryemic SaaS.",
+};
+
+export default function RefundPolicyPage() {
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col">
+      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#B8402A] flex items-center justify-center text-white">
+              <UtensilsCrossed className="w-4 h-4" />
+            </div>
+            <span className="font-display text-lg font-bold text-[#1F1A17]">{APP_CONFIG.name}</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-4xl mx-auto px-6 py-12 space-y-8">
+        <div className="space-y-2 border-b border-[#E7DFD3] pb-6">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#B8402A]">
+            Subscriptions & Billing
+          </span>
+          <h1 className="font-display text-3xl font-black text-[#1F1A17]">
+            Cancellation & Refund Policy
+          </h1>
+          <p className="text-xs text-[#6F655C]">
+            Last Updated: November 19, 2026 • [TODO: confirm legal entity name, registered office address, and GSTIN with legal counsel]
+          </p>
+        </div>
+
+        <div className="p-4 rounded-[10px] bg-warning/10 border border-warning/20 flex items-start gap-3 text-xs text-ink">
+          <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+          <p>
+            <strong>Notice for Restaurant Owners:</strong> Cryemic operates on a prepaid monthly SaaS subscription (Starter Plan at ₹499/month, 18% GST inclusive). Subscriptions auto-renew monthly via Razorpay recurring autopay mandates until cancelled.
+          </p>
+        </div>
+
+        <div className="space-y-6 text-xs text-[#1F1A17] leading-relaxed">
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">1. Subscription Cancellation</h2>
+            <p className="text-[#6F655C]">
+              You may cancel your monthly recurring subscription at any time directly through your restaurant dashboard under <strong>Billing & Subscription</strong>.
+            </p>
+            <p className="text-[#6F655C]">
+              Upon cancellation, your subscription will not renew for subsequent billing cycles. Your restaurant station, POS terminal, and customer QR ordering will remain fully operational until the end of the currently paid billing period (30 days from last charge).
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">2. Refund Policy</h2>
+            <p className="text-[#6F655C]">
+              Because Cryemic provides immediate access to digital infrastructure, POS software, and customer menu routing upon payment confirmation, <strong>monthly subscription fees are non-refundable</strong> once successfully billed.
+            </p>
+            <p className="text-[#6F655C]">
+              We do not provide pro-rated refunds or credits for partial months of service, unused tables, or early cancellations.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">3. Payment Failures & Grace Period</h2>
+            <p className="text-[#6F655C]">
+              If an automated renewal charge fails (e.g. card expiry, insufficient bank balance, or mandate rejection), Cryemic applies an automatic <strong>3-day grace period</strong> during which your restaurant station continues to function normally.
+            </p>
+            <p className="text-[#6F655C]">
+              If payment is not settled within the grace period, customer ordering and live POS operations will be paused until the subscription is renewed.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">4. Billing Disputes & Support</h2>
+            <p className="text-[#6F655C]">
+              If you believe you have been charged in error due to a technical duplicate transaction, please contact us within 7 days of the charge at <a href={`mailto:${APP_CONFIG.supportEmail}`} className="text-primary underline font-medium">{APP_CONFIG.supportEmail}</a> with your Razorpay payment ID and restaurant name. Valid duplicate charges will be investigated and refunded within 5-7 business days.
+            </p>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
