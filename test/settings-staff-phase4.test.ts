@@ -111,13 +111,13 @@ assert(validManager.success === true, "Inviting manager passes");
 
 const invalidSuperAdminInvite = InviteStaffSchema.safeParse({
   email: "hacker@evil.com",
-  role: "super_admin" as any,
+  role: "super_admin" as unknown as "manager",
 });
 assert(invalidSuperAdminInvite.success === false, "Attempting to invite super_admin is strictly rejected");
 
 const invalidOwnerInvite = InviteStaffSchema.safeParse({
   email: "partner@cafemocha.in",
-  role: "owner" as any,
+  role: "owner" as unknown as "manager",
 });
 assert(invalidOwnerInvite.success === false, "Inviting additional owner via staff invite is rejected");
 

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireRestaurantAccess } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getLiveOrders, getPendingWaiterCalls } from "@/features/orders/queries";
 import { LiveOrdersBoard } from "@/features/orders/components/live-orders-board";
 import { OnboardingChecklist } from "@/features/onboarding/components/onboarding-checklist";
@@ -12,7 +13,7 @@ export default async function DashboardLiveOrdersPage({
   const { slug } = await params;
 
   // 1. Enforce real auth guard & resolve tenant context with user client
-  const { restaurant, supabase } = await requireRestaurantAccess(slug, [
+  const { restaurant } = await requireRestaurantAccess(slug, [
     "owner",
     "manager",
     "cashier",
@@ -22,6 +23,8 @@ export default async function DashboardLiveOrdersPage({
   if (!restaurant) {
     return notFound();
   }
+
+  const supabase = await createClient();
 
   // 2. Query live orders and pending waiter calls
   const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes] =
