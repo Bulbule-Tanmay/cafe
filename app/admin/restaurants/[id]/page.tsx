@@ -1,0 +1,40 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { getRestaurantById, getRestaurantSubscriptionLogs } from "@/features/admin/queries";
+import { RestaurantDetailEditor } from "@/features/admin/components/restaurant-detail-editor";
+
+export default async function RestaurantDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const [restaurant, subscriptionLogs] = await Promise.all([
+    getRestaurantById(id),
+    getRestaurantSubscriptionLogs(id),
+  ]);
+
+  if (!restaurant) {
+    notFound();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/admin"
+          className="inline-flex items-center text-xs font-semibold text-muted hover:text-ink transition-colors gap-1.5"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Restaurants List
+        </Link>
+      </div>
+
+      <RestaurantDetailEditor
+        restaurant={restaurant}
+        subscriptionLogs={subscriptionLogs}
+      />
+    </div>
+  );
+}

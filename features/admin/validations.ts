@@ -1,0 +1,63 @@
+import { z } from "zod";
+import { isValidRestaurantSlug } from "@/lib/slug";
+
+const PostgresUUID = z
+  .string()
+  .regex(
+    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
+    "Invalid UUID format"
+  );
+
+export const CreateRestaurantSchema = z.object({
+  name: z.string().min(2, "Restaurant name must be at least 2 characters").max(100),
+  slug: z
+    .string()
+    .min(3, "Slug must be at least 3 characters")
+    .max(50)
+    .refine((val) => isValidRestaurantSlug(val).valid, {
+      message: "Slug is either invalid format or a reserved platform keyword",
+    }),
+  owner_email: z.string().email("Valid owner email address is required"),
+  phone: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  state: z.string().optional().or(z.literal("")),
+  trial_days: z.coerce.number().int().min(1, "Minimum 1 day").max(90, "Maximum 90 days").default(14),
+  notes_internal: z.string().optional().or(z.literal("")),
+});
+
+export const UpdateRestaurantSchema = z.object({
+  name: z.string().min(2).max(100),
+  phone: z.string().nullable().optional(),
+  address: z.string().nullable().optional(),
+  city: z.string().nullable().optional(),
+  state: z.string().nullable().optional(),
+  pincode: z.string().nullable().optional(),
+  gstin: z.string().nullable().optional(),
+  gst_enabled: z.boolean().default(true),
+  gst_rate: z.coerce.number().min(0).max(28).default(5),
+  prices_include_gst: z.boolean().default(false),
+  upi_id: z.string().nullable().optional(),
+  order_acceptance_mode: z.enum(["manual", "auto"]).optional().default("manual"),
+  receipt_header: z.string().nullable().optional(),
+  receipt_footer: z.string().nullable().optional(),
+  notes_internal: z.string().nullable().optional(),
+});
+
+export const RecordSubscriptionSchema = z.object({
+  restaurant_id: PostgresUUID,
+  amount_inr: z.coerce.number().min(0, "Amount must be positive").default(999),
+  paid_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format: YYYY-MM-DD"),
+  active_until: z.string().min(1, "Active until date is required"),
+  note: z.string().optional().or(z.literal("")),
+});
+
+export const ToggleSuspendSchema = z.object({
+  restaurant_id: PostgresUUID,
+  suspended: z.boolean(),
+  reason: z.string().optional().or(z.literal("")),
+});
+
+export type CreateRestaurantInput = z.infer<typeof CreateRestaurantSchema>;
+export type UpdateRestaurantInput = z.infer<typeof UpdateRestaurantSchema>;
+export type RecordSubscriptionInput = z.infer<typeof RecordSubscriptionSchema>;
+export type ToggleSuspendInput = z.infer<typeof ToggleSuspendSchema>;
