@@ -2,6 +2,7 @@ import crypto from "crypto";
 import {
   calculateSubscriptionTax,
   verifyRazorpayWebhookSignature,
+  verifyRazorpaySubscriptionSignature,
   STARTER_PLAN,
 } from "../lib/razorpay";
 import { getRestaurantEntitlement } from "../lib/auth";
@@ -87,7 +88,48 @@ assert(verifyRazorpayWebhookSignature(samplePayload, validSignature, "") === fal
 
 console.log("✓ Razorpay webhook HMAC signature security tests passed!");
 
-// 3. Webhook Event Deduplication Simulation
+// 3. Razorpay Subscription Checkout Signature Verification
+const testKeySecret = "rzp_test_secret_key_12345";
+const testPaymentId = "pay_checkout_123456";
+const testSubId = "sub_checkout_654321";
+const validSubSig = crypto
+  .createHmac("sha256", testKeySecret)
+  .update(`${testPaymentId}|${testSubId}`)
+  .digest("hex");
+
+assert(
+  verifyRazorpaySubscriptionSignature({
+    paymentId: testPaymentId,
+    subscriptionId: testSubId,
+    signature: validSubSig,
+    secret: testKeySecret,
+  }) === true,
+  "Valid checkout signature passes cryptographic verification"
+);
+
+assert(
+  verifyRazorpaySubscriptionSignature({
+    paymentId: testPaymentId,
+    subscriptionId: testSubId,
+    signature: "bad_signature_here",
+    secret: testKeySecret,
+  }) === false,
+  "Invalid checkout signature is strictly rejected"
+);
+
+assert(
+  verifyRazorpaySubscriptionSignature({
+    paymentId: "tampered_pay_id",
+    subscriptionId: testSubId,
+    signature: validSubSig,
+    secret: testKeySecret,
+  }) === false,
+  "Tampered paymentId is strictly rejected"
+);
+
+console.log("✓ Razorpay checkout signature verification tests passed!");
+
+// 4. Webhook Event Deduplication Simulation
 const processedEvents = new Set<string>();
 
 function simulateWebhookProcessing(eventId: string) {
@@ -106,7 +148,7 @@ assert(replayedRun.deduplicated === true, "Replayed event with identical event_i
 
 console.log("✓ Webhook idempotency and deduplication tests passed!");
 
-// 4. Subscription Lifecycle State Machine & Entitlements
+// 5. Subscription Lifecycle State Machine & Entitlements
 const pendingEnt = getRestaurantEntitlement("pending");
 assert(pendingEnt.canAccessSetup === true, "Pending restaurant can configure setup, menu, and tables");
 assert(pendingEnt.canAccessPOS === false, "Pending restaurant POS is locked");
@@ -130,7 +172,7 @@ assert(expiredEnt.canBill === false, "Expired subscription locks billing");
 
 console.log("✓ Subscription lifecycle state machine and entitlement tests passed!");
 
-// 5. Plan Configuration
+// 6. Plan Configuration
 assert(STARTER_PLAN.code === "starter", "Starter plan code is 'starter'");
 assert(STARTER_PLAN.amountInInr === 499, "Starter plan is ₹499/mo");
 assert(STARTER_PLAN.amountInPaise === 49900, "Starter plan paise is 49900");

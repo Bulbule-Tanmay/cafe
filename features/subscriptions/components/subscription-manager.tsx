@@ -11,6 +11,7 @@ import {
 } from "../types";
 import {
   createSubscriptionAction,
+  verifySubscriptionPaymentAction,
   cancelSubscriptionAction,
   resumeSubscriptionAction,
   CheckoutSubscriptionData,
@@ -19,11 +20,10 @@ import {
   CreditCard,
   CheckCircle2,
   AlertTriangle,
-  Clock,
-  Sparkles,
   Receipt,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Zap,
 } from "lucide-react";
 
@@ -63,7 +63,7 @@ interface SubscriptionManagerProps {
 }
 
 export function SubscriptionManager({ data }: SubscriptionManagerProps) {
-  const { restaurant, subscription, availablePlans, invoices, entitlement } = data;
+  const { restaurant, subscription, invoices, entitlement } = data;
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -92,50 +92,71 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    const res = await createSubscriptionAction(restaurant.slug, planCode);
-    if (!res.success || !res.data) {
-      setIsLoading(false);
-      setErrorMessage(res.error || "Failed to initialize payment gateway.");
-      return;
-    }
+    try {
+      const res = await createSubscriptionAction(restaurant.slug, planCode);
+      if (!res.success || !res.data) {
+        setIsLoading(false);
+        setErrorMessage(res.error || "Failed to initialize payment gateway.");
+        return;
+      }
 
-    const checkoutData: CheckoutSubscriptionData = res.data;
+      const checkoutData: CheckoutSubscriptionData = res.data;
 
-    // Open Razorpay Standard Checkout
-    if (typeof window !== "undefined" && window.Razorpay) {
-      const rzp = new window.Razorpay({
-        key: checkoutData.keyId,
-        subscription_id: checkoutData.subscriptionId,
-        name: "Cryemic",
-        description: `${checkoutData.planName} (₹499/mo)`,
-        prefill: {
-          name: checkoutData.restaurantName,
-          email: checkoutData.customerEmail,
-          contact: checkoutData.customerPhone,
-        },
-        theme: {
-          color: "#E11D48",
-        },
-        handler: () => {
-          setIsLoading(false);
-          setSuccessMessage(
-            "Payment authorization submitted! Your subscription is activating via automated webhook."
-          );
-          setTimeout(() => {
-            window.location.reload();
-          }, 2500);
-        },
-        modal: {
-          ondismiss: () => {
-            setIsLoading(false);
+      // Open Razorpay Standard Checkout
+      if (typeof window !== "undefined" && window.Razorpay) {
+        const rzp = new window.Razorpay({
+          key: checkoutData.keyId,
+          subscription_id: checkoutData.subscriptionId,
+          name: "Cryemic",
+          description: `${checkoutData.planName} (₹499/mo)`,
+          prefill: {
+            name: checkoutData.restaurantName,
+            email: checkoutData.customerEmail,
+            contact: checkoutData.customerPhone,
           },
-        },
-      });
+          theme: {
+            color: "#E11D48",
+          },
+          handler: async (response) => {
+            setIsLoading(true);
+            setSuccessMessage("Verifying payment and activating your subscription...");
+            try {
+              const verifyRes = await verifySubscriptionPaymentAction(restaurant.slug, response);
+              if (verifyRes.success) {
+                setSuccessMessage(
+                  "Payment verified! Your subscription is now active. Refreshing your dashboard..."
+                );
+              } else {
+                setSuccessMessage(
+                  "Payment received! Activation is being finalized by webhook."
+                );
+              }
+            } catch (err: unknown) {
+              const notice = err instanceof Error ? err.message : "Payment received";
+              console.warn("Client verification notice:", notice);
+              setSuccessMessage("Payment received! Activating via webhook.");
+            }
+            setTimeout(() => {
+              window.location.reload();
+            }, 2000);
+          },
+          modal: {
+            ondismiss: () => {
+              setIsLoading(false);
+            },
+          },
+        });
 
-      rzp.open();
-    } else {
+        rzp.open();
+      } else {
+        setIsLoading(false);
+        setErrorMessage("Razorpay payment gateway failed to load. Please refresh and try again.");
+      }
+    } catch (err: unknown) {
       setIsLoading(false);
-      setErrorMessage("Razorpay payment gateway failed to load. Please refresh and try again.");
+      setErrorMessage(
+        err instanceof Error ? err.message : "An unexpected error occurred while launching payment."
+      );
     }
   };
 
@@ -188,9 +209,22 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
       <div className="space-y-6 max-w-5xl">
         {/* Alerts */}
         {errorMessage && (
-          <div className="p-4 rounded-[10px] bg-danger/10 border border-danger/20 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
-            <p className="text-sm text-danger font-medium">{errorMessage}</p>
+          <div className="p-4 rounded-[10px] bg-danger/10 border border-danger/20 flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-danger shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm text-danger font-medium">{errorMessage}</p>
+                <p className="text-xs text-danger/80 mt-1">
+                  Ensure your Razorpay test keys are configured and network access is available.
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => setErrorMessage(null)}
+              className="text-xs text-danger/80 hover:text-danger underline shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
           </div>
         )}
 

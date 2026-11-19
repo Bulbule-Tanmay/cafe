@@ -69,7 +69,55 @@ export interface RazorpaySubscriptionCreateResponse {
 }
 
 /**
+ * Creates a plan directly in Razorpay REST API.
+ */
+export async function createRazorpayPlan(params: {
+  name: string;
+  amountInPaise: number;
+  interval?: "monthly" | "yearly";
+  description?: string;
+  code?: string;
+}): Promise<{ id: string }> {
+  const { keyId } = getRazorpayCredentials();
+
+  if (!keyId || keyId.startsWith("rzp_test_placeholder") || keyId === "rzp_test_...") {
+    return { id: `plan_mock_${params.code || "starter"}` };
+  }
+
+  const response = await fetch("https://api.razorpay.com/v1/plans", {
+    method: "POST",
+    headers: {
+      Authorization: getAuthHeader(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      period: params.interval === "yearly" ? "yearly" : "monthly",
+      interval: 1,
+      item: {
+        name: params.name,
+        amount: params.amountInPaise,
+        currency: "INR",
+        description: params.description || `${params.name} subscription`,
+      },
+      notes: {
+        code: params.code || "starter",
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    throw new Error(
+      `Razorpay Plan Creation Failed: ${errData?.error?.description || response.statusText}`
+    );
+  }
+
+  return response.json();
+}
+
+/**
  * Creates a recurring subscription via Razorpay API.
+ * Auto-creates the plan on the configured Razorpay account if missing or invalid.
  */
 export async function createRazorpaySubscription(params: {
   planId: string;
@@ -77,6 +125,11 @@ export async function createRazorpaySubscription(params: {
   quantity?: number;
   customerNotify?: boolean;
   notes?: Record<string, string>;
+  planDetails?: {
+    name: string;
+    amountInPaise: number;
+    code: string;
+  };
 }): Promise<RazorpaySubscriptionCreateResponse> {
   const { keyId } = getRazorpayCredentials();
 
@@ -97,25 +150,109 @@ export async function createRazorpaySubscription(params: {
     };
   }
 
-  const response = await fetch("https://api.razorpay.com/v1/subscriptions", {
+  let effectivePlanId = params.planId;
+
+  // If no plan ID is provided, create it automatically on Razorpay
+  if (!effectivePlanId || effectivePlanId === "plan_starter_monthly") {
+    const newPlan = await createRazorpayPlan({
+      name: params.planDetails?.name || STARTER_PLAN.name,
+      amountInPaise: params.planDetails?.amountInPaise || STARTER_PLAN.amountInPaise,
+      code: params.planDetails?.code || STARTER_PLAN.code,
+    });
+    effectivePlanId = newPlan.id;
+  }
+
+  const payload = {
+    plan_id: effectivePlanId,
+    total_count: params.totalCount || 120, // 10 years monthly
+    quantity: params.quantity || 1,
+    customer_notify: params.customerNotify ? 1 : 1,
+    notes: params.notes || {},
+  };
+
+  let response = await fetch("https://api.razorpay.com/v1/subscriptions", {
     method: "POST",
     headers: {
       Authorization: getAuthHeader(),
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      plan_id: params.planId,
-      total_count: params.totalCount || 120, // 10 years monthly
-      quantity: params.quantity || 1,
-      customer_notify: params.customerNotify ? 1 : 1,
-      notes: params.notes || {},
-    }),
+    body: JSON.stringify(payload),
+  });
+
+  // If the plan ID was invalid or stale on this account, auto-create a new plan and retry once
+  if (!response.ok) {
+    const errData = await response.json().catch(() => ({}));
+    const desc = errData?.error?.description || "";
+    if (desc.includes("ID provided is invalid") || desc.includes("plan")) {
+      try {
+        const newPlan = await createRazorpayPlan({
+          name: params.planDetails?.name || STARTER_PLAN.name,
+          amountInPaise: params.planDetails?.amountInPaise || STARTER_PLAN.amountInPaise,
+          code: params.planDetails?.code || STARTER_PLAN.code,
+        });
+        payload.plan_id = newPlan.id;
+
+        response = await fetch("https://api.razorpay.com/v1/subscriptions", {
+          method: "POST",
+          headers: {
+            Authorization: getAuthHeader(),
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch (reErr) {
+        console.error("Auto-provision plan retry failed:", reErr);
+      }
+    }
+
+    if (!response.ok) {
+      const retryErrData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Razorpay Subscription Creation Failed: ${retryErrData?.error?.description || errData?.error?.description || response.statusText}`
+      );
+    }
+  }
+
+  return response.json();
+}
+
+export interface RazorpaySubscriptionDetails {
+  id: string;
+  status: string;
+  current_start?: number | null;
+  current_end?: number | null;
+  plan_id?: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Fetches subscription details from Razorpay REST API
+ */
+export async function getRazorpaySubscription(
+  subscriptionId: string
+): Promise<RazorpaySubscriptionDetails> {
+  const { keyId } = getRazorpayCredentials();
+
+  if (!keyId || keyId.startsWith("rzp_test_placeholder") || keyId === "rzp_test_...") {
+    return {
+      id: subscriptionId,
+      status: "active",
+      current_start: Math.floor(Date.now() / 1000),
+      current_end: Math.floor((Date.now() + 30 * 86400000) / 1000),
+    };
+  }
+
+  const response = await fetch(`https://api.razorpay.com/v1/subscriptions/${subscriptionId}`, {
+    method: "GET",
+    headers: {
+      Authorization: getAuthHeader(),
+    },
   });
 
   if (!response.ok) {
     const errData = await response.json().catch(() => ({}));
     throw new Error(
-      `Razorpay Subscription Creation Failed: ${errData?.error?.description || response.statusText}`
+      `Failed to fetch Razorpay subscription: ${errData?.error?.description || response.statusText}`
     );
   }
 
@@ -188,6 +325,42 @@ export function verifyRazorpayWebhookSignature(
     return crypto.timingSafeEqual(signatureBuffer, expectedBuffer);
   } catch (error) {
     console.error("Webhook signature verification error:", error);
+    return false;
+  }
+}
+
+/**
+ * Verifies standard Razorpay Subscription Checkout Signature.
+ * Signature payload: `${razorpay_payment_id}|${razorpay_subscription_id}`
+ */
+export function verifyRazorpaySubscriptionSignature(params: {
+  paymentId: string;
+  subscriptionId: string;
+  signature: string;
+  secret: string;
+}): boolean {
+  const { paymentId, subscriptionId, signature, secret } = params;
+  if (!paymentId || !subscriptionId || !signature || !secret) {
+    return false;
+  }
+
+  try {
+    const payload = `${paymentId}|${subscriptionId}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(payload)
+      .digest("hex");
+
+    const signatureBuffer = Buffer.from(signature, "utf8");
+    const expectedBuffer = Buffer.from(expectedSignature, "utf8");
+
+    if (signatureBuffer.length !== expectedBuffer.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(signatureBuffer, expectedBuffer);
+  } catch (error) {
+    console.error("Subscription signature verification error:", error);
     return false;
   }
 }
