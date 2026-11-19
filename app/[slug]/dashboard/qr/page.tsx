@@ -1,25 +1,50 @@
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { QrCode } from "lucide-react";
+import { notFound } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getRestaurantTables } from "@/features/tables/queries";
+import { generateTableQRCodeDataUrl } from "@/features/tables/utils/qr-generator";
+import { TablesManager } from "@/features/tables/components/tables-manager";
+import { TableWithQR } from "@/features/tables/types";
 
-export default async function QrPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function QrPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
+  const supabase = createAdminClient();
+
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id, name, slug")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (!restaurant) {
+    notFound();
+  }
+
+  const rawTables = await getRestaurantTables(restaurant.id);
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+
+  // Generate QR Data URLs for all tables
+  const tablesWithQR: TableWithQR[] = await Promise.all(
+    rawTables.map(async (table) => {
+      const orderingUrl = `${baseUrl}/${slug}/${table.slug}`;
+      const qrDataUrl = await generateTableQRCodeDataUrl(orderingUrl);
+      return {
+        ...table,
+        qrDataUrl,
+        orderingUrl,
+      };
+    })
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-[8px] bg-[#F4EDE2] flex items-center justify-center text-primary">
-          <QrCode className="w-5 h-5" />
-        </div>
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink">Tables & QR Codes</h1>
-          <p className="text-xs text-muted">Table setup and printable A4 sheets for customer ordering.</p>
-        </div>
-      </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>QR Generator</CardTitle>
-          <CardDescription>Prepared for Phase 3 implementation (single download and A4 printable batch layout).</CardDescription>
-        </CardHeader>
-      </Card>
-    </div>
+    <TablesManager
+      restaurantId={restaurant.id}
+      slug={slug}
+      tables={tablesWithQR}
+      baseUrl={baseUrl}
+    />
   );
 }
