@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx test/foundation.test.ts && tsx test/admin.test.ts && tsx test/menu-tables.test.ts && tsx test/orders.test.ts && tsx test/pos-billing.test.ts"
+    "test": "tsx test/foundation.test.ts && tsx test/admin.test.ts && tsx test/menu-tables.test.ts && tsx test/orders.test.ts && tsx test/pos-billing.test.ts && tsx test/inventory-reports.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
