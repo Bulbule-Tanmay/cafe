@@ -56,7 +56,7 @@ export async function inviteStaffAction(
       const { data: inviteData, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(
         email,
         {
-          redirectTo: `${APP_CONFIG.baseUrl}/login?invite=accepted`,
+          redirectTo: `${APP_CONFIG.url}/login?invite=accepted`,
         }
       );
 
@@ -93,7 +93,7 @@ export async function inviteStaffAction(
     }
 
     // 4. Dispatch transactional invitation email
-    const inviteUrl = `${APP_CONFIG.baseUrl}/login?returnUrl=/${restaurant.slug}/dashboard`;
+    const inviteUrl = `${APP_CONFIG.url}/login?returnUrl=/${restaurant.slug}/dashboard`;
     await sendStaffInviteEmail({
       to: email,
       restaurantName: restaurant.name,
@@ -300,3 +300,4 @@ export async function removeStaffAction(
     return { success: true };
   });
 }
+

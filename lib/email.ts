@@ -73,7 +73,7 @@ export async function sendWelcomeEmail(params: {
   restaurantName: string;
   slug: string;
 }): Promise<EmailResult> {
-  const loginUrl = `${APP_CONFIG.baseUrl}/${params.slug}/dashboard`;
+  const loginUrl = `${APP_CONFIG.url}/${params.slug}/dashboard`;
   return sendEmail({
     to: params.to,
     subject: `Welcome to ${APP_CONFIG.name} — ${params.restaurantName} is Ready`,
@@ -81,7 +81,7 @@ export async function sendWelcomeEmail(params: {
       <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #1C1917; padding: 20px;">
         <h2 style="color: #E11D48; margin-bottom: 8px;">Welcome to ${APP_CONFIG.name}!</h2>
         <p>Congratulations on setting up <strong>${params.restaurantName}</strong>.</p>
-        <p>Your online menu and QR station is located at: <a href="${APP_CONFIG.baseUrl}/${params.slug}" style="color: #E11D48;">${APP_CONFIG.baseUrl}/${params.slug}</a></p>
+        <p>Your online menu and QR station is located at: <a href="${APP_CONFIG.url}/${params.slug}" style="color: #E11D48;">${APP_CONFIG.url}/${params.slug}</a></p>
         <p>Next steps: complete your restaurant profile, add menu items, generate table QR codes, and activate your subscription to start accepting orders.</p>
         <div style="margin: 28px 0;">
           <a href="${loginUrl}" style="background-color: #E11D48; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
@@ -167,7 +167,7 @@ export async function sendPaymentFailedEmail(params: {
         <p>A <strong>${params.gracePeriodDays}-day grace period</strong> has been applied to your account. Your POS and customer ordering will remain operational while you update your payment method.</p>
         <p>Please log in to your subscription dashboard to update your payment details and avoid service interruption:</p>
         <div style="margin: 28px 0;">
-          <a href="${APP_CONFIG.baseUrl}/login" style="background-color: #DC2626; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
+          <a href="${APP_CONFIG.url}/login" style="background-color: #DC2626; color: #ffffff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
             Update Payment Method
           </a>
         </div>
@@ -181,7 +181,7 @@ export async function sendPendingReminderEmail(params: {
   restaurantName: string;
   slug: string;
 }): Promise<EmailResult> {
-  const subUrl = `${APP_CONFIG.baseUrl}/${params.slug}/dashboard/subscription`;
+  const subUrl = `${APP_CONFIG.url}/${params.slug}/dashboard/subscription`;
   return sendEmail({
     to: params.to,
     subject: `Complete Your Activation: ${params.restaurantName} on ${APP_CONFIG.name}`,
@@ -199,3 +199,4 @@ export async function sendPendingReminderEmail(params: {
     `,
   });
 }
+
