@@ -4,16 +4,16 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRestaurantMenu } from "@/features/menu/queries";
 import { formatINR } from "@/lib/money";
+import { APP_CONFIG, getMenuUrl } from "@/lib/config";
+import { safeJsonLd } from "@/lib/html";
 import { FoodMark } from "@/components/ui/food-mark";
 import { Badge } from "@/components/ui/badge";
 import {
   UtensilsCrossed,
   MapPin,
   Phone,
-  Clock,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
   QrCode,
 } from "lucide-react";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({
 
   if (!restaurant) {
     return {
-      title: "Menu Not Found — DineFlow",
+      title: `Menu Not Found — ${APP_CONFIG.name}`,
     };
   }
 
@@ -41,15 +41,15 @@ export async function generateMetadata({
   const location = [restaurant.address, restaurant.city].filter(Boolean).join(", ");
 
   return {
-    title: `${restaurant.name} — Full Menu & Prices | DineFlow`,
+    title: `${restaurant.name} — Full Menu & Prices | ${APP_CONFIG.name}`,
     description: `${restaurant.name} in ${location || "India"}. ${
       cuisines ? `Featuring ${cuisines}. ` : ""
     }View our authentic food, drinks, and bakery menu with transparent prices.`,
     openGraph: {
       title: `${restaurant.name} — Menu & Location`,
       description: `Browse the digital menu for ${restaurant.name} online.`,
-      url: `https://dineflow.in/${slug}`,
-      siteName: "DineFlow",
+      url: getMenuUrl(slug),
+      siteName: APP_CONFIG.name,
       locale: "en_IN",
       type: "website",
     },
@@ -141,10 +141,10 @@ export default async function PublicRestaurantMenuPage({
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center">
-      {/* JSON-LD Script */}
+      {/* JSON-LD Script (Safe serialization preventing XSS) */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
       <div className="w-full max-w-3xl bg-white min-h-screen border-x border-[#E7DFD3] p-6 md:p-10 space-y-8 shadow-xs">
@@ -281,7 +281,7 @@ export default async function PublicRestaurantMenuPage({
           <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#1F1A17]">
             <span>Powered by</span>
             <Link href="/" className="text-[#B8402A] hover:underline">
-              DineFlow POS
+              {APP_CONFIG.name} POS
             </Link>
           </div>
         </footer>

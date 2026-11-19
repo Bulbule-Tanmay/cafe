@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cryemic — Multi-Tenant Restaurant POS & QR Table Ordering
+
+**Cryemic** is an independent, production-ready SaaS platform built for Indian cafés, bakeries, and restaurants. It enables diners to scan QR codes and order directly on mobile, while giving counter and kitchen staff a real-time POS dashboard for live kitchen tickets, GST billing, thermal receipts, and inventory tracking.
+
+---
+
+## Key Features
+
+- **Customer QR Ordering**: Diners scan table-specific QR codes to browse the menu, customize items with modifiers, and order without app downloads.
+- **Counter POS & Kitchen Display (KDS)**: Real-time orders board with web audio chimes and status transitions (Pending → Preparing → Ready → Served → Paid).
+- **Indian Statutory GST & Billing**: Built-in CGST (50%) and SGST (50%) calculations, fiscal year sequential invoice numbering, and automatic round-off.
+- **Dynamic UPI QR Receipts**: Dynamic NPCI UPI QR code generation on bills (GPay, PhonePe, Paytm, BHIM) for 0% commission direct-to-bank settlement.
+- **Thermal Printing**: Formatted for standard 80mm thermal receipt printers with one-click browser print and PDF export.
+- **Inventory & Wastage Tracking**: Raw materials management with low-stock alerts and movement logs.
+- **Razorpay Monthly Subscriptions**: Automated recurring subscription billing (Starter Plan at ₹499/month).
+- **Two-Layer Tenant Isolation**: Enforced via server-side session guards (`withRestaurantAuth`) and PostgreSQL Row-Level Security (RLS).
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router with `proxy.ts` routing)
+- **UI & Styling**: React 19, Tailwind CSS v4, Lucide React
+- **Database & Auth**: Supabase Postgres with `@supabase/ssr` & Row-Level Security
+- **Validation**: Zod 4
+- **Subscriptions**: Razorpay API
+- **Testing**: `tsx` test runners for automated unit and integration tests
+
+---
+
+## Project Structure
+
+```
+cafe/
+├── app/                  # Next.js App Router (Pages, Layouts, API Routes)
+│   ├── [slug]/           # Tenant public menu and dashboard routes
+│   │   ├── [table]/      # Diner QR ordering interface
+│   │   └── dashboard/    # Staff POS, KDS, tables, menu, inventory, billing
+│   ├── admin/            # Super-admin platform portal
+│   ├── api/              # Cron jobs (/api/cron/auto-lock) and health routes
+│   └── (marketing)/      # Home, pricing, signup, login, legal pages
+├── features/             # Domain modules (actions, queries, validations, components)
+│   ├── admin/            # Platform tenant management & subscriptions
+│   ├── auth/             # Login, signup, password recovery actions & forms
+│   ├── billing/          # Order settlement, GST computation, UPI QR
+│   ├── inventory/        # Stock movements and low-stock alerts
+│   ├── menu/             # Categories, menu items, modifier groups
+│   ├── orders/           # QR order placement, KDS live board, audio chimes
+│   └── tables/           # Floor tables management, A4 printable sheets
+├── lib/                  # Shared foundations
+│   ├── auth.ts           # Route and Server Action guards (withRestaurantAuth)
+│   ├── config.ts         # Brand, domain, and canonical URLs
+│   ├── html.ts           # Safe JSON-LD serialization (XSS prevention)
+│   ├── money.ts          # Deterministic currency calculations & GST splits
+│   ├── slug.ts           # URL slugification & reserved keyword check
+│   └── supabase/         # Server, browser, and admin Supabase clients
+├── supabase/
+│   ├── migrations/       # Numbered SQL migrations (00001, 00002, ...)
+│   └── seed.sql          # Cafe Mocha demo restaurant seeds
+├── test/                 # Automated test suites
+└── proxy.ts              # Next.js 16 proxy / session middleware
+```
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment
+Copy `.env.example` to `.env` and fill in your Supabase project keys:
+```bash
+cp .env.example .env
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Run Database Migrations
+Apply migrations in sequence in your Supabase SQL editor:
+1. `supabase/migrations/00001_initial_schema.sql`
+2. `supabase/migrations/00002_auth_security_foundation.sql`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Seed Demo Café
+```bash
+pnpm tsx scripts/seed.ts
+```
 
-## Learn More
+### 5. Start Development Server
+```bash
+pnpm dev
+```
+Open [http://localhost:3000](http://localhost:3000) to view the landing page, or visit [http://localhost:3000/cafe-mocha](http://localhost:3000/cafe-mocha) to test the live demo café menu.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Verification & Testing
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Run all test suites:
+```bash
+pnpm test
+```
 
-## Deploy on Vercel
+Run linter:
+```bash
+pnpm lint
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Build production bundle:
+```bash
+pnpm build
+```

@@ -33,13 +33,12 @@ export function UPIQRModal({
     if (!isOpen || !upiId || amount <= 0) return;
 
     let isMounted = true;
-    setLoading(true);
 
     generateUPIQRCodeDataUrl({
       upiId,
       payeeName,
       amount,
-      note: billNumber ? `Bill-${billNumber}` : `DineFlow-Bill`,
+      note: billNumber ? `Bill-${billNumber}` : `Cryemic-Bill`,
     })
       .then((url) => {
         if (isMounted) {

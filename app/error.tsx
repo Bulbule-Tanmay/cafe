@@ -13,7 +13,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("DineFlow Application Error:", error);
+    console.error("Cryemic Application Error:", error);
   }, [error]);
 
   return (

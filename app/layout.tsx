@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
+import { APP_CONFIG } from "@/lib/config";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -15,9 +16,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "DineFlow — Restaurant POS & QR Table Ordering",
+  title: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
   description: "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(APP_CONFIG.baseUrl),
 };
 
 export default function RootLayout({

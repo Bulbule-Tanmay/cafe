@@ -29,7 +29,7 @@ export default function HomePage() {
               <UtensilsCrossed className="w-5 h-5" />
             </div>
             <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
-              DineFlow
+              Cryemic
             </span>
           </Link>
 
@@ -73,7 +73,7 @@ export default function HomePage() {
           </h1>
 
           <p className="text-base sm:text-lg text-[#6F655C] max-w-2xl leading-relaxed">
-            DineFlow lets your diners scan, customize, and order directly on mobile. Your counter staff gets a single, lightning-fast dashboard for kitchen tickets, GST bills, and direct UPI collections.
+            Cryemic lets your diners scan, customize, and order directly on mobile. Your counter staff gets a single, lightning-fast dashboard for kitchen tickets, GST bills, and direct UPI collections.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -246,7 +246,7 @@ export default function HomePage() {
             <div className="w-6 h-6 rounded-[6px] bg-[#B8402A] flex items-center justify-center text-white">
               <UtensilsCrossed className="w-3.5 h-3.5" />
             </div>
-            DineFlow
+            Cryemic
           </div>
           <div className="flex items-center gap-4">
             <Link href="/pricing" className="hover:text-[#1F1A17]">Pricing</Link>
@@ -255,7 +255,7 @@ export default function HomePage() {
             <Link href="/terms" className="hover:text-[#1F1A17]">Terms of Service</Link>
             <Link href="/admin" className="text-[#B8402A] font-semibold hover:underline">Admin Portal</Link>
           </div>
-          <p>© 2026 DineFlow Technologies. Built for Indian Food & Beverage.</p>
+          <p>© 2026 Cryemic Technologies. Built for Indian Food & Beverage.</p>
         </div>
       </footer>
     </div>

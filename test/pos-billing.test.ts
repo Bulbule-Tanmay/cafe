@@ -3,7 +3,7 @@ import {
   PaymentEntrySchema,
 } from "../features/billing/validations";
 import { buildUPILink, generateUPIQRCodeDataUrl } from "../features/billing/utils/upi-qr";
-import { calculateBill, generateBillNumber, formatINR } from "../lib/money";
+import { calculateBill, generateBillNumber } from "../lib/money";
 
 function assert(condition: boolean, msg: string) {
   if (!condition) {
@@ -12,7 +12,7 @@ function assert(condition: boolean, msg: string) {
 }
 
 async function runTests() {
-  console.log("=== Testing DineFlow Phase 5 POS & Billing Validations ===");
+  console.log("=== Testing Cryemic Phase 5 POS & Billing Validations ===");
 
   const sampleOrderId = "f1000000-0000-0000-0000-000000000001";
 

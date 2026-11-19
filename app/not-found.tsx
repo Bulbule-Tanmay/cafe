@@ -26,7 +26,7 @@ export default function NotFound() {
           <Link href="/" className="flex-1">
             <Button className="w-full text-xs font-bold bg-[#B8402A] hover:bg-[#A03520] shadow-xs flex items-center justify-center gap-1.5">
               <Home className="w-4 h-4" />
-              <span>DineFlow Home</span>
+              <span>Cryemic Home</span>
             </Button>
           </Link>
           <Link href="/cafe-mocha" className="flex-1">

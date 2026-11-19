@@ -62,8 +62,8 @@ export function CustomerOrderingView({
   const [activeCategory, setActiveCategory] = useState<string>(categories[0]?.id || "all");
   const [vegOnly, setVegOnly] = useState(false);
 
-  // Cart state persisted per table in localStorage
-  const cartStorageKey = `dineflow_cart_${restaurant.slug}_${table.slug}`;
+  // Cart state persisted per table in localStorage (migrates legacy dineflow_cart_ keys)
+  const cartStorageKey = `cryemic_cart_${restaurant.slug}_${table.slug}`;
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -84,18 +84,25 @@ export function CustomerOrderingView({
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [waiterCalled, setWaiterCalled] = useState(false);
 
-  // Load cart from localStorage
+  // Load cart from localStorage with backwards compatibility migration
   useEffect(() => {
     try {
+      const legacyKey = `dineflow_cart_${restaurant.slug}_${table.slug}`;
+      const legacy = localStorage.getItem(legacyKey);
+      if (legacy && !localStorage.getItem(cartStorageKey)) {
+        localStorage.setItem(cartStorageKey, legacy);
+        localStorage.removeItem(legacyKey);
+      }
       const stored = localStorage.getItem(cartStorageKey);
       if (stored) {
-        setCart(JSON.parse(stored));
+        const parsedCart = JSON.parse(stored);
+        Promise.resolve().then(() => setCart(parsedCart));
       }
     } catch {
       // Ignore
     }
-    setCartLoaded(true);
-  }, [cartStorageKey]);
+    Promise.resolve().then(() => setCartLoaded(true));
+  }, [cartStorageKey, restaurant.slug, table.slug]);
 
   // Persist cart to localStorage
   useEffect(() => {
@@ -259,6 +266,7 @@ export function CustomerOrderingView({
 
     const payload = {
       table_id: table.id,
+      order_type: "dine_in" as const,
       customer_name: customerName,
       customer_phone: customerPhone,
       note: orderNote,

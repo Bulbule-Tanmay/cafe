@@ -12,7 +12,7 @@ function assert(condition: boolean, msg: string) {
 }
 
 async function runTests() {
-  console.log("=== Testing DineFlow Phase 6 Inventory & Reports Validations ===");
+  console.log("=== Testing Cryemic Phase 6 Inventory & Reports Validations ===");
 
   const sampleItemId = "c1000000-0000-0000-0000-000000000001";
 

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import {
   Bell,
   UtensilsCrossed,
@@ -12,15 +11,16 @@ import {
   BarChart3,
   Users,
   Settings,
-  ShieldAlert,
   LogOut,
   ExternalLink,
   AlertTriangle,
   Lock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRestaurantAccess, getRestaurantEntitlement } from "@/lib/auth";
 import { ImpersonationBanner } from "@/features/admin/components/impersonation-banner";
+import { logoutAction } from "@/features/auth/actions";
+import { APP_CONFIG } from "@/lib/config";
 
 export default async function RestaurantDashboardLayout({
   children,
@@ -31,26 +31,13 @@ export default async function RestaurantDashboardLayout({
 }) {
   const { slug } = await params;
 
-  // 1. Fetch restaurant data
-  const supabase = createAdminClient();
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("id, name, slug, plan_status, trial_ends_at, active_until")
-    .eq("slug", slug)
-    .maybeSingle();
-
-  // 2. Check for support impersonation cookie
-  const cookieStore = await cookies();
-  const impersonatedId = cookieStore.get("dineflow_impersonate_restaurant_id")?.value;
-  const isImpersonating = restaurant && impersonatedId === restaurant.id;
-
-  const planStatus = restaurant?.plan_status || "trial";
-  const isExpired = planStatus === "expired";
-  const isSuspended = planStatus === "suspended";
+  // 1. Enforce real server-side auth guard & resolve restaurant context
+  const { user, restaurant, membership, isImpersonating } = await requireRestaurantAccess(slug);
+  const entitlement = getRestaurantEntitlement(restaurant.plan_status);
 
   // Navigation items for the 10 unified dashboard modules
   const navItems = [
-    { label: "Live Orders", href: `/${slug}/dashboard`, icon: Bell, badge: "3" },
+    { label: "Live Orders", href: `/${slug}/dashboard`, icon: Bell },
     { label: "New Order (POS)", href: `/${slug}/dashboard/pos`, icon: ShoppingBag },
     { label: "Tables", href: `/${slug}/dashboard/tables`, icon: LayoutGrid },
     { label: "Billing", href: `/${slug}/dashboard/billing`, icon: Receipt },
@@ -65,54 +52,56 @@ export default async function RestaurantDashboardLayout({
   return (
     <div className="min-h-screen bg-bg flex flex-col">
       {/* Super Admin Support Mode Banner */}
-      {isImpersonating && restaurant && (
+      {isImpersonating && (
         <ImpersonationBanner restaurantName={restaurant.name} />
       )}
 
-      {/* Subscription Expired Read-Only Warning Banner */}
-      {isExpired && (
-        <div className="bg-[#FEF7ED] border-b border-[#F9DEB5] text-[#C97A12] px-4 py-2.5 text-xs font-medium flex items-center justify-between sticky top-0 z-40">
+      {/* Subscription Entitlement Warning Banner */}
+      {entitlement.warningMessage && (
+        <div
+          className={`px-4 py-2.5 text-xs font-medium flex items-center justify-between sticky top-0 z-40 border-b ${
+            restaurant.plan_status === "suspended" || restaurant.plan_status === "expired"
+              ? "bg-[#FDF2F2] border-[#F8C8C6] text-danger"
+              : "bg-[#FEF7ED] border-[#F9DEB5] text-[#C97A12]"
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <Lock className="w-4 h-4 shrink-0" />
-            <span>
-              <strong>Subscription Expired:</strong> Your restaurant plan has ended. The dashboard is in read-only mode and customer QR ordering is temporarily paused.
-            </span>
+            {restaurant.plan_status === "expired" ? (
+              <Lock className="w-4 h-4 shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+            )}
+            <span>{entitlement.warningMessage}</span>
           </div>
-          <Link
-            href="/admin"
-            className="underline font-bold text-xs shrink-0 ml-4 hover:text-[#9E3522]"
-          >
-            Renew Subscription
-          </Link>
-        </div>
-      )}
-
-      {/* Account Suspended Banner */}
-      {isSuspended && (
-        <div className="bg-[#FDF2F2] border-b border-[#F8C8C6] text-danger px-4 py-2.5 text-xs font-medium flex items-center justify-between sticky top-0 z-40">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>
-              <strong>Account Suspended:</strong> This restaurant is temporarily deactivated by administrator.
-            </span>
-          </div>
+          {(restaurant.plan_status === "pending" ||
+            restaurant.plan_status === "past_due" ||
+            restaurant.plan_status === "expired") && (
+            <Link
+              href={`/${slug}/dashboard/billing`}
+              className="underline font-bold text-xs shrink-0 ml-4 hover:opacity-80"
+            >
+              {restaurant.plan_status === "pending" ? "Subscribe Now" : "Renew Subscription"}
+            </Link>
+          )}
         </div>
       )}
 
       <div className="flex-1 flex flex-col md:flex-row">
-        {/* Desktop Left Sidebar (220px fixed) */}
-        <aside className="hidden md:flex w-[220px] flex-col border-r border-line bg-surface shrink-0 h-screen sticky top-0">
+        {/* Desktop Sidebar Navigation */}
+        <aside className="w-64 bg-surface border-r border-line flex flex-col shrink-0 hidden md:flex sticky top-0 h-screen">
           {/* Brand Header */}
           <div className="p-4 border-b border-line flex items-center justify-between">
             <Link href={`/${slug}/dashboard`} className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[8px] bg-primary flex items-center justify-center text-white shrink-0 shadow-xs">
-                <UtensilsCrossed className="w-4 h-4" />
+              <div className="w-9 h-9 rounded-[8px] bg-primary flex items-center justify-center text-white shadow-xs">
+                <UtensilsCrossed className="w-5 h-5" />
               </div>
-              <div className="min-w-0">
-                <p className="font-display text-sm font-bold tracking-tight text-ink leading-tight truncate capitalize">
-                  {restaurant?.name || slug.replace(/-/g, " ")}
+              <div>
+                <span className="font-display text-base font-bold tracking-tight text-ink block leading-none">
+                  {APP_CONFIG.name}
+                </span>
+                <p className="text-[10px] text-muted tracking-wide font-medium mt-0.5">
+                  {APP_CONFIG.name} POS
                 </p>
-                <p className="text-[10px] text-muted tracking-wide font-medium">DineFlow POS</p>
               </div>
             </Link>
           </div>
@@ -131,11 +120,6 @@ export default async function RestaurantDashboardLayout({
                     <Icon className="w-4 h-4 text-muted group-hover:text-primary transition-colors" />
                     <span>{item.label}</span>
                   </div>
-                  {item.badge && (
-                    <span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
-                      {item.badge}
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -144,7 +128,7 @@ export default async function RestaurantDashboardLayout({
           {/* Sidebar Footer: Customer QR preview & staff info */}
           <div className="p-3 border-t border-line space-y-2">
             <Link
-              href={`/${slug}/table-1`}
+              href={`/${slug}`}
               target="_blank"
               className="flex items-center justify-between px-3 py-2 rounded-[6px] bg-[#FAF7F2] text-xs font-medium text-ink hover:bg-[#F2ECE1] transition-colors"
             >
@@ -156,17 +140,23 @@ export default async function RestaurantDashboardLayout({
             </Link>
 
             <div className="flex items-center justify-between pt-1">
-              <div className="text-left">
-                <p className="text-xs font-semibold text-ink leading-none">Counter Staff</p>
-                <p className="text-[10px] text-muted mt-0.5">Shift Active</p>
+              <div className="text-left min-w-0 flex-1 mr-2">
+                <p className="text-xs font-semibold text-ink leading-none truncate">
+                  {user.email}
+                </p>
+                <p className="text-[10px] text-muted mt-1 capitalize font-medium">
+                  {membership?.role ? membership.role.replace("_", " ") : "Staff"}
+                </p>
               </div>
-              <Link
-                href="/login"
-                className="p-1.5 rounded-[6px] text-muted hover:text-danger hover:bg-bg transition-colors"
-                title="Sign out"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </Link>
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="p-1.5 rounded-[6px] text-muted hover:text-danger hover:bg-bg transition-colors"
+                  title="Sign out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </form>
             </div>
           </div>
         </aside>
@@ -176,24 +166,28 @@ export default async function RestaurantDashboardLayout({
           {/* Top Header Bar */}
           <header className="h-14 border-b border-line bg-surface px-4 md:px-6 flex items-center justify-between sticky top-0 z-20">
             <div className="flex items-center gap-3">
-              <h2 className="font-display text-base font-semibold text-ink capitalize">
-                {restaurant?.name || slug.replace(/-/g, " ")}
+              <h2 className="font-display text-base font-semibold text-ink capitalize truncate">
+                {restaurant.name}
               </h2>
               <Badge
                 variant={
-                  planStatus === "active"
+                  restaurant.plan_status === "active"
                     ? "success"
-                    : planStatus === "trial"
+                    : restaurant.plan_status === "pending" || restaurant.plan_status === "past_due"
                     ? "warning"
                     : "danger"
                 }
-                className="text-[10px] font-semibold py-0"
+                className="text-[10px] font-semibold py-0 shrink-0"
               >
-                {planStatus === "active"
+                {restaurant.plan_status === "active"
                   ? "Subscription Active"
-                  : planStatus === "trial"
-                  ? "14-Day Free Trial"
-                  : "Plan Expired"}
+                  : restaurant.plan_status === "pending"
+                  ? "Pending Payment"
+                  : restaurant.plan_status === "past_due"
+                  ? "Payment Overdue"
+                  : restaurant.plan_status === "expired"
+                  ? "Plan Expired"
+                  : "Suspended"}
               </Badge>
             </div>
 
@@ -206,13 +200,6 @@ export default async function RestaurantDashboardLayout({
                 <Bell className="w-4 h-4" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary animate-pulse" />
               </button>
-              <div className="h-4 w-px bg-line mx-1" />
-              <Link
-                href="/admin"
-                className="text-xs font-medium text-muted hover:text-ink px-2 py-1 rounded-[6px] hover:bg-bg transition-colors hidden sm:block"
-              >
-                Admin View
-              </Link>
             </div>
           </header>
 

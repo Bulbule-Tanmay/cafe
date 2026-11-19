@@ -14,19 +14,33 @@ export const OrderItemInputSchema = z.object({
   item_note: z.string().max(100, "Item note too long").optional().or(z.literal("")),
 });
 
-export const PlaceOrderSchema = z.object({
-  table_id: PostgresUUID,
-  customer_name: z.string().max(60).optional().or(z.literal("")),
-  customer_phone: z
-    .string()
-    .max(15)
-    .regex(/^[0-9+\s-]*$/, "Invalid phone format")
-    .optional()
-    .or(z.literal("")),
-  note: z.string().max(300, "Order note too long").optional().or(z.literal("")),
-  honeypot: z.string().max(0, "Bot detected").optional().or(z.literal("")),
-  items: z.array(OrderItemInputSchema).min(1, "Order must contain at least 1 item").max(40),
-});
+export const PlaceOrderSchema = z
+  .object({
+    table_id: PostgresUUID.optional().nullable(),
+    order_type: z.enum(["dine_in", "takeaway"]).default("dine_in"),
+    customer_name: z.string().max(60).optional().or(z.literal("")),
+    customer_phone: z
+      .string()
+      .max(15)
+      .regex(/^[0-9+\s-]*$/, "Invalid phone format")
+      .optional()
+      .or(z.literal("")),
+    note: z.string().max(300, "Order note too long").optional().or(z.literal("")),
+    honeypot: z.string().max(0, "Bot detected").optional().or(z.literal("")),
+    items: z.array(OrderItemInputSchema).min(1, "Order must contain at least 1 item").max(40),
+  })
+  .refine(
+    (data) => {
+      if (data.order_type === "dine_in" && !data.table_id) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Dining table is required for dine-in orders.",
+      path: ["table_id"],
+    }
+  );
 
 export const UpdateOrderStatusSchema = z.object({
   order_id: PostgresUUID,
@@ -47,6 +61,6 @@ export const CallWaiterSchema = z.object({
   type: z.enum(["call_waiter", "request_bill"]),
 });
 
-export type PlaceOrderInput = z.infer<typeof PlaceOrderSchema>;
+export type PlaceOrderInput = z.input<typeof PlaceOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof UpdateOrderStatusSchema>;
 export type CallWaiterInput = z.infer<typeof CallWaiterSchema>;

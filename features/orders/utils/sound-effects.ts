@@ -1,5 +1,5 @@
 /**
- * DineFlow Audio Synthesizer (Web Audio API)
+ * Cryemic Audio Synthesizer (Web Audio API)
  * Generates an authentic, pleasant restaurant order bell chime without external audio assets.
  */
 
@@ -12,7 +12,8 @@ class SoundSynthesizer {
 
     if (!this.audioCtx) {
       const AudioContextClass =
-        window.AudioContext || (window as any).webkitAudioContext;
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (AudioContextClass) {
         this.audioCtx = new AudioContextClass();
       }

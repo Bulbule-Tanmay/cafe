@@ -1,6 +1,51 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ActiveBillableOrder } from "./types";
 
+interface DbOrderItemRow {
+  id: string;
+  name_snapshot: string;
+  price_snapshot: number | string;
+  qty: number;
+  modifiers_snapshot?: Array<{
+    group_name: string;
+    name: string;
+    extra_price: number;
+  }> | null;
+  item_note?: string | null;
+}
+
+interface DbPaymentRow {
+  id: string;
+  order_id: string;
+  restaurant_id: string;
+  method: "cash" | "upi" | "other";
+  amount: number | string;
+  reference?: string | null;
+  created_at: string;
+}
+
+interface DbOrderRow {
+  id: string;
+  order_no: string | number;
+  table_id: string | null;
+  dining_tables?: { label: string } | null;
+  source: "qr" | "staff";
+  status: string;
+  customer_name?: string | null;
+  customer_phone?: string | null;
+  note?: string | null;
+  subtotal: number | string;
+  tax_total: number | string;
+  discount_total: number | string;
+  round_off: number | string;
+  grand_total: number | string;
+  payment_status: "unpaid" | "paid";
+  bill_number?: string | null;
+  created_at: string;
+  order_items?: DbOrderItemRow[];
+  payments?: DbPaymentRow[];
+}
+
 /**
  * Fetches all active / unbilled dining orders eligible for counter billing.
  */
@@ -35,31 +80,33 @@ export async function getActiveOrdersForBilling(
     return [];
   }
 
-  return data.map((o: any) => ({
+  const rows = data as unknown as DbOrderRow[];
+
+  return rows.map((o) => ({
     id: o.id,
-    order_no: o.order_no,
+    order_no: String(o.order_no),
     table_id: o.table_id,
     table_label: o.dining_tables?.label || "Takeaway",
     source: o.source,
     status: o.status,
-    customer_name: o.customer_name,
-    customer_phone: o.customer_phone,
-    note: o.note,
+    customer_name: o.customer_name ?? null,
+    customer_phone: o.customer_phone ?? null,
+    note: o.note ?? null,
     subtotal: Number(o.subtotal),
     tax_total: Number(o.tax_total),
     discount_total: Number(o.discount_total),
     round_off: Number(o.round_off),
     grand_total: Number(o.grand_total),
     payment_status: o.payment_status,
-    bill_number: o.bill_number,
+    bill_number: o.bill_number ?? null,
     created_at: o.created_at,
-    items: (o.order_items || []).map((i: any) => ({
+    items: (o.order_items || []).map((i) => ({
       id: i.id,
       name_snapshot: i.name_snapshot,
       price_snapshot: Number(i.price_snapshot),
       qty: i.qty,
       modifiers_snapshot: i.modifiers_snapshot || [],
-      item_note: i.item_note,
+      item_note: i.item_note ?? null,
     })),
   }));
 }
@@ -108,39 +155,41 @@ export async function getSettledBills(
     return [];
   }
 
-  return data.map((o: any) => ({
+  const rows = data as unknown as DbOrderRow[];
+
+  return rows.map((o) => ({
     id: o.id,
-    order_no: o.order_no,
+    order_no: String(o.order_no),
     table_id: o.table_id,
     table_label: o.dining_tables?.label || "Takeaway",
     source: o.source,
     status: o.status,
-    customer_name: o.customer_name,
-    customer_phone: o.customer_phone,
-    note: o.note,
+    customer_name: o.customer_name ?? null,
+    customer_phone: o.customer_phone ?? null,
+    note: o.note ?? null,
     subtotal: Number(o.subtotal),
     tax_total: Number(o.tax_total),
     discount_total: Number(o.discount_total),
     round_off: Number(o.round_off),
     grand_total: Number(o.grand_total),
     payment_status: o.payment_status,
-    bill_number: o.bill_number,
+    bill_number: o.bill_number ?? null,
     created_at: o.created_at,
-    items: (o.order_items || []).map((i: any) => ({
+    items: (o.order_items || []).map((i) => ({
       id: i.id,
       name_snapshot: i.name_snapshot,
       price_snapshot: Number(i.price_snapshot),
       qty: i.qty,
       modifiers_snapshot: i.modifiers_snapshot || [],
-      item_note: i.item_note,
+      item_note: i.item_note ?? null,
     })),
-    payments: (o.payments || []).map((p: any) => ({
+    payments: (o.payments || []).map((p) => ({
       id: p.id,
       order_id: p.order_id,
       restaurant_id: p.restaurant_id,
       method: p.method,
       amount: Number(p.amount),
-      reference: p.reference,
+      reference: p.reference ?? null,
       created_at: p.created_at,
     })),
   }));

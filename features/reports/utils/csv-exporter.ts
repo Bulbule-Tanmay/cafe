@@ -1,11 +1,15 @@
 import { SalesReportData } from "../types";
 
 /**
- * Escapes a CSV cell value cleanly.
+ * Escapes a CSV cell value cleanly and neutralizes spreadsheet formula injection (CWE-1236).
+ * Values starting with =, +, -, @, \t, or \r are prefixed with a single quote.
  */
 function escapeCSV(val: string | number): string {
-  const str = String(val ?? "");
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+  let str = String(val ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;

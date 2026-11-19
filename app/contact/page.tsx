@@ -28,7 +28,7 @@ export default function ContactPage() {
               <UtensilsCrossed className="w-5 h-5" />
             </div>
             <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
-              DineFlow
+              Cryemic
             </span>
           </Link>
 
@@ -63,7 +63,7 @@ export default function ContactPage() {
       <main className="flex-1 max-w-5xl mx-auto px-6 py-16 space-y-12">
         <div className="text-center max-w-xl mx-auto space-y-2">
           <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17]">
-            Get in touch with DineFlow
+            Get in touch with Cryemic
           </h1>
           <p className="text-sm text-[#6F655C]">
             Have a question, need onboarding help, or want a customized café demonstration? We are here to help.
@@ -102,7 +102,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold text-[#1F1A17] block">Email Support</span>
-                  <span className="text-[#6F655C]">support@dineflow.in</span>
+                  <span className="text-[#6F655C]">support@cryemic.in</span>
                 </div>
               </div>
 
@@ -247,7 +247,7 @@ export default function ContactPage() {
             <div className="w-6 h-6 rounded-[6px] bg-[#B8402A] flex items-center justify-center text-white">
               <UtensilsCrossed className="w-3.5 h-3.5" />
             </div>
-            DineFlow
+            Cryemic
           </div>
           <div className="flex items-center gap-4">
             <Link href="/pricing" className="hover:text-[#1F1A17]">Pricing</Link>
@@ -255,7 +255,7 @@ export default function ContactPage() {
             <Link href="/privacy" className="hover:text-[#1F1A17]">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-[#1F1A17]">Terms of Service</Link>
           </div>
-          <p>© 2026 DineFlow Technologies. Made in India.</p>
+          <p>© 2026 Cryemic Technologies. Made in India.</p>
         </div>
       </footer>
     </div>

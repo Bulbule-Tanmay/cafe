@@ -119,7 +119,7 @@ export function PrintableA4Sheet({
 
         {/* Page Footer */}
         <div className="mt-8 pt-4 border-t border-line text-center text-[10px] text-muted flex items-center justify-between">
-          <span>Powered by DineFlow POS</span>
+          <span>Powered by Cryemic POS</span>
           <span>Cut along dashed borders &amp; place on café tables</span>
         </div>
       </div>

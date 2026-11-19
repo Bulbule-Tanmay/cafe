@@ -85,60 +85,63 @@ export function LiveOrdersBoard({
           table: "orders",
           filter: `restaurant_id=eq.${restaurant.id}`,
         },
-        async (payload: any) => {
-          if (payload.eventType === "INSERT") {
-            const newOrder = payload.new;
-            // Fetch items and table label for complete display
-            const { data: fullOrder } = await supabase
-              .from("orders")
-              .select(`
-                *,
-                dining_tables ( label ),
-                order_items ( * )
-              `)
-              .eq("id", newOrder.id)
-              .single();
+        (payload) => {
+          void (async () => {
+            if (payload.eventType === "INSERT") {
+              const newOrder = payload.new as { id: string };
+              // Fetch items and table label for complete display
+              const { data: fullOrder } = await supabase
+                .from("orders")
+                .select(`
+                  *,
+                  dining_tables ( label ),
+                  order_items ( * )
+                `)
+                .eq("id", newOrder.id)
+                .single();
 
-            if (fullOrder) {
-              const formatted: OrderRecord = {
-                ...fullOrder,
-                subtotal: Number(fullOrder.subtotal),
-                tax_total: Number(fullOrder.tax_total),
-                discount_total: Number(fullOrder.discount_total),
-                round_off: Number(fullOrder.round_off),
-                grand_total: Number(fullOrder.grand_total),
-                table_label: fullOrder.dining_tables?.label || "Takeaway",
-                items: (fullOrder.order_items || []).map((i: any) => ({
-                  ...i,
-                  price_snapshot: Number(i.price_snapshot),
-                })),
-              };
+              if (fullOrder) {
+                const formatted: OrderRecord = {
+                  ...fullOrder,
+                  subtotal: Number(fullOrder.subtotal),
+                  tax_total: Number(fullOrder.tax_total),
+                  discount_total: Number(fullOrder.discount_total),
+                  round_off: Number(fullOrder.round_off),
+                  grand_total: Number(fullOrder.grand_total),
+                  table_label: fullOrder.dining_tables?.label || "Takeaway",
+                  items: (fullOrder.order_items || []).map((i: Record<string, unknown> & { price_snapshot: number | string }) => ({
+                    ...i,
+                    price_snapshot: Number(i.price_snapshot),
+                  })) as OrderRecord["items"],
+                };
 
-              setOrders((prev) => [formatted, ...prev.filter((o) => o.id !== formatted.id)]);
-              // Play new order chime
-              soundEffects.playNewOrderChime();
+                setOrders((prev) => [formatted, ...prev.filter((o) => o.id !== formatted.id)]);
+                // Play new order chime
+                soundEffects.playNewOrderChime();
+              }
+            } else if (payload.eventType === "UPDATE") {
+              const updated = payload.new as Record<string, unknown> & { id: string };
+              setOrders((prev) =>
+                prev.map((o) => {
+                  if (o.id === updated.id) {
+                    return {
+                      ...o,
+                      ...updated,
+                      subtotal: Number(updated.subtotal ?? o.subtotal),
+                      tax_total: Number(updated.tax_total ?? o.tax_total),
+                      discount_total: Number(updated.discount_total ?? o.discount_total),
+                      round_off: Number(updated.round_off ?? o.round_off),
+                      grand_total: Number(updated.grand_total ?? o.grand_total),
+                    };
+                  }
+                  return o;
+                })
+              );
+            } else if (payload.eventType === "DELETE") {
+              const deleted = payload.old as { id: string };
+              setOrders((prev) => prev.filter((o) => o.id !== deleted.id));
             }
-          } else if (payload.eventType === "UPDATE") {
-            const updated = payload.new;
-            setOrders((prev) =>
-              prev.map((o) => {
-                if (o.id === updated.id) {
-                  return {
-                    ...o,
-                    ...updated,
-                    subtotal: Number(updated.subtotal),
-                    tax_total: Number(updated.tax_total),
-                    discount_total: Number(updated.discount_total),
-                    round_off: Number(updated.round_off),
-                    grand_total: Number(updated.grand_total),
-                  };
-                }
-                return o;
-              })
-            );
-          } else if (payload.eventType === "DELETE") {
-            setOrders((prev) => prev.filter((o) => o.id !== payload.old.id));
-          }
+          })();
         }
       )
       .subscribe();
@@ -154,32 +157,36 @@ export function LiveOrdersBoard({
           table: "call_waiter_requests",
           filter: `restaurant_id=eq.${restaurant.id}`,
         },
-        async (payload: any) => {
-          if (payload.eventType === "INSERT") {
-            const { data: ticket } = await supabase
-              .from("call_waiter_requests")
-              .select("*, dining_tables(label)")
-              .eq("id", payload.new.id)
-              .single();
+        (payload) => {
+          void (async () => {
+            if (payload.eventType === "INSERT") {
+              const inserted = payload.new as { id: string };
+              const { data: ticket } = await supabase
+                .from("call_waiter_requests")
+                .select("*, dining_tables(label)")
+                .eq("id", inserted.id)
+                .single();
 
-            if (ticket && ticket.status === "pending") {
-              const formatted: CallWaiterTicket = {
-                id: ticket.id,
-                restaurant_id: ticket.restaurant_id,
-                table_id: ticket.table_id,
-                type: ticket.type,
-                status: ticket.status,
-                created_at: ticket.created_at,
-                table_label: ticket.dining_tables?.label || "Table",
-              };
-              setWaiterCalls((prev) => [formatted, ...prev.filter((w) => w.id !== formatted.id)]);
-              soundEffects.playNewOrderChime();
+              if (ticket && ticket.status === "pending") {
+                const formatted: CallWaiterTicket = {
+                  id: ticket.id,
+                  restaurant_id: ticket.restaurant_id,
+                  table_id: ticket.table_id,
+                  type: ticket.type,
+                  status: ticket.status,
+                  created_at: ticket.created_at,
+                  table_label: ticket.dining_tables?.label || "Table",
+                };
+                setWaiterCalls((prev) => [formatted, ...prev.filter((w) => w.id !== formatted.id)]);
+                soundEffects.playNewOrderChime();
+              }
+            } else if (payload.eventType === "UPDATE") {
+              const updated = payload.new as { id: string; status?: string };
+              if (updated.status !== "pending") {
+                setWaiterCalls((prev) => prev.filter((w) => w.id !== updated.id));
+              }
             }
-          } else if (payload.eventType === "UPDATE") {
-            if (payload.new.status !== "pending") {
-              setWaiterCalls((prev) => prev.filter((w) => w.id !== payload.new.id));
-            }
-          }
+          })();
         }
       )
       .subscribe();

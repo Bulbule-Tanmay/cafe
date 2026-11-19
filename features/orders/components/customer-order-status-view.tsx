@@ -63,16 +63,17 @@ export function CustomerOrderStatusView({
           table: "orders",
           filter: `id=eq.${order.id}`,
         },
-        (payload: any) => {
+        (payload: { new?: Record<string, unknown> }) => {
           if (payload.new) {
+            const updated = payload.new as Partial<OrderRecord>;
             setOrder((prev) => ({
               ...prev,
-              ...payload.new,
-              subtotal: Number(payload.new.subtotal),
-              tax_total: Number(payload.new.tax_total),
-              discount_total: Number(payload.new.discount_total),
-              round_off: Number(payload.new.round_off),
-              grand_total: Number(payload.new.grand_total),
+              ...updated,
+              subtotal: Number(updated.subtotal ?? prev.subtotal),
+              tax_total: Number(updated.tax_total ?? prev.tax_total),
+              discount_total: Number(updated.discount_total ?? prev.discount_total),
+              round_off: Number(updated.round_off ?? prev.round_off),
+              grand_total: Number(updated.grand_total ?? prev.grand_total),
             }));
           }
         }

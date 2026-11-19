@@ -1,5 +1,5 @@
 /**
- * DineFlow Slug & Route Validation Utilities
+ * Cryemic Slug & Route Validation Utilities
  * Ensures tenant and table slugs do not collide with reserved system routes.
  */
 

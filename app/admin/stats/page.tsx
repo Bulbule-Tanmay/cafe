@@ -4,18 +4,23 @@ import { Badge } from "@/components/ui/badge";
 import { getPlatformStats, getRestaurantsList } from "@/features/admin/queries";
 import { formatINR } from "@/lib/money";
 
+function getExpiringRestaurants(restaurants: Awaited<ReturnType<typeof getRestaurantsList>>) {
+  const now = Date.now();
+  return restaurants.filter((r) => {
+    const target = r.active_until ? new Date(r.active_until) : new Date(r.trial_ends_at);
+    const diff = target.getTime() - now;
+    const days = Math.ceil(diff / 86400000);
+    return days >= 0 && days <= 7 && (r.plan_status === "active" || r.plan_status === "trial");
+  });
+}
+
 export default async function PlatformStatsPage() {
   const [stats, restaurants] = await Promise.all([
     getPlatformStats(),
     getRestaurantsList(),
   ]);
 
-  const expiringList = restaurants.filter((r) => {
-    const target = r.active_until ? new Date(r.active_until) : new Date(r.trial_ends_at);
-    const diff = target.getTime() - Date.now();
-    const days = Math.ceil(diff / 86400000);
-    return days >= 0 && days <= 7 && (r.plan_status === "active" || r.plan_status === "trial");
-  });
+  const expiringList = getExpiringRestaurants(restaurants);
 
   return (
     <div className="space-y-6">

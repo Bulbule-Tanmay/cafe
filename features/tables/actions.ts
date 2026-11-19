@@ -1,131 +1,157 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { TableSchema, TableInput } from "./validations";
+import { withRestaurantAuth } from "@/lib/auth";
+import type { ActionResult } from "@/lib/auth";
+import { TableSchema, type TableInput } from "./validations";
 
-export interface ActionResult<T = unknown> {
-  success: boolean;
-  data?: T;
-  error?: string;
-}
-
+/**
+ * Creates a new dining table for a restaurant.
+ * Role required: owner, manager
+ */
 export async function createTableAction(
-  restaurantId: string,
-  restaurantSlug: string,
-  input: TableInput
+  arg1: string,
+  arg2: string | TableInput,
+  arg3?: TableInput
 ): Promise<ActionResult<{ id: string }>> {
-  const parsed = TableSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  const restaurantSlug = typeof arg2 === "string" ? arg2 : arg1;
+  const input = typeof arg2 === "string" ? arg3! : (arg2 as TableInput);
 
-  const supabase = createAdminClient();
-  const { label, slug, seats, section, is_active } = parsed.data;
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const parsed = TableSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
 
-  // Check unique slug per restaurant
-  const { data: existing } = await supabase
-    .from("dining_tables")
-    .select("id")
-    .eq("restaurant_id", restaurantId)
-    .eq("slug", slug)
-    .is("deleted_at", null)
-    .maybeSingle();
+    const { label, slug, seats, section, is_active } = parsed.data;
 
-  if (existing) {
-    return { success: false, error: `Table slug '${slug}' already exists for this restaurant.` };
-  }
+    // Check unique slug per restaurant
+    const { data: existing } = await supabase
+      .from("dining_tables")
+      .select("id")
+      .eq("restaurant_id", restaurant.id)
+      .eq("slug", slug)
+      .is("deleted_at", null)
+      .maybeSingle();
 
-  const { data: newTable, error } = await supabase
-    .from("dining_tables")
-    .insert({
-      restaurant_id: restaurantId,
-      label,
-      slug,
-      seats,
-      section: section || null,
-      is_active,
-    })
-    .select("id")
-    .single();
+    if (existing) {
+      return { success: false, error: `Table slug '${slug}' already exists for this restaurant.` };
+    }
 
-  if (error || !newTable) {
-    return { success: false, error: error?.message || "Failed to create table" };
-  }
+    const { data: newTable, error } = await supabase
+      .from("dining_tables")
+      .insert({
+        restaurant_id: restaurant.id,
+        label,
+        slug,
+        seats,
+        section: section || null,
+        is_active,
+      })
+      .select("id")
+      .single();
 
-  revalidatePath(`/${restaurantSlug}/dashboard/qr`);
-  revalidatePath(`/${restaurantSlug}/dashboard/tables`);
-  return { success: true, data: { id: newTable.id } };
+    if (error || !newTable) {
+      return { success: false, error: error?.message || "Failed to create table" };
+    }
+
+    revalidatePath(`/${restaurantSlug}/dashboard/qr`);
+    revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    return { success: true, data: { id: newTable.id } };
+  });
 }
 
+/**
+ * Updates an existing dining table.
+ * Role required: owner, manager
+ */
 export async function updateTableAction(
   tableId: string,
   restaurantSlug: string,
   input: TableInput
 ): Promise<ActionResult> {
-  const parsed = TableSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const parsed = TableSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
 
-  const supabase = createAdminClient();
-  const { label, slug, seats, section, is_active } = parsed.data;
+    const { label, slug, seats, section, is_active } = parsed.data;
 
-  const { error } = await supabase
-    .from("dining_tables")
-    .update({
-      label,
-      slug,
-      seats,
-      section: section || null,
-      is_active,
-    })
-    .eq("id", tableId);
+    // Ensure table belongs to this restaurant
+    const { error } = await supabase
+      .from("dining_tables")
+      .update({
+        label,
+        slug,
+        seats,
+        section: section || null,
+        is_active,
+      })
+      .eq("id", tableId)
+      .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
-  revalidatePath(`/${restaurantSlug}/dashboard/qr`);
-  revalidatePath(`/${restaurantSlug}/dashboard/tables`);
-  return { success: true };
+    revalidatePath(`/${restaurantSlug}/dashboard/qr`);
+    revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    return { success: true };
+  });
 }
 
+/**
+ * Soft-deletes a dining table.
+ * Role required: owner, manager
+ */
 export async function deleteTableAction(
   tableId: string,
   restaurantSlug: string
 ): Promise<ActionResult> {
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("dining_tables")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", tableId);
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const { error } = await supabase
+      .from("dining_tables")
+      .update({ deleted_at: new Date().toISOString() })
+      .eq("id", tableId)
+      .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
-  revalidatePath(`/${restaurantSlug}/dashboard/qr`);
-  revalidatePath(`/${restaurantSlug}/dashboard/tables`);
-  return { success: true };
+    revalidatePath(`/${restaurantSlug}/dashboard/qr`);
+    revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+    return { success: true };
+  });
 }
 
+/**
+ * Toggles a dining table's active state.
+ * Role required: owner, manager, cashier
+ */
 export async function toggleTableActiveAction(
   tableId: string,
   restaurantSlug: string,
   isActive: boolean
 ): Promise<ActionResult> {
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("dining_tables")
-    .update({ is_active: isActive })
-    .eq("id", tableId);
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier"],
+    async ({ restaurant, supabase }) => {
+      const { error } = await supabase
+        .from("dining_tables")
+        .update({ is_active: isActive })
+        .eq("id", tableId)
+        .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+      if (error) {
+        return { success: false, error: error.message };
+      }
 
-  revalidatePath(`/${restaurantSlug}/dashboard/qr`);
-  revalidatePath(`/${restaurantSlug}/dashboard/tables`);
-  return { success: true };
+      revalidatePath(`/${restaurantSlug}/dashboard/qr`);
+      revalidatePath(`/${restaurantSlug}/dashboard/tables`);
+      return { success: true };
+    }
+  );
 }

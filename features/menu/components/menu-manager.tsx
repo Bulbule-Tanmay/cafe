@@ -260,7 +260,7 @@ export function MenuManager({
                         )}
                         {!item.is_available && (
                           <Badge variant="danger" className="text-[9px] py-0 px-1 font-bold">
-                            86'D (Unavailable)
+                            86&apos;D (Unavailable)
                           </Badge>
                         )}
                       </div>

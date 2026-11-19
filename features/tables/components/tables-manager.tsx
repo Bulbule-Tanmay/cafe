@@ -113,7 +113,7 @@ export function TablesManager({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredTables.length === 0 ? (
           <div className="col-span-full p-12 text-center text-muted bg-surface rounded-[12px] border border-line">
-            No tables set up yet. Click "Add Table" to generate your first QR code.
+            No tables set up yet. Click &quot;Add Table&quot; to generate your first QR code.
           </div>
         ) : (
           filteredTables.map((table) => {

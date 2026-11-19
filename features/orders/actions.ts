@@ -3,30 +3,26 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
-import { logAuditEvent } from "@/lib/audit";
+import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
+import type { ActionResult } from "@/lib/auth";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
   CallWaiterSchema,
-  PlaceOrderInput,
-  UpdateOrderStatusInput,
-  CallWaiterInput,
+  type PlaceOrderInput,
+  type UpdateOrderStatusInput,
+  type CallWaiterInput,
 } from "./validations";
 
-export interface ActionResult<T = unknown> {
-  success: boolean;
-  data?: T;
-  error?: string;
-}
-
 /**
- * Places a customer QR order with full server-side validation, money calculation,
+ * Places a customer QR order with server-side validation, money calculation,
  * item availability checks, and anti-abuse protection.
+ * (Public action, authorized for active / past_due tenants).
  */
 export async function placeOrderAction(
   restaurantSlug: string,
   input: PlaceOrderInput
-): Promise<ActionResult<{ orderId: string; orderNo: string }>> {
+): Promise<ActionResult<{ orderId: string; orderNo: string; publicToken: string }>> {
   // 1. Zod input validation
   const parsed = PlaceOrderSchema.safeParse(input);
   if (!parsed.success) {
@@ -53,14 +49,15 @@ export async function placeOrderAction(
     return { success: false, error: "Restaurant not found." };
   }
 
-  if (restaurant.plan_status === "expired" || restaurant.plan_status === "suspended") {
+  const entitlement = getRestaurantEntitlement(restaurant.plan_status);
+  if (!entitlement.canOrderViaQR) {
     return {
       success: false,
-      error: "Ordering is temporarily unavailable at this restaurant. Please contact counter staff.",
+      error: "Online ordering is temporarily paused at this establishment. Please order directly with counter staff.",
     };
   }
 
-  // 4. Verify dining table
+  // 4. Verify dining table belongs to restaurant and is active
   const { data: table, error: tableError } = await supabase
     .from("dining_tables")
     .select("id, label, is_active, deleted_at")
@@ -87,231 +84,201 @@ export async function placeOrderAction(
     };
   }
 
-  // 6. Fetch actual items and modifiers from DB to ensure accurate prices and stock
-  const itemIds = Array.from(new Set(items.map((i) => i.menu_item_id)));
-  const { data: dbItems, error: dbItemsError } = await supabase
-    .from("menu_items")
-    .select("id, name, price, is_available, deleted_at")
-    .in("id", itemIds)
-    .eq("restaurant_id", restaurant.id);
+  // 6. Execute atomic order placement via Postgres RPC
+  const { data: orderRes, error: rpcError } = await supabase.rpc("place_order", {
+    p_restaurant_id: restaurant.id,
+    p_table_id: table_id || null,
+    p_source: "qr",
+    p_order_type: "dine_in",
+    p_customer_name: customer_name?.trim() || null,
+    p_customer_phone: customer_phone?.trim() || null,
+    p_note: note?.trim() || null,
+    p_items: items.map((i) => ({
+      menu_item_id: i.menu_item_id,
+      qty: i.qty,
+      modifier_ids: i.modifier_ids || [],
+      item_note: i.item_note || null,
+    })),
+  });
 
-  if (dbItemsError || !dbItems) {
-    return { success: false, error: "Failed to verify menu items." };
-  }
-
-  const dbItemMap = new Map(dbItems.map((i) => [i.id, i]));
-
-  // Verify all items are in stock and not deleted
-  for (const requested of items) {
-    const item = dbItemMap.get(requested.menu_item_id);
-    if (!item || item.deleted_at) {
-      return { success: false, error: "One or more items are no longer on the menu." };
-    }
-    if (!item.is_available) {
-      return {
-        success: false,
-        error: `"${item.name}" is currently out of stock (86'd). Please remove it to proceed.`,
-      };
-    }
-  }
-
-  // Fetch all modifiers requested
-  const allModifierIds = Array.from(
-    new Set(items.flatMap((i) => i.modifier_ids || []))
-  );
-
-  let dbModifiersMap = new Map<string, { id: string; name: string; extra_price: number; group_name: string }>();
-
-  if (allModifierIds.length > 0) {
-    const { data: dbMods } = await supabase
-      .from("modifiers")
-      .select("id, name, extra_price, group_id, modifier_groups(name)")
-      .in("id", allModifierIds);
-
-    if (dbMods) {
-      for (const m of dbMods as any[]) {
-        dbModifiersMap.set(m.id, {
-          id: m.id,
-          name: m.name,
-          extra_price: Number(m.extra_price),
-          group_name: m.modifier_groups?.name || "Options",
-        });
-      }
-    }
-  }
-
-  // 7. Calculate total amounts server-side using lib/money.ts
-  const calculationItems = items.map((cartItem) => {
-    const item = dbItemMap.get(cartItem.menu_item_id)!;
-    const modifiersTotal = (cartItem.modifier_ids || []).reduce((sum, modId) => {
-      const mod = dbModifiersMap.get(modId);
-      return sum + (mod?.extra_price || 0);
-    }, 0);
-
+  if (rpcError || !orderRes) {
     return {
-      price: Number(item.price),
-      qty: cartItem.qty,
-      modifiersPrice: modifiersTotal,
+      success: false,
+      error: rpcError?.message || "Failed to place order. Please try again.",
     };
-  });
-
-  const billBreakdown = calculateBill({
-    items: calculationItems,
-    gstEnabled: restaurant.gst_enabled,
-    gstRate: Number(restaurant.gst_rate),
-    pricesIncludeGst: restaurant.prices_include_gst,
-  });
-
-  // 8. Generate sequential daily order number
-  const { data: orderNoRes, error: orderNoError } = await supabase.rpc(
-    "next_daily_order_no",
-    { p_restaurant_id: restaurant.id }
-  );
-
-  const orderNo = orderNoRes || Math.floor(1000 + Math.random() * 9000).toString();
-
-  const initialStatus =
-    restaurant.order_acceptance_mode === "auto" ? "preparing" : "pending";
-
-  // 9. Insert Order
-  const { data: order, error: insertError } = await supabase
-    .from("orders")
-    .insert({
-      restaurant_id: restaurant.id,
-      table_id,
-      order_no: orderNo,
-      source: "qr",
-      status: initialStatus,
-      customer_name: customer_name?.trim() || null,
-      customer_phone: customer_phone?.trim() || null,
-      note: note?.trim() || null,
-      subtotal: billBreakdown.taxableSubtotal,
-      tax_total: billBreakdown.taxTotal,
-      discount_total: billBreakdown.discountAmount,
-      round_off: billBreakdown.roundOff,
-      grand_total: billBreakdown.grandTotal,
-      payment_status: "unpaid",
-      accepted_at: initialStatus === "preparing" ? new Date().toISOString() : null,
-    })
-    .select("id, order_no")
-    .single();
-
-  if (insertError || !order) {
-    return { success: false, error: insertError?.message || "Failed to place order." };
-  }
-
-  // 10. Insert Order Items with exact snapshots
-  const orderItemRows = items.map((cartItem) => {
-    const item = dbItemMap.get(cartItem.menu_item_id)!;
-    const itemModifiers = (cartItem.modifier_ids || []).map((modId) => {
-      const mod = dbModifiersMap.get(modId);
-      return {
-        group_name: mod?.group_name || "Customization",
-        name: mod?.name || "Option",
-        extra_price: mod?.extra_price || 0,
-      };
-    });
-
-    return {
-      order_id: order.id,
-      menu_item_id: item.id,
-      name_snapshot: item.name,
-      price_snapshot: Number(item.price),
-      qty: cartItem.qty,
-      modifiers_snapshot: itemModifiers,
-      item_note: cartItem.item_note || null,
-      status: "pending",
-    };
-  });
-
-  await supabase.from("order_items").insert(orderItemRows);
-
-  // 11. Customer CRM record (if phone provided)
-  if (customer_phone && customer_phone.trim().length >= 10) {
-    const cleanPhone = customer_phone.trim();
-    const { data: existingCustomer } = await supabase
-      .from("customers")
-      .select("id, visits, total_spent")
-      .eq("restaurant_id", restaurant.id)
-      .eq("phone", cleanPhone)
-      .maybeSingle();
-
-    if (existingCustomer) {
-      await supabase
-        .from("customers")
-        .update({
-          name: customer_name?.trim() || undefined,
-          visits: existingCustomer.visits + 1,
-          total_spent: existingCustomer.total_spent + billBreakdown.grandTotal,
-          last_visit: new Date().toISOString(),
-        })
-        .eq("id", existingCustomer.id);
-    } else {
-      await supabase.from("customers").insert({
-        restaurant_id: restaurant.id,
-        phone: cleanPhone,
-        name: customer_name?.trim() || null,
-        visits: 1,
-        total_spent: billBreakdown.grandTotal,
-        last_visit: new Date().toISOString(),
-      });
-    }
   }
 
   revalidatePath(`/${restaurantSlug}/dashboard`);
-  return { success: true, data: { orderId: order.id, orderNo: order.order_no } };
+  return {
+    success: true,
+    data: {
+      orderId: orderRes.order_id,
+      orderNo: orderRes.order_no,
+      publicToken: orderRes.public_token,
+    },
+  };
+}
+
+/**
+ * Valid order status lifecycle transitions
+ */
+const VALID_ORDER_TRANSITIONS: Record<string, string[]> = {
+  pending: ["accepted", "preparing", "cancelled"],
+  accepted: ["preparing", "ready", "cancelled"],
+  preparing: ["ready", "cancelled"],
+  ready: ["served", "cancelled"],
+  served: ["completed", "cancelled"],
+  completed: [], // Terminal
+  cancelled: [], // Terminal
+};
+
+/**
+ * Creates a counter staff / POS order (dine-in or takeaway) with full staff privileges.
+ * Role required: owner, manager, cashier
+ */
+export async function createStaffOrderAction(
+  restaurantSlug: string,
+  input: PlaceOrderInput
+): Promise<ActionResult<{ orderId: string; orderNo: string; publicToken: string }>> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier"],
+    async ({ restaurant, supabase }) => {
+      const parsed = PlaceOrderSchema.safeParse(input);
+      if (!parsed.success) {
+        return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+      }
+
+      const { table_id, order_type, customer_name, customer_phone, note, items } = parsed.data;
+
+      const effectiveOrderType = order_type || (table_id ? "dine_in" : "takeaway");
+
+      const { data: orderRes, error: rpcError } = await supabase.rpc("place_order", {
+        p_restaurant_id: restaurant.id,
+        p_table_id: table_id || null,
+        p_source: "staff",
+        p_order_type: effectiveOrderType,
+        p_customer_name: customer_name?.trim() || null,
+        p_customer_phone: customer_phone?.trim() || null,
+        p_note: note?.trim() || null,
+        p_items: items.map((i) => ({
+          menu_item_id: i.menu_item_id,
+          qty: i.qty,
+          modifier_ids: i.modifier_ids || [],
+          item_note: i.item_note || null,
+        })),
+      });
+
+      if (rpcError || !orderRes) {
+        return {
+          success: false,
+          error: rpcError?.message || "Failed to create staff order.",
+        };
+      }
+
+      revalidatePath(`/${restaurantSlug}/dashboard`);
+      revalidatePath(`/${restaurantSlug}/dashboard/pos`);
+
+      return {
+        success: true,
+        data: {
+          orderId: orderRes.order_id,
+          orderNo: orderRes.order_no,
+          publicToken: orderRes.public_token,
+        },
+      };
+    }
+  );
 }
 
 /**
  * Updates an order's status on the dashboard (Accept, Reject, Advance).
+ * Enforces valid state machine transitions to prevent illegal jumps.
+ * Role required: owner, manager, cashier, waiter
  */
 export async function updateOrderStatusAction(
   restaurantSlug: string,
   input: UpdateOrderStatusInput
 ): Promise<ActionResult> {
-  const parsed = UpdateOrderStatusSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier", "waiter"],
+    async ({ restaurant, user, supabase }) => {
+      const parsed = UpdateOrderStatusSchema.safeParse(input);
+      if (!parsed.success) {
+        return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+      }
 
-  const { order_id, status, rejection_reason } = parsed.data;
-  const supabase = createAdminClient();
+      const { order_id, status, rejection_reason } = parsed.data;
 
-  const updateData: Record<string, any> = { status };
+      // 1. Fetch current order status to validate transition
+      const { data: currentOrder, error: fetchError } = await supabase
+        .from("orders")
+        .select("id, status")
+        .eq("id", order_id)
+        .eq("restaurant_id", restaurant.id)
+        .single();
 
-  if (status === "accepted" || status === "preparing") {
-    updateData.accepted_at = new Date().toISOString();
-  } else if (status === "completed") {
-    updateData.completed_at = new Date().toISOString();
-  } else if (status === "cancelled" && rejection_reason) {
-    updateData.note = `Rejected: ${rejection_reason}`;
-  }
+      if (fetchError || !currentOrder) {
+        return { success: false, error: "Order not found." };
+      }
 
-  const { error } = await supabase
-    .from("orders")
-    .update(updateData)
-    .eq("id", order_id);
+      // Check lifecycle transition
+      const allowedTransitions = VALID_ORDER_TRANSITIONS[currentOrder.status] || [];
+      if (!allowedTransitions.includes(status)) {
+        return {
+          success: false,
+          error: `Cannot transition order from "${currentOrder.status}" to "${status}".`,
+        };
+      }
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+      const updateData: {
+        status: string;
+        accepted_at?: string;
+        completed_at?: string;
+        note?: string;
+      } = { status };
 
-  // Audit log cancellation
-  if (status === "cancelled") {
-    await logAuditEvent({
-      action: "order.cancelled",
-      entity: "order",
-      entityId: order_id,
-      meta: { rejection_reason: rejection_reason || "None specified" },
-    });
-  }
+      if (status === "accepted" || status === "preparing") {
+        updateData.accepted_at = new Date().toISOString();
+      } else if (status === "completed") {
+        updateData.completed_at = new Date().toISOString();
+      } else if (status === "cancelled" && rejection_reason) {
+        updateData.note = `Rejected: ${rejection_reason}`;
+      }
 
-  revalidatePath(`/${restaurantSlug}/dashboard`);
-  return { success: true };
+      // Verify order belongs to this restaurant
+      const { error } = await supabase
+        .from("orders")
+        .update(updateData)
+        .eq("id", order_id)
+        .eq("restaurant_id", restaurant.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      // Audit log cancellation
+      if (status === "cancelled") {
+        await supabase.from("audit_log").insert({
+          restaurant_id: restaurant.id,
+          user_id: user.id,
+          action: "order.cancelled",
+          entity: "order",
+          entity_id: order_id,
+          meta: { rejection_reason: rejection_reason || "None specified" },
+        });
+      }
+
+      revalidatePath(`/${restaurantSlug}/dashboard`);
+      return { success: true };
+    }
+  );
 }
 
 /**
  * Dispatches a waiter call or bill request from the customer QR page.
+ * (Public action, rate limited per table and verified against restaurant).
  */
 export async function callWaiterAction(
   restaurantSlug: string,
@@ -325,12 +292,37 @@ export async function callWaiterAction(
   const supabase = createAdminClient();
   const { data: restaurant } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, plan_status")
     .eq("slug", restaurantSlug)
     .single();
 
   if (!restaurant) {
     return { success: false, error: "Restaurant not found" };
+  }
+
+  // Verify table belongs to restaurant
+  const { data: table } = await supabase
+    .from("dining_tables")
+    .select("id, is_active")
+    .eq("id", parsed.data.table_id)
+    .eq("restaurant_id", restaurant.id)
+    .maybeSingle();
+
+  if (!table || !table.is_active) {
+    return { success: false, error: "Invalid table request." };
+  }
+
+  // Rate limit: max 2 requests in past 3 minutes
+  const threeMinAgo = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+  const { count } = await supabase
+    .from("call_waiter_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("restaurant_id", restaurant.id)
+    .eq("table_id", parsed.data.table_id)
+    .gte("created_at", threeMinAgo);
+
+  if (count && count >= 2) {
+    return { success: false, error: "Waiter already alerted. Someone will be with you shortly." };
   }
 
   const { error } = await supabase.from("call_waiter_requests").insert({
@@ -341,7 +333,7 @@ export async function callWaiterAction(
   });
 
   if (error) {
-    return { success: false, error: error.message };
+    return { success: false, error: "Failed to dispatch request." };
   }
 
   revalidatePath(`/${restaurantSlug}/dashboard`);
@@ -350,21 +342,67 @@ export async function callWaiterAction(
 
 /**
  * Resolves a waiter call request from the dashboard.
+ * Role required: owner, manager, cashier, waiter
  */
 export async function resolveWaiterCallAction(
   restaurantSlug: string,
   requestId: string
 ): Promise<ActionResult> {
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("call_waiter_requests")
-    .update({ status: "resolved" })
-    .eq("id", requestId);
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier", "waiter"],
+    async ({ restaurant, supabase }) => {
+      const { error } = await supabase
+        .from("call_waiter_requests")
+        .update({ status: "resolved" })
+        .eq("id", requestId)
+        .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      revalidatePath(`/${restaurantSlug}/dashboard`);
+      return { success: true };
+    }
+  );
+}
+
+/**
+ * Safely fetches public order status for customer tracking using unguessable public_token.
+ * Excludes customer phone and internal notes to prevent privacy leaks.
+ */
+export async function getOrderByPublicTokenAction(publicToken: string) {
+  try {
+    const supabase = createAdminClient();
+    const { data: order, error } = await supabase
+      .from("orders")
+      .select(`
+        id,
+        order_no,
+        status,
+        created_at,
+        accepted_at,
+        completed_at,
+        subtotal,
+        tax_total,
+        discount_total,
+        round_off,
+        grand_total,
+        payment_status,
+        restaurant:restaurants(name, slug),
+        table:dining_tables(label),
+        items:order_items(id, name_snapshot, price_snapshot, qty, modifiers_snapshot, item_note, status)
+      `)
+      .eq("public_token", publicToken)
+      .maybeSingle();
+
+    if (error || !order) {
+      return { success: false, error: "Order not found." };
+    }
+
+    return { success: true, data: order };
+  } catch (err) {
+    return { success: false, error: "Failed to load order status." };
   }
-
-  revalidatePath(`/${restaurantSlug}/dashboard`);
-  return { success: true };
 }

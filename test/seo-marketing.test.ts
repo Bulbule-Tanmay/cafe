@@ -7,7 +7,7 @@ function assert(condition: boolean, msg: string) {
 }
 
 async function runTests() {
-  console.log("=== Testing DineFlow Phase 7 Marketing Site & SEO ===");
+  console.log("=== Testing Cryemic Phase 7 Marketing Site & SEO ===");
 
   // 1. Robots.txt configuration
   const robotsConfig = robots();

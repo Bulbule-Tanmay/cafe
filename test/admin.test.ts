@@ -1,6 +1,5 @@
 import {
   CreateRestaurantSchema,
-  UpdateRestaurantSchema,
   RecordSubscriptionSchema,
   ToggleSuspendSchema,
 } from "../features/admin/validations";
@@ -11,7 +10,7 @@ function assert(condition: boolean, msg: string) {
   }
 }
 
-console.log("=== Testing DineFlow Phase 2 Admin Validations ===");
+console.log("=== Testing Cryemic Phase 2 Admin Validations ===");
 
 // 1. CreateRestaurantSchema validation
 const validCreate = CreateRestaurantSchema.safeParse({

@@ -42,9 +42,11 @@ export function RestaurantTable({ initialRestaurants }: RestaurantTableProps) {
     }
   };
 
+  const [nowMs] = useState(() => Date.now());
+
   const calculateDaysRemaining = (activeUntil: string | null, trialEndsAt: string) => {
     const target = activeUntil ? new Date(activeUntil) : new Date(trialEndsAt);
-    const diffMs = target.getTime() - Date.now();
+    const diffMs = target.getTime() - nowMs;
     const days = Math.ceil(diffMs / 86400000);
 
     if (days < 0) {

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Category, MenuItem, ModifierGroup } from "@/features/menu/types";
 import { DiningTable } from "@/features/tables/types";
 import { CartItem, CartModifier } from "@/features/orders/types";
-import { placeOrderAction } from "@/features/orders/actions";
+import { createStaffOrderAction } from "@/features/orders/actions";
 import {
   ShoppingBag,
   Search,
@@ -209,25 +209,20 @@ export function POSTerminal({
   const handlePlaceOrder = async (quickSettle: boolean = false) => {
     if (cart.length === 0) return;
 
-    // For dine-in, table is required. If Takeaway, use a dedicated table or fallback
-    // In our schema, table_id is required on placeOrderAction, so if null, pick or assign first table / takeaway table
-    const tableIdToUse = selectedTableId || tables[0]?.id;
-    if (!tableIdToUse) {
-      setSubmitError("No table found to assign this order.");
-      return;
-    }
+    const isTakeaway = !selectedTableId;
 
     setIsSubmitting(true);
     setSubmitError(null);
     setSubmitSuccess(null);
 
     const payload = {
-      table_id: tableIdToUse,
+      table_id: selectedTableId || null,
+      order_type: isTakeaway ? ("takeaway" as const) : ("dine_in" as const),
       customer_name: customerName.trim() || undefined,
       customer_phone: customerPhone.trim() || undefined,
-      note: selectedTableId
-        ? orderNote.trim() || undefined
-        : `Takeaway Order${orderNote ? ` • ${orderNote}` : ""}`,
+      note: isTakeaway
+        ? `Takeaway Order${orderNote ? ` • ${orderNote.trim()}` : ""}`
+        : orderNote.trim() || undefined,
       honeypot: "",
       items: cart.map((c) => ({
         menu_item_id: c.menuItemId,
@@ -237,7 +232,7 @@ export function POSTerminal({
       })),
     };
 
-    const res = await placeOrderAction(restaurant.slug, payload);
+    const res = await createStaffOrderAction(restaurant.slug, payload);
     setIsSubmitting(false);
 
     if (res.success && res.data) {

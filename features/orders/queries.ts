@@ -1,6 +1,53 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { OrderRecord, OrderItemRecord, CallWaiterTicket } from "./types";
 
+interface DbOrderQueryRow {
+  id: string;
+  restaurant_id: string;
+  table_id: string | null;
+  order_no: string | number;
+  source: "qr" | "staff";
+  status: OrderRecord["status"];
+  customer_name: string | null;
+  customer_phone: string | null;
+  note: string | null;
+  subtotal: number | string;
+  tax_total: number | string;
+  discount_total: number | string;
+  round_off: number | string;
+  grand_total: number | string;
+  payment_status: "unpaid" | "paid";
+  bill_number: string | null;
+  created_at: string;
+  dining_tables?: { label: string } | null;
+  order_items?: Array<{
+    id: string;
+    order_id: string;
+    menu_item_id: string | null;
+    name_snapshot: string;
+    price_snapshot: number | string;
+    qty: number;
+    modifiers_snapshot?: Array<{
+      group_name: string;
+      name: string;
+      extra_price: number;
+    }>;
+    item_note?: string | null;
+    status: OrderItemRecord["status"];
+    created_at: string;
+  }>;
+}
+
+interface DbWaiterCallRow {
+  id: string;
+  restaurant_id: string;
+  table_id: string;
+  type: CallWaiterTicket["type"];
+  status: CallWaiterTicket["status"];
+  created_at: string;
+  dining_tables?: { label: string } | null;
+}
+
 /**
  * Fetches all active / live orders for the restaurant dashboard board.
  */
@@ -27,17 +74,25 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
     return [];
   }
 
-  return orders.map((o: any) => ({
+  const rows = orders as unknown as DbOrderQueryRow[];
+
+  return rows.map((o) => ({
     ...o,
+    order_no: String(o.order_no),
     subtotal: Number(o.subtotal),
     tax_total: Number(o.tax_total),
     discount_total: Number(o.discount_total),
     round_off: Number(o.round_off),
     grand_total: Number(o.grand_total),
     table_label: o.dining_tables?.label || "Takeaway",
-    items: (o.order_items || []).map((i: any) => ({
+    items: (o.order_items || []).map((i) => ({
       ...i,
+      menu_item_id: i.menu_item_id ?? null,
       price_snapshot: Number(i.price_snapshot),
+      modifiers_snapshot: i.modifiers_snapshot || [],
+      item_note: i.item_note ?? null,
+      status: i.status ?? "pending",
+      created_at: i.created_at,
     })),
   })) as OrderRecord[];
 }
@@ -66,17 +121,25 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
     return null;
   }
 
+  const o = order as unknown as DbOrderQueryRow;
+
   return {
-    ...order,
-    subtotal: Number(order.subtotal),
-    tax_total: Number(order.tax_total),
-    discount_total: Number(order.discount_total),
-    round_off: Number(order.round_off),
-    grand_total: Number(order.grand_total),
-    table_label: order.dining_tables?.label || "Table",
-    items: (order.order_items || []).map((i: any) => ({
+    ...o,
+    order_no: String(o.order_no),
+    subtotal: Number(o.subtotal),
+    tax_total: Number(o.tax_total),
+    discount_total: Number(o.discount_total),
+    round_off: Number(o.round_off),
+    grand_total: Number(o.grand_total),
+    table_label: o.dining_tables?.label || "Table",
+    items: (o.order_items || []).map((i) => ({
       ...i,
+      menu_item_id: i.menu_item_id ?? null,
       price_snapshot: Number(i.price_snapshot),
+      modifiers_snapshot: i.modifiers_snapshot || [],
+      item_note: i.item_note ?? null,
+      status: i.status ?? "pending",
+      created_at: i.created_at,
     })),
   } as OrderRecord;
 }
@@ -105,7 +168,9 @@ export async function getPendingWaiterCalls(
     return [];
   }
 
-  return data.map((t: any) => ({
+  const rows = data as unknown as DbWaiterCallRow[];
+
+  return rows.map((t) => ({
     id: t.id,
     restaurant_id: t.restaurant_id,
     table_id: t.table_id,
@@ -113,5 +178,5 @@ export async function getPendingWaiterCalls(
     status: t.status,
     created_at: t.created_at,
     table_label: t.dining_tables?.label || "Table",
-  })) as CallWaiterTicket[];
+  }));
 }

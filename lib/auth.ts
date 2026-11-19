@@ -1,8 +1,41 @@
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { APP_CONFIG } from "@/lib/config";
+import type { User, SupabaseClient } from "@supabase/supabase-js";
 
 export type Role = "super_admin" | "owner" | "manager" | "cashier" | "waiter";
+
+export type PlanStatus = "pending" | "active" | "past_due" | "expired" | "suspended";
+
+export interface RestaurantRecord {
+  id: string;
+  name: string;
+  slug: string;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  gstin?: string | null;
+  gst_enabled: boolean;
+  gst_rate: number;
+  prices_include_gst: boolean;
+  upi_id?: string | null;
+  logo_url?: string | null;
+  cover_url?: string | null;
+  cuisine?: string[] | null;
+  opening_hours?: Record<string, string> | null;
+  order_acceptance_mode: "manual" | "auto";
+  receipt_header?: string | null;
+  receipt_footer?: string | null;
+  plan_status: PlanStatus;
+  trial_ends_at?: string | null;
+  active_until?: string | null;
+  notes_internal?: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface MembershipRecord {
   id: string;
@@ -10,14 +43,7 @@ export interface MembershipRecord {
   restaurant_id: string | null;
   role: Role;
   is_active: boolean;
-  restaurant?: {
-    id: string;
-    name: string;
-    slug: string;
-    plan_status: "trial" | "active" | "expired" | "suspended";
-    trial_ends_at: string;
-    active_until: string | null;
-  } | null;
+  restaurant?: RestaurantRecord | null;
 }
 
 export interface UserContext {
@@ -25,6 +51,23 @@ export interface UserContext {
   email: string;
   isSuperAdmin: boolean;
   impersonatingRestaurantId?: string | null;
+}
+
+export interface ActionResult<T = unknown> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+
+export interface Entitlement {
+  status: PlanStatus;
+  canAccessSetup: boolean;
+  canAccessPOS: boolean;
+  canAcceptLiveOrders: boolean;
+  canOrderViaQR: boolean;
+  canBill: boolean;
+  isReadOnly: boolean;
+  warningMessage?: string;
 }
 
 export const ROLE_HIERARCHY: Record<Role, number> = {
@@ -36,41 +79,129 @@ export const ROLE_HIERARCHY: Record<Role, number> = {
 };
 
 /**
- * Gets the current authenticated Supabase user.
+ * Validates and sanitizes a return URL to prevent open redirect vulnerabilities.
+ * Only allows same-origin relative paths starting with a single '/'.
  */
-export async function getCurrentUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+export function validateReturnUrl(url: string | null | undefined): string {
+  if (!url || typeof url !== "string") return "";
+  const trimmed = url.trim();
+  // Must start with a single '/' and not '//' or '/\'
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+    return "";
+  }
+  // Prevent protocol smuggling: javascript:, data:, http:, https:
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) || trimmed.includes("javascript:") || trimmed.includes("data:")) {
+    return "";
+  }
+  return trimmed;
+}
 
-  if (error || !user) {
+/**
+ * Gets the current authenticated Supabase user from the server session.
+ */
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error || !user) {
+      return null;
+    }
+
+    return user;
+  } catch {
     return null;
   }
-
-  return user;
 }
 
 /**
- * Checks if the current user is a platform super-admin.
+ * Checks if the specified user is a platform super-admin.
  */
 export async function isSuperAdmin(userId: string): Promise<boolean> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("memberships")
-    .select("role")
-    .eq("user_id", userId)
-    .eq("role", "super_admin")
-    .eq("is_active", true)
-    .maybeSingle();
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("memberships")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "super_admin")
+      .eq("is_active", true)
+      .maybeSingle();
 
-  return !!data;
+    return !!data;
+  } catch {
+    return false;
+  }
 }
 
 /**
- * Gets the current user's membership and permissions for a specific restaurant.
- * Handles super-admin impersonation seamlessly.
+ * Computes feature access entitlements based on restaurant subscription status.
+ */
+export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
+  switch (planStatus) {
+    case "pending":
+      return {
+        status: "pending",
+        canAccessSetup: true,
+        canAccessPOS: false,
+        canAcceptLiveOrders: false,
+        canOrderViaQR: false,
+        canBill: false,
+        isReadOnly: false,
+        warningMessage: "Subscription pending. Please subscribe via Razorpay to activate live ordering, POS, and customer QR.",
+      };
+    case "active":
+      return {
+        status: "active",
+        canAccessSetup: true,
+        canAccessPOS: true,
+        canAcceptLiveOrders: true,
+        canOrderViaQR: true,
+        canBill: true,
+        isReadOnly: false,
+      };
+    case "past_due":
+      return {
+        status: "past_due",
+        canAccessSetup: true,
+        canAccessPOS: true,
+        canAcceptLiveOrders: true,
+        canOrderViaQR: true,
+        canBill: true,
+        isReadOnly: false,
+        warningMessage: "Payment renewal is overdue. Please settle subscription dues to prevent service interruption.",
+      };
+    case "expired":
+      return {
+        status: "expired",
+        canAccessSetup: false,
+        canAccessPOS: false,
+        canAcceptLiveOrders: false,
+        canOrderViaQR: false,
+        canBill: false,
+        isReadOnly: true,
+        warningMessage: "Subscription expired. Your dashboard is in read-only mode and customer ordering is paused.",
+      };
+    case "suspended":
+    default:
+      return {
+        status: "suspended",
+        canAccessSetup: false,
+        canAccessPOS: false,
+        canAcceptLiveOrders: false,
+        canOrderViaQR: false,
+        canBill: false,
+        isReadOnly: true,
+        warningMessage: "Restaurant account has been suspended by platform administration.",
+      };
+  }
+}
+
+/**
+ * Resolves the authenticated user's context and membership for a restaurant.
  */
 export async function getRestaurantAuthContext(restaurantSlug: string) {
   const user = await getCurrentUser();
@@ -94,9 +225,9 @@ export async function getRestaurantAuthContext(restaurantSlug: string) {
   // 2. Check if super admin
   const userIsSuperAdmin = await isSuperAdmin(user.id);
 
-  // 3. Check impersonation cookie
+  // 3. Check impersonation cookie (only valid if user is super admin)
   const cookieStore = await cookies();
-  const impersonateCookie = cookieStore.get("dineflow_impersonate_restaurant_id")?.value;
+  const impersonateCookie = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
   const isImpersonating = userIsSuperAdmin && impersonateCookie === restaurant.id;
 
   // 4. Fetch user's direct membership in this restaurant
@@ -111,15 +242,15 @@ export async function getRestaurantAuthContext(restaurantSlug: string) {
   return {
     user,
     membership: membership as MembershipRecord | null,
-    restaurant,
+    restaurant: restaurant as RestaurantRecord,
     isSuperAdmin: userIsSuperAdmin,
     isImpersonating,
   };
 }
 
 /**
- * Guard that enforces required roles for a restaurant route.
- * Redirects or throws if unauthorized.
+ * Route-level guard that enforces required roles for a restaurant page.
+ * Redirects unauthenticated or unauthorized users safely.
  */
 export async function requireRestaurantAccess(
   restaurantSlug: string,
@@ -135,8 +266,8 @@ export async function requireRestaurantAccess(
     redirect("/404");
   }
 
-  // Super-admin can access anything
-  if (ctx.isSuperAdmin) {
+  // Super-admin or verified support impersonation can access anything
+  if (ctx.isSuperAdmin || ctx.isImpersonating) {
     return ctx;
   }
 
@@ -148,7 +279,7 @@ export async function requireRestaurantAccess(
 }
 
 /**
- * Guard that enforces platform super-admin access.
+ * Route-level guard that enforces platform super-admin access.
  */
 export async function requireSuperAdminAccess() {
   const user = await getCurrentUser();
@@ -162,4 +293,113 @@ export async function requireSuperAdminAccess() {
   }
 
   return user;
+}
+
+/**
+ * Guard wrapper for Server Actions requiring restaurant staff authorization.
+ * Resolves restaurant and role server-side, never trusting IDs from the client.
+ */
+export async function withRestaurantAuth<T>(
+  slug: string,
+  allowedRoles: Role[],
+  handler: (ctx: {
+    user: User;
+    restaurant: RestaurantRecord;
+    membership: MembershipRecord;
+    supabase: SupabaseClient;
+  }) => Promise<ActionResult<T>>
+): Promise<ActionResult<T>> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return { success: false, error: "Authentication required. Please sign in." };
+    }
+
+    const supabase = await createClient();
+
+    // Resolve restaurant strictly by slug
+    const { data: restaurant, error: restError } = await supabase
+      .from("restaurants")
+      .select("*")
+      .eq("slug", slug)
+      .maybeSingle();
+
+    if (restError || !restaurant) {
+      return { success: false, error: "Restaurant not found." };
+    }
+
+    // Verify super-admin and impersonation
+    const userIsSuperAdmin = await isSuperAdmin(user.id);
+    const cookieStore = await cookies();
+    const impersonatedId = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
+    const isImpersonating = userIsSuperAdmin && impersonatedId === restaurant.id;
+
+    if (userIsSuperAdmin || isImpersonating) {
+      const syntheticMembership: MembershipRecord = {
+        id: "super_admin_session",
+        user_id: user.id,
+        restaurant_id: restaurant.id,
+        role: "super_admin",
+        is_active: true,
+      };
+      return await handler({
+        user,
+        restaurant: restaurant as RestaurantRecord,
+        membership: syntheticMembership,
+        supabase,
+      });
+    }
+
+    // Verify tenant membership & role
+    const { data: membership, error: memError } = await supabase
+      .from("memberships")
+      .select("id, user_id, restaurant_id, role, is_active")
+      .eq("user_id", user.id)
+      .eq("restaurant_id", restaurant.id)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (memError || !membership) {
+      return { success: false, error: "Access denied: You are not an active member of this restaurant." };
+    }
+
+    if (!allowedRoles.includes(membership.role as Role)) {
+      return { success: false, error: `Access denied: Required role (${allowedRoles.join(", ")}).` };
+    }
+
+    return await handler({
+      user,
+      restaurant: restaurant as RestaurantRecord,
+      membership: membership as MembershipRecord,
+      supabase,
+    });
+  } catch (err: unknown) {
+    console.error("Authenticated action error:", err);
+    return { success: false, error: "An unexpected error occurred while processing your request." };
+  }
+}
+
+/**
+ * Guard wrapper for Server Actions requiring super-admin authorization.
+ */
+export async function withSuperAdminAuth<T>(
+  handler: (ctx: { user: User; supabase: SupabaseClient }) => Promise<ActionResult<T>>
+): Promise<ActionResult<T>> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return { success: false, error: "Authentication required. Please sign in." };
+    }
+
+    const superAdmin = await isSuperAdmin(user.id);
+    if (!superAdmin) {
+      return { success: false, error: "Access denied: Platform super-admin privileges required." };
+    }
+
+    const supabase = await createClient();
+    return await handler({ user, supabase });
+  } catch (err: unknown) {
+    console.error("Super-admin action error:", err);
+    return { success: false, error: "An unexpected error occurred while processing your request." };
+  }
 }

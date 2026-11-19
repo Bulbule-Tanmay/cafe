@@ -1,0 +1,41 @@
+/**
+ * Cryemic Application Configuration
+ * Central single-source of truth for brand, domain, and canonical URLs.
+ */
+
+export const APP_CONFIG = {
+  name: process.env.NEXT_PUBLIC_APP_NAME || "Cryemic",
+  domain: "cryemic.in",
+  baseUrl: (process.env.NEXT_PUBLIC_APP_URL || "https://cryemic.in").replace(/\/+$/, ""),
+  supportEmail: "support@cryemic.in",
+  privacyEmail: "privacy@cryemic.in",
+  impersonationCookieName: "cryemic_impersonate_restaurant_id",
+  cartStoragePrefix: "cryemic_cart_",
+  printWindowId: "cryemic-printable-receipt",
+  billPrefix: "CR",
+} as const;
+
+/**
+ * Returns a canonical full URL for a given relative path.
+ */
+export function getAppUrl(path: string = ""): string {
+  const cleanPath = path ? (path.startsWith("/") ? path : `/${path}`) : "";
+  return `${APP_CONFIG.baseUrl}${cleanPath}`;
+}
+
+/**
+ * Returns public menu URL for a restaurant and optional table.
+ */
+export function getMenuUrl(slug: string, tableSlug?: string): string {
+  if (tableSlug) {
+    return getAppUrl(`/${slug}/${tableSlug}`);
+  }
+  return getAppUrl(`/${slug}`);
+}
+
+/**
+ * Returns public receipt / bill tracking URL.
+ */
+export function getReceiptUrl(publicToken: string): string {
+  return getAppUrl(`/receipt/${publicToken}`);
+}

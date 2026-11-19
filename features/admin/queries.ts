@@ -117,10 +117,12 @@ export async function getAllSubscriptionLogs(): Promise<SubscriptionLogEntry[]> 
     return [];
   }
 
-  return data.map((item: any) => ({
+  return (
+    data as Array<SubscriptionLogEntry & { restaurants: { name: string } | null }>
+  ).map((item) => ({
     ...item,
     restaurant_name: item.restaurants?.name || "Unknown",
-  })) as SubscriptionLogEntry[];
+  }));
 }
 
 /**

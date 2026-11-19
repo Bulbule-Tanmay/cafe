@@ -2,90 +2,152 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import {
   DateRangeKey,
   SalesReportData,
-  ReportSummaryMetrics,
   DailySalesPoint,
   TopDish,
   PaymentMethodShare,
 } from "./types";
 
+interface DbReportOrderItem {
+  name_snapshot: string;
+  price_snapshot: number | string;
+  qty: number;
+  modifiers_snapshot?: Array<{
+    group_name: string;
+    name: string;
+    extra_price: number;
+  }> | null;
+}
+
+interface DbReportPayment {
+  method: string;
+  amount: number | string;
+}
+
+interface DbReportOrder {
+  id: string;
+  subtotal: number | string;
+  tax_total: number | string;
+  discount_total: number | string;
+  grand_total: number | string;
+  order_date_ist: string | null;
+  created_at: string;
+  order_items?: DbReportOrderItem[];
+  payments?: DbReportPayment[];
+}
+
 /**
- * Calculates start timestamp for a given date range filter.
+ * Calculates start timestamp for a given date range filter in Indian Standard Time (Asia/Kolkata).
  */
-function getStartDate(range: DateRangeKey): string {
+function getIstStartOfRange(range: DateRangeKey): string {
   const now = new Date();
+  const istDateFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+
+  const todayIst = istDateFormatter.format(now); // "YYYY-MM-DD"
+  const [yearStr, monthStr] = todayIst.split("-");
+  const year = parseInt(yearStr, 10);
+  const month = parseInt(monthStr, 10);
 
   switch (range) {
     case "today": {
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
-      return today.toISOString();
+      return `${todayIst}T00:00:00+05:30`;
     }
     case "7d": {
-      const d7 = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      return d7.toISOString();
+      const d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const dStr = istDateFormatter.format(d);
+      return `${dStr}T00:00:00+05:30`;
     }
     case "30d": {
-      const d30 = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      return d30.toISOString();
+      const d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const dStr = istDateFormatter.format(d);
+      return `${dStr}T00:00:00+05:30`;
     }
     case "this_month": {
-      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
-      return monthStart.toISOString();
+      const mPadded = month.toString().padStart(2, "0");
+      return `${year}-${mPadded}-01T00:00:00+05:30`;
     }
     case "all":
     default:
-      return new Date(2020, 0, 1).toISOString();
+      return "2020-01-01T00:00:00+05:30";
   }
 }
 
 /**
+ * Formats a timestamp into an IST date string "YYYY-MM-DD"
+ */
+function formatIstDateKey(dateIso: string, orderDateIst: string | null): string {
+  if (orderDateIst && /^\d{4}-\d{2}-\d{2}$/.test(orderDateIst)) {
+    return orderDateIst;
+  }
+  const date = new Date(dateIso);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/**
  * Fetches authoritative sales analytics, daily revenue trend, top selling dishes,
- * and payment method distribution for reports.
+ * and payment method distribution for reports, paginating through PostgREST 1000-row limits.
  */
 export async function getSalesReportData(
   restaurantId: string,
   range: DateRangeKey = "30d"
 ): Promise<SalesReportData> {
   const supabase = createAdminClient();
-  const startDate = getStartDate(range);
+  const startDate = getIstStartOfRange(range);
 
-  // 1. Fetch completed and paid orders within range
-  const { data: orders, error: ordersError } = await supabase
-    .from("orders")
-    .select(`
-      *,
-      order_items (
-        name_snapshot,
-        price_snapshot,
-        qty
-      ),
-      payments (
-        method,
-        amount
-      )
-    `)
-    .eq("restaurant_id", restaurantId)
-    .in("payment_status", ["paid"])
-    .gte("created_at", startDate)
-    .order("created_at", { ascending: true });
+  // 1. Fetch completed and paid orders within range with pagination
+  const PAGE_SIZE = 1000;
+  let allOrders: DbReportOrder[] = [];
+  let from = 0;
+  let hasMore = true;
 
-  if (ordersError || !orders) {
-    console.error("Error fetching report orders:", ordersError);
-    return {
-      range,
-      metrics: {
-        grossSales: 0,
-        ordersCount: 0,
-        averageOrderValue: 0,
-        taxableSales: 0,
-        cgstCollected: 0,
-        sgstCollected: 0,
-        totalGst: 0,
-        totalDiscount: 0,
-      },
-      dailyTrend: [],
-      topItems: [],
-      paymentSplit: [],
-    };
+  while (hasMore) {
+    const { data, error } = await supabase
+      .from("orders")
+      .select(`
+        id,
+        subtotal,
+        tax_total,
+        discount_total,
+        grand_total,
+        order_date_ist,
+        created_at,
+        order_items (
+          name_snapshot,
+          price_snapshot,
+          qty,
+          modifiers_snapshot
+        ),
+        payments (
+          method,
+          amount
+        )
+      `)
+      .eq("restaurant_id", restaurantId)
+      .in("payment_status", ["paid"])
+      .gte("created_at", startDate)
+      .order("created_at", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+
+    if (error || !data) {
+      console.error("Error fetching report orders:", error);
+      break;
+    }
+
+    allOrders = allOrders.concat(data as unknown as DbReportOrder[]);
+    if (data.length < PAGE_SIZE) {
+      hasMore = false;
+    } else {
+      from += PAGE_SIZE;
+    }
   }
 
   // 2. Aggregate Summary Metrics
@@ -94,7 +156,7 @@ export async function getSalesReportData(
   let totalGst = 0;
   let totalDiscount = 0;
 
-  // Daily map: "YYYY-MM-DD" -> { sales, orders, taxable, gst }
+  // Daily map: "YYYY-MM-DD" in IST -> { sales, orders, taxable, gst }
   const dailyMap = new Map<string, { sales: number; orders: number; taxable: number; gst: number }>();
 
   // Top items map: name -> { qty, revenue }
@@ -106,7 +168,7 @@ export async function getSalesReportData(
   paymentsMap.set("upi", { amount: 0, count: 0 });
   paymentsMap.set("other", { amount: 0, count: 0 });
 
-  for (const order of orders) {
+  for (const order of allOrders) {
     const grandTotal = Number(order.grand_total) || 0;
     const subtotal = Number(order.subtotal) || 0;
     const taxTotal = Number(order.tax_total) || 0;
@@ -117,8 +179,8 @@ export async function getSalesReportData(
     totalGst += taxTotal;
     totalDiscount += discount;
 
-    // Daily grouping
-    const dateKey = order.created_at.slice(0, 10);
+    // Daily grouping in Indian Standard Time
+    const dateKey = formatIstDateKey(order.created_at, order.order_date_ist);
     const dayEntry = dailyMap.get(dateKey) || { sales: 0, orders: 0, taxable: 0, gst: 0 };
     dayEntry.sales += grandTotal;
     dayEntry.taxable += subtotal;
@@ -126,12 +188,16 @@ export async function getSalesReportData(
     dayEntry.orders += 1;
     dailyMap.set(dateKey, dayEntry);
 
-    // Items grouping
+    // Items grouping with modifier prices included
     for (const item of order.order_items || []) {
       const itemName = item.name_snapshot;
       const qty = Number(item.qty) || 1;
       const price = Number(item.price_snapshot) || 0;
-      const revenue = price * qty;
+      const modsExtra = (item.modifiers_snapshot || []).reduce(
+        (sum, m) => sum + (Number(m.extra_price) || 0),
+        0
+      );
+      const revenue = (price + modsExtra) * qty;
 
       const current = itemsMap.get(itemName) || { qty: 0, revenue: 0 };
       current.qty += qty;
@@ -151,7 +217,7 @@ export async function getSalesReportData(
     }
   }
 
-  const ordersCount = orders.length;
+  const ordersCount = allOrders.length;
   const averageOrderValue = ordersCount > 0 ? Math.round(grossSales / ordersCount) : 0;
   const halfGst = Math.round((totalGst / 2) * 100) / 100;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { DiningTable } from "../types";
@@ -38,6 +38,12 @@ export function FloorView({
   const [selectedTable, setSelectedTable] = useState<DiningTable | null>(null);
   const [filterState, setFilterState] = useState<"all" | "occupied" | "free" | "bill_pending">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Map active orders by table_id
   const ordersByTable = useMemo(() => {
@@ -71,7 +77,7 @@ export function FloorView({
   // Seated elapsed timer
   const formatSeatedTime = (createdAt?: string) => {
     if (!createdAt) return "";
-    const elapsedMs = Date.now() - new Date(createdAt).getTime();
+    const elapsedMs = nowMs - new Date(createdAt).getTime();
     const mins = Math.floor(elapsedMs / (1000 * 60));
     if (mins < 1) return "Just seated";
     if (mins < 60) return `${mins}m seated`;

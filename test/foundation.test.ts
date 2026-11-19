@@ -7,7 +7,7 @@ function assert(condition: boolean, msg: string) {
   }
 }
 
-console.log("=== Testing DineFlow Foundation Utilities ===");
+console.log("=== Testing Cryemic Foundation Utilities ===");
 
 // 1. Money & Rounding
 assert(round2(100.004) === 100, "round2 down");

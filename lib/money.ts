@@ -1,5 +1,5 @@
 /**
- * DineFlow Money & Tax Utilities (India / INR)
+ * Cryemic Money & Tax Utilities (India / INR)
  * Single source of truth for all monetary rounding, GST breakdown, and bill numbering.
  */
 

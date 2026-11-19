@@ -1,5 +1,30 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { InventoryItem, StockMovement } from "./types";
+import { InventoryItem, StockMovement, StockMovementType } from "./types";
+
+interface DbInventoryItemRow {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  unit: string;
+  current_qty: number | string;
+  low_stock_threshold: number | string;
+  cost_per_unit: number | string;
+  created_at: string;
+}
+
+interface DbStockMovementRow {
+  id: string;
+  restaurant_id: string;
+  inventory_item_id: string;
+  type: StockMovementType;
+  qty_change: number | string;
+  note: string | null;
+  created_at: string;
+  inventory_items?: {
+    name: string;
+    unit: string;
+  } | null;
+}
 
 /**
  * Fetches all inventory items for a restaurant with low-stock calculation.
@@ -18,7 +43,9 @@ export async function getInventoryItems(restaurantId: string): Promise<Inventory
     return [];
   }
 
-  return data.map((item: any) => {
+  const rows = data as unknown as DbInventoryItemRow[];
+
+  return rows.map((item) => {
     const currentQty = Number(item.current_qty);
     const lowStockThreshold = Number(item.low_stock_threshold);
     return {
@@ -62,7 +89,9 @@ export async function getStockMovements(
     return [];
   }
 
-  return data.map((m: any) => ({
+  const rows = data as unknown as DbStockMovementRow[];
+
+  return rows.map((m) => ({
     id: m.id,
     restaurant_id: m.restaurant_id,
     inventory_item_id: m.inventory_item_id,

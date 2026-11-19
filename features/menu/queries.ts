@@ -1,6 +1,25 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Category, MenuItem, ModifierGroup, MenuData } from "./types";
 
+interface DbMenuItemRow {
+  id: string;
+  restaurant_id: string;
+  category_id: string;
+  name: string;
+  description: string | null;
+  price: number | string;
+  image_url: string | null;
+  is_veg: boolean;
+  is_available: boolean;
+  is_bestseller: boolean;
+  prep_time_min: number;
+  sort_order: number;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+  menu_item_modifier_groups?: Array<{ group_id: string }>;
+}
+
 /**
  * Fetches the complete menu structure (categories, active items, modifier groups)
  * for a restaurant.
@@ -47,9 +66,10 @@ export async function getRestaurantMenu(restaurantId: string): Promise<MenuData>
   const catMap = new Map((categories || []).map((c) => [c.id, c.name]));
   const modGroupMap = new Map((modifierGroups || []).map((mg) => [mg.id, mg]));
 
-  const mappedItems: MenuItem[] = (items || []).map((item: any) => {
+  const rawItems = (items || []) as unknown as DbMenuItemRow[];
+  const mappedItems: MenuItem[] = rawItems.map((item) => {
     const linkedGroupIds: string[] = (item.menu_item_modifier_groups || []).map(
-      (rel: any) => rel.group_id
+      (rel) => rel.group_id
     );
     const attachedGroups = linkedGroupIds
       .map((gid) => modGroupMap.get(gid))

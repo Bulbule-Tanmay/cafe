@@ -6,7 +6,7 @@ export interface LogAuditParams {
   action: string;
   entity: string;
   entityId?: string | null;
-  meta?: Record<string, any>;
+  meta?: Record<string, unknown>;
 }
 
 /**

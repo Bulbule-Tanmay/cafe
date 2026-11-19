@@ -1,10 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { UtensilsCrossed, ShieldCheck, ArrowLeft } from "lucide-react";
+import { UtensilsCrossed, ArrowLeft } from "lucide-react";
+import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — DineFlow",
-  description: "Privacy Policy for DineFlow SaaS POS and QR ordering platform in India.",
+  title: `Privacy Policy — ${APP_CONFIG.name}`,
+  description: "Privacy Policy for Cryemic SaaS POS and QR ordering platform in India.",
 };
 
 export default function PrivacyPage() {
@@ -16,7 +17,7 @@ export default function PrivacyPage() {
             <div className="w-8 h-8 rounded-xl bg-[#B8402A] flex items-center justify-center text-white">
               <UtensilsCrossed className="w-4 h-4" />
             </div>
-            <span className="font-display text-lg font-bold text-[#1F1A17]">DineFlow</span>
+            <span className="font-display text-lg font-bold text-[#1F1A17]">{APP_CONFIG.name}</span>
           </Link>
 
           <Link
@@ -38,7 +39,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xs text-[#6F655C]">
-            Last Updated: November 19, 2026 • Compliant with Indian DPDP Act, 2023
+            Last Updated: November 19, 2026 • Compliant with Indian DPDP Act, 2023 • [TODO: confirm legal entity name, registered office address, and GSTIN with legal counsel]
           </p>
         </div>
 
@@ -46,7 +47,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">1. Introduction</h2>
             <p className="text-[#6F655C]">
-              DineFlow Technologies (&quot;DineFlow&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates the DineFlow restaurant point-of-sale and QR table ordering web application. We are committed to safeguarding the privacy and digital personal data of both restaurant partners (&quot;Tenants&quot;) and café patrons (&quot;Diners&quot;).
+              Cryemic Technologies (&quot;Cryemic&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates the Cryemic restaurant point-of-sale and QR table ordering web application. We are committed to safeguarding the privacy and digital personal data of both restaurant partners (&quot;Tenants&quot;) and café patrons (&quot;Diners&quot;).
             </p>
           </section>
 
@@ -60,29 +61,32 @@ export default function PrivacyPage() {
                 <strong>Diner Information:</strong> When diners place an order via QR, we collect optional customer names and phone numbers solely for order tracking and the restaurant&apos;s internal loyalty CRM. Diners can order anonymously without creating an account.
               </li>
               <li>
+                <strong>Subscription Information:</strong> Monthly billing status and subscription identifiers processed securely via Razorpay.
+              </li>
+              <li>
                 <strong>Technical Logs:</strong> IP address, browser type, device information, and request timestamps strictly for rate limiting, abuse prevention, and diagnostic security.
               </li>
             </ul>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-[#1F1A17]">3. Non-Custodial Payment Architecture</h2>
+            <h2 className="text-sm font-bold text-[#1F1A17]">3. Non-Custodial Diner Payment Architecture</h2>
             <p className="text-[#6F655C]">
-              DineFlow does not operate as a payment aggregator or payment gateway. We never process, store, or transmit diner credit/debit card numbers, CVVs, net banking credentials, or UPI PINs. When a diner pays via UPI QR, the transaction is executed directly between the diner&apos;s banking app (BHIM, GPay, PhonePe, Paytm) and the restaurant&apos;s designated bank account via the Unified Payments Interface (NPCI).
+              Cryemic does not operate as a payment aggregator or payment gateway for food orders. We never process, store, or transmit diner credit/debit card numbers, CVVs, net banking credentials, or UPI PINs. When a diner pays via UPI QR, the transaction is executed directly between the diner&apos;s banking app (BHIM, GPay, PhonePe, Paytm) and the restaurant&apos;s designated bank account via NPCI UPI.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">4. Multi-Tenant Data Isolation</h2>
             <p className="text-[#6F655C]">
-              All data is stored in Postgres databases equipped with rigorous PostgreSQL Row-Level Security (RLS) policies. Every query is scoped to the restaurant&apos;s unique identifier. Restaurant A staff can never read, modify, or inspect orders, menus, or customer records belonging to Restaurant B.
+              All tenant data is stored in Postgres databases equipped with PostgreSQL Row-Level Security (RLS) policies and server-side tenant isolation guards. Every query is scoped to the restaurant&apos;s unique identifier. Restaurant A staff can never read, modify, or inspect orders, menus, or customer records belonging to Restaurant B.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">5. Data Retention & Grievance Redressal</h2>
             <p className="text-[#6F655C]">
-              Order and GST invoice records are retained in compliance with statutory Indian taxation records requirements. To request data deletion or raise a grievance under the Digital Personal Data Protection Act, please contact our Grievance Officer at <strong>privacy@dineflow.in</strong>.
+              Order and GST invoice records are retained in compliance with statutory Indian taxation records requirements. To request data deletion or raise a grievance under the Digital Personal Data Protection Act, please contact our Grievance Officer at <strong>{APP_CONFIG.privacyEmail}</strong>.
             </p>
           </section>
         </div>
@@ -90,7 +94,7 @@ export default function PrivacyPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6">
         <div className="max-w-4xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 DineFlow Technologies. Made in India.
+          © 2026 Cryemic Technologies. Made in India.
         </div>
       </footer>
     </div>

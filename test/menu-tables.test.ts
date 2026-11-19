@@ -9,7 +9,7 @@ function assert(condition: boolean, msg: string) {
 }
 
 async function runTests() {
-  console.log("=== Testing DineFlow Phase 3 Menu & Tables Validations ===");
+  console.log("=== Testing Cryemic Phase 3 Menu & Tables Validations ===");
 
   // 1. CategorySchema validation
   const validCat = CategorySchema.safeParse({
@@ -74,7 +74,7 @@ async function runTests() {
   assert(reservedTableSlug.success === false, "Reserved slug 'dashboard' rejected for table");
 
   // 5. QR Code generation test
-  const qrDataUrl = await generateTableQRCodeDataUrl("https://dineflow.in/cafe-mocha/table-1");
+  const qrDataUrl = await generateTableQRCodeDataUrl("https://cryemic.in/cafe-mocha/table-1");
   assert(qrDataUrl.startsWith("data:image/png;base64,"), "QR DataURL format check");
 
   console.log("✓ All Phase 3 Menu & Tables validation tests passed successfully!");

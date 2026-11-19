@@ -1,10 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { UtensilsCrossed, ArrowLeft, FileText } from "lucide-react";
+import { UtensilsCrossed, ArrowLeft } from "lucide-react";
+import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — DineFlow",
-  description: "Terms of Service for DineFlow Restaurant POS & QR Ordering platform.",
+  title: `Terms of Service — ${APP_CONFIG.name}`,
+  description: "Terms of Service for Cryemic Restaurant POS & QR Ordering platform.",
 };
 
 export default function TermsPage() {
@@ -16,7 +17,7 @@ export default function TermsPage() {
             <div className="w-8 h-8 rounded-xl bg-[#B8402A] flex items-center justify-center text-white">
               <UtensilsCrossed className="w-4 h-4" />
             </div>
-            <span className="font-display text-lg font-bold text-[#1F1A17]">DineFlow</span>
+            <span className="font-display text-lg font-bold text-[#1F1A17]">{APP_CONFIG.name}</span>
           </Link>
 
           <Link
@@ -38,7 +39,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="text-xs text-[#6F655C]">
-            Effective Date: November 19, 2026 • Governed under the laws of India
+            Effective Date: November 19, 2026 • Governed under the laws of India • [TODO: confirm legal entity name, registered office address, and GSTIN with legal counsel]
           </p>
         </div>
 
@@ -46,21 +47,21 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">1. Service Scope</h2>
             <p className="text-[#6F655C]">
-              DineFlow provides a cloud-hosted Software-as-a-Service (SaaS) web application designed for Indian restaurants, cafés, and bakeries. The software includes customer QR table ordering, a counter point-of-sale (POS) terminal, kitchen ticket management, and GST receipt generation.
+              Cryemic provides a cloud-hosted Software-as-a-Service (SaaS) web application designed for Indian restaurants, cafés, and bakeries. The software includes customer QR table ordering, a counter point-of-sale (POS) terminal, kitchen ticket management, and GST receipt generation.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">2. Software Fees & Subscriptions</h2>
             <p className="text-[#6F655C]">
-              DineFlow is offered on a flat monthly software subscription basis (with an initial 14-day free trial). Subscriptions are collected outside the platform via direct bank transfer or UPI. When a restaurant&apos;s subscription expires, the dashboard switches to read-only mode and customer QR ordering is temporarily paused until renewed.
+              Cryemic is offered on a monthly subscription basis (Starter Plan at ₹499/month, GST-inclusive). New accounts start in pending status to configure profiles, menus, and tables, and go live upon the first successful subscription charge via Razorpay. When a restaurant&apos;s subscription expires, the dashboard switches to read-only mode and customer QR ordering is temporarily paused until renewed.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">3. Non-Custodial Direct Payments</h2>
             <p className="text-[#6F655C]">
-              DineFlow is not a payment gateway, payment aggregator, or financial intermediary. Diners pay restaurants directly by cash or by scanning the restaurant&apos;s own UPI QR code. DineFlow never holds, touches, or routes diner funds. All commercial disputes regarding food quality, refunds, chargebacks, or delivery are strictly between the diner and the restaurant.
+              Cryemic is not a payment gateway, payment aggregator, or financial intermediary for food orders. Diners pay restaurants directly by cash or by scanning the restaurant&apos;s own UPI QR code. Cryemic never holds, touches, or routes diner funds. All commercial disputes regarding food quality, refunds, chargebacks, or delivery are strictly between the diner and the restaurant.
             </p>
           </section>
 
@@ -71,7 +72,7 @@ export default function TermsPage() {
                 Important Tax & Legal Notice:
               </p>
               <p className="text-xs text-[#6F655C]">
-                DineFlow is a software calculation tool and does not provide legal, accounting, or tax advice. The restaurant is solely responsible for obtaining valid FSSAI food business licenses, ensuring statutory GSTIN registration, determining appropriate GST tax rates (e.g. 5% without ITC or 18% with ITC), issuing legal tax invoices, and filing GSTR-1 and GSTR-3B tax returns with the Government of India.
+                Cryemic is a software calculation tool and does not provide legal, accounting, or tax advice. The restaurant is solely responsible for obtaining valid FSSAI food business licenses, ensuring statutory GSTIN registration, determining appropriate GST tax rates (e.g. 5% without ITC or 18% with ITC), issuing legal tax invoices, and filing GSTR-1 and GSTR-3B tax returns with the Government of India.
               </p>
             </div>
           </section>
@@ -79,7 +80,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">5. Jurisdiction</h2>
             <p className="text-[#6F655C]">
-              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to DineFlow shall be subject to the exclusive jurisdiction of the competent courts in Bengaluru, Karnataka, India.
+              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to Cryemic shall be subject to the exclusive jurisdiction of the competent courts in Bengaluru, Karnataka, India.
             </p>
           </section>
         </div>
@@ -87,7 +88,7 @@ export default function TermsPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6">
         <div className="max-w-4xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 DineFlow Technologies. Made in India.
+          © 2026 Cryemic Technologies. Made in India.
         </div>
       </footer>
     </div>

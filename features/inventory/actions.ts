@@ -1,179 +1,156 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { withRestaurantAuth } from "@/lib/auth";
+import type { ActionResult } from "@/lib/auth";
 import {
   CreateInventoryItemSchema,
   UpdateInventoryItemSchema,
   RecordStockMovementSchema,
-  CreateInventoryItemInput,
-  UpdateInventoryItemInput,
-  RecordStockMovementInput,
+  type CreateInventoryItemInput,
+  type UpdateInventoryItemInput,
+  type RecordStockMovementInput,
 } from "./validations";
-
-export interface ActionResult<T = unknown> {
-  success: boolean;
-  data?: T;
-  error?: string;
-}
 
 /**
  * Creates a new raw material / inventory item.
+ * Role required: owner, manager
  */
 export async function createInventoryItemAction(
   restaurantSlug: string,
   input: CreateInventoryItemInput
 ): Promise<ActionResult> {
-  const parsed = CreateInventoryItemSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const parsed = CreateInventoryItemSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
 
-  const supabase = createAdminClient();
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("id")
-    .eq("slug", restaurantSlug)
-    .single();
+    const { data: newItem, error } = await supabase
+      .from("inventory_items")
+      .insert({
+        restaurant_id: restaurant.id,
+        name: parsed.data.name.trim(),
+        unit: parsed.data.unit.trim().toLowerCase(),
+        current_qty: parsed.data.current_qty,
+        low_stock_threshold: parsed.data.low_stock_threshold,
+        cost_per_unit: parsed.data.cost_per_unit,
+      })
+      .select("id")
+      .single();
 
-  if (!restaurant) {
-    return { success: false, error: "Restaurant not found." };
-  }
+    if (error || !newItem) {
+      return { success: false, error: error?.message || "Failed to create item" };
+    }
 
-  const { data: newItem, error } = await supabase
-    .from("inventory_items")
-    .insert({
-      restaurant_id: restaurant.id,
-      name: parsed.data.name.trim(),
-      unit: parsed.data.unit.trim().toLowerCase(),
-      current_qty: parsed.data.current_qty,
-      low_stock_threshold: parsed.data.low_stock_threshold,
-      cost_per_unit: parsed.data.cost_per_unit,
-    })
-    .select("id")
-    .single();
+    // If initial stock provided, log initial stock movement
+    if (parsed.data.current_qty > 0) {
+      await supabase.from("stock_movements").insert({
+        restaurant_id: restaurant.id,
+        inventory_item_id: newItem.id,
+        type: "purchase",
+        qty_change: parsed.data.current_qty,
+        note: "Initial opening stock",
+      });
+    }
 
-  if (error || !newItem) {
-    return { success: false, error: error?.message || "Failed to create item" };
-  }
-
-  // If initial stock provided, log initial stock movement
-  if (parsed.data.current_qty > 0) {
-    await supabase.from("stock_movements").insert({
-      restaurant_id: restaurant.id,
-      inventory_item_id: newItem.id,
-      type: "purchase",
-      qty_change: parsed.data.current_qty,
-      note: "Initial opening stock",
-    });
-  }
-
-  revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
-  return { success: true };
+    revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
+    return { success: true };
+  });
 }
 
 /**
  * Updates an inventory item's details and low-stock threshold.
+ * Role required: owner, manager
  */
 export async function updateInventoryItemAction(
   restaurantSlug: string,
   input: UpdateInventoryItemInput
 ): Promise<ActionResult> {
-  const parsed = UpdateInventoryItemSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const parsed = UpdateInventoryItemSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
 
-  const supabase = createAdminClient();
-  const { error } = await supabase
-    .from("inventory_items")
-    .update({
-      name: parsed.data.name.trim(),
-      unit: parsed.data.unit.trim().toLowerCase(),
-      low_stock_threshold: parsed.data.low_stock_threshold,
-      cost_per_unit: parsed.data.cost_per_unit,
-    })
-    .eq("id", parsed.data.id);
+    const { error } = await supabase
+      .from("inventory_items")
+      .update({
+        name: parsed.data.name.trim(),
+        unit: parsed.data.unit.trim().toLowerCase(),
+        low_stock_threshold: parsed.data.low_stock_threshold,
+        cost_per_unit: parsed.data.cost_per_unit,
+      })
+      .eq("id", parsed.data.id)
+      .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
-  revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
-  return { success: true };
+    revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
+    return { success: true };
+  });
 }
 
 /**
  * Records a stock movement (Purchase, Wastage, Adjustment) and updates item quantity.
+ * Role required: owner, manager
  */
 export async function recordStockMovementAction(
   restaurantSlug: string,
   input: RecordStockMovementInput
 ): Promise<ActionResult> {
-  const parsed = RecordStockMovementSchema.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-  }
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const parsed = RecordStockMovementSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
 
-  const { inventory_item_id, type, qty, note } = parsed.data;
-  const supabase = createAdminClient();
+    const { inventory_item_id, type, qty, note } = parsed.data;
 
-  // Fetch current item
-  const { data: item, error: fetchError } = await supabase
-    .from("inventory_items")
-    .select("id, restaurant_id, current_qty")
-    .eq("id", inventory_item_id)
-    .single();
+    // Execute atomic movement with SELECT FOR UPDATE and accurate wastage clamping
+    const { data: movementRes, error: rpcError } = await supabase.rpc(
+      "record_stock_movement",
+      {
+        p_restaurant_id: restaurant.id,
+        p_inventory_item_id: inventory_item_id,
+        p_type: type,
+        p_qty: qty,
+        p_note: note?.trim() || null,
+        p_user_id: user.id,
+      }
+    );
 
-  if (fetchError || !item) {
-    return { success: false, error: "Inventory item not found." };
-  }
+    if (rpcError) {
+      return { success: false, error: rpcError.message };
+    }
 
-  // Calculate change
-  let qtyChange = qty;
-  if (type === "wastage") {
-    qtyChange = -qty;
-  }
-
-  const newQty = Math.max(Number(item.current_qty) + qtyChange, 0);
-
-  // Update item
-  const { error: updateError } = await supabase
-    .from("inventory_items")
-    .update({ current_qty: newQty })
-    .eq("id", item.id);
-
-  if (updateError) {
-    return { success: false, error: updateError.message };
-  }
-
-  // Insert movement record
-  await supabase.from("stock_movements").insert({
-    restaurant_id: item.restaurant_id,
-    inventory_item_id: item.id,
-    type,
-    qty_change: qtyChange,
-    note: note?.trim() || null,
+    revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
+    return { success: true, data: movementRes };
   });
-
-  revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
-  return { success: true };
 }
 
 /**
  * Deletes an inventory item.
+ * Role required: owner, manager
  */
 export async function deleteInventoryItemAction(
   restaurantSlug: string,
   itemId: string
 ): Promise<ActionResult> {
-  const supabase = createAdminClient();
-  const { error } = await supabase.from("inventory_items").delete().eq("id", itemId);
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const { error } = await supabase
+      .from("inventory_items")
+      .delete()
+      .eq("id", itemId)
+      .eq("restaurant_id", restaurant.id);
 
-  if (error) {
-    return { success: false, error: error.message };
-  }
+    if (error) {
+      return { success: false, error: error.message };
+    }
 
-  revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
-  return { success: true };
+    revalidatePath(`/${restaurantSlug}/dashboard/inventory`);
+    return { success: true };
+  });
 }

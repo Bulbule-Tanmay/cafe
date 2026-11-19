@@ -51,7 +51,7 @@ export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
 
         {/* Printable Thermal Receipt Canvas (80mm width standard) */}
         <div
-          id="dineflow-printable-receipt"
+          id="cryemic-printable-receipt"
           className="bg-white text-black p-4 font-mono text-[11px] leading-tight select-text border border-[#E7DFD3] rounded-xl print:border-none print:p-0 print:m-0 print:w-[72mm] print:text-black mx-auto max-w-[300px]"
         >
           {/* Header */}
@@ -244,7 +244,7 @@ export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
               <p className="font-medium text-slate-800">Thank you for dining with us!</p>
             )}
             <p className="text-[8px] text-slate-400">
-              DineFlow POS • Powered by Cloud SaaS • Computer Generated
+              Cryemic POS • Powered by Cloud SaaS • Computer Generated
             </p>
           </div>
         </div>

@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { UtensilsCrossed, Building2, CreditCard, BarChart3, ShieldAlert, LogOut } from "lucide-react";
+import { UtensilsCrossed, Building2, CreditCard, BarChart3, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { requireSuperAdminAccess } from "@/lib/auth";
+import { logoutAction } from "@/features/auth/actions";
+import { APP_CONFIG } from "@/lib/config";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Enforce server-side platform super-admin authentication
+  const user = await requireSuperAdminAccess();
+
   return (
     <div className="min-h-screen bg-bg flex flex-col">
       {/* Top Bar */}
@@ -18,7 +24,7 @@ export default function AdminLayout({
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="font-display text-xl font-bold tracking-tight text-ink">
-                DineFlow
+                {APP_CONFIG.name}
               </span>
               <Badge variant="warning" className="text-[10px] uppercase font-bold tracking-wider py-0 px-1.5">
                 Admin
@@ -55,16 +61,18 @@ export default function AdminLayout({
         {/* Admin User Actions */}
         <div className="flex items-center gap-3">
           <div className="text-right hidden sm:block">
-            <p className="text-xs font-medium text-ink">Super Administrator</p>
-            <p className="text-[11px] text-muted">admin@dineflow.in</p>
+            <p className="text-xs font-semibold text-ink leading-tight">Super Administrator</p>
+            <p className="text-[11px] text-muted font-medium">{user.email}</p>
           </div>
-          <Link
-            href="/login"
-            className="p-2 rounded-[6px] border border-line hover:bg-bg text-muted hover:text-danger transition-colors"
-            title="Sign out"
-          >
-            <LogOut className="w-4 h-4" />
-          </Link>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="p-2 rounded-[6px] border border-line hover:bg-bg text-muted hover:text-danger transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </form>
         </div>
       </header>
 

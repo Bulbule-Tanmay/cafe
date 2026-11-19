@@ -281,7 +281,7 @@ export function ItemFormDialog({
                       onChange={(e) => setIsBestseller(e.target.checked)}
                       className="rounded border-line text-primary focus:ring-primary"
                     />
-                    <span>Highlight as Bestseller / Chef's Pick</span>
+                    <span>Highlight as Bestseller / Chef&apos;s Pick</span>
                   </label>
 
                   <div className="flex items-center gap-1.5">
