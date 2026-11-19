@@ -12,8 +12,9 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 
 ## 1. DECISIONS (owner: edit these; if blank, use the default and tell me which you assumed)
 
-- Pricing: one plan "Starter" at ₹999/month (default), plus a "Pro" placeholder plan, disabled in the UI. Trial: 14 days, no card required.
-- Auth methods: email + password (required). Phone OTP: behind a feature flag, off by default.
+- Pricing: one plan "Starter" at **₹499/month** (GST handling per Section 5.3; decide whether ₹499 is GST-inclusive or exclusive and say which you assumed, default: inclusive). Plus a "Pro" placeholder plan, disabled in the UI.
+- **No free trial.** A new restaurant starts in a new `pending` status and must subscribe via Razorpay to go live. Default for `pending`: the owner may complete setup (profile, GST/UPI, menu, tables, QR preview) but **POS, live orders, QR ordering for customers, and billing are locked until the first successful payment**. Existing `trial` status and `trial_ends_at` are retired (see Section 5.2).
+- Auth: **email + password only.** No phone OTP, no social login, no magic links.
 - Signup: self-serve (default). Super admin can still create restaurants manually.
 - Email provider: Resend (default). Wire through one `lib/email.ts` abstraction.
 - Error tracking: Sentry (default).
@@ -25,7 +26,7 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 - **`AGENTS.md` says this Next.js version has breaking changes. Before writing Next.js code, read the relevant guides in `node_modules/next/dist/docs/` after `pnpm install`.** Heed deprecation notices.
 - Structure: `app/` routes, `features/<domain>/{actions,queries,validations,types,components}`, `lib/` (auth, money, audit, slug, supabase clients), `supabase/migrations/00001_initial_schema.sql`.
 - Public routes: `/[slug]` (public menu), `/[slug]/[table]` (QR ordering). Staff: `/[slug]/dashboard/*`. Platform admin: `/admin/*`.
-- Existing roles: `super_admin | owner | manager | cashier | waiter`. `plan_status`: `trial | active | expired | suspended`.
+- Existing roles: `super_admin | owner | manager | cashier | waiter`. Existing `plan_status`: `trial | active | expired | suspended` (target: `pending | active | past_due | expired | suspended`, no trial).
 
 ## 3. KNOWN PROBLEMS YOU MUST FIX (from the audit)
 
@@ -75,7 +76,7 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 ## 5. TARGET ARCHITECTURE
 
 ### 5.1 Authentication and authorization
-- Supabase Auth: email + password signup/login, email verification, password reset ("Forgot?" link is currently dead), change password. Phone OTP behind `NEXT_PUBLIC_ENABLE_PHONE_OTP`.
+- Supabase Auth: email + password signup/login, email verification, password reset ("Forgot?" link is currently dead), change password. Email + password is the only method; do not add phone OTP or any other login type.
 - Replace the nonexistent `/api/auth/login` with server actions (or a route handler) for login, logout (real `signOut`), signup, password reset. Preserve a **safe** `returnUrl` (same-origin relative paths only; reject open redirects).
 - `proxy.ts`: refresh session, redirect unauthenticated users away from `/admin` and `/[slug]/dashboard/*` to `/login?returnUrl=…`. Page-level guards still required (defense in depth).
 - Role matrix (document it in `docs/roles.md` and enforce it): owner everything in own restaurant incl. staff, settings, billing/subscription; manager menu/tables/inventory/reports/orders/billing; cashier POS, orders, billing; waiter view/update orders and waiter calls only. Reports/inventory/settings/staff pages must check roles, not just membership.
@@ -85,7 +86,8 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 
 ### 5.2 Database and RLS (new migrations)
 - Restrict `memberships` writes: owners can insert/update only roles in (`manager`,`cashier`,`waiter`) (and `owner` only if you decide to allow co-owners; default no), only for their own restaurant, with proper `WITH CHECK`. `super_admin` rows can only be written by service role.
-- Block non-service-role changes to `restaurants.plan_status`, `trial_ends_at`, `active_until`, `notes_internal` (trigger or column-level privileges). Owners may update only profile/tax/UPI/receipt fields.
+- Block non-service-role changes to `restaurants.plan_status`, `active_until`, `notes_internal` (trigger or column-level privileges). Owners may update only profile/tax/UPI/receipt fields.
+- **Remove the trial concept:** migrate the `plan_status` check constraint to `pending | active | past_due | expired | suspended`; map existing `trial` rows to `pending` (or `active` for comped demo restaurants such as the seeded Cafe Mocha); make `trial_ends_at` nullable and stop using it (drop it in a later migration once nothing reads it). New restaurants default to `pending`, not `trial`. Update `features/admin/*`, `lib/auth.ts` types, the dashboard layout, the cron route and `createRestaurantAction` accordingly.
 - Remove the public `select using (true)` policies on `orders`, `order_items`, `restaurants`. Replace with: a `public_restaurants` view exposing only safe columns (name, slug, phone, address, city, state, pincode, cuisine, opening_hours, logo/cover, gst display flags if needed); staff-only access to full rows; customer order tracking via an unguessable per-order `public_token` (add column) fetched through a server action/RPC that returns only non-sensitive fields (no phone).
 - Public order creation goes through a `SECURITY DEFINER` RPC `place_order(...)` (or a server action using the admin client) that validates restaurant active, table belongs to restaurant and is active, item availability, modifier membership/min/max/required, recomputes totals, and inserts order + items **in one transaction**. Remove public insert policies on `orders`/`order_items`/`call_waiter_requests`.
 - `audit_log`: insert only via service role / SECURITY DEFINER function that stamps `auth.uid()`; staff can read own-restaurant logs per role.
@@ -102,20 +104,20 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 Use Razorpay **Subscriptions** (plans + subscriptions API) in **test mode**. Verify everything against the current official Razorpay docs before coding (mandate rules, UPI Autopay limits, event names, API shapes). Do not guess API fields.
 
 - Tables: `plans` (id, code, name, price_inr, razorpay_plan_id, interval, active), `subscriptions` (restaurant_id, plan_id, razorpay_subscription_id, status, current_period_start/end, cancel_at_period_end, last_payment_at, failure_count), `razorpay_events` (event_id unique, type, payload, processed_at, status) for idempotency, `invoices` (restaurant_id, razorpay_payment_id, amount, gst breakdown, invoice_no, pdf/url, issued_at).
-- Flow: trial starts at signup (no card). Owner picks a plan on `/[slug]/dashboard/billing/subscription` (rename to avoid clashing with the existing customer-bill "billing" feature, e.g. `/dashboard/subscription`) → server action creates the Razorpay subscription → Razorpay Checkout in the browser → on success show "processing" and wait for the **webhook** (never mark paid from the browser callback).
+- Flow: **no trial.** Signup creates the restaurant as `pending`; the owner is sent straight to subscribe (the setup wizard can run in parallel, see Section 1 for what is locked). Owner picks a plan on `/[slug]/dashboard/billing/subscription` (rename to avoid clashing with the existing customer-bill "billing" feature, e.g. `/dashboard/subscription`) → server action creates the Razorpay subscription → Razorpay Checkout in the browser → on success show "processing" and wait for the **webhook** (never mark paid from the browser callback).
 - Webhook `POST /api/webhooks/razorpay`: read the **raw body**, verify `X-Razorpay-Signature` (HMAC-SHA256 with the webhook secret, constant-time compare), dedupe by event id, handle at least: subscription authenticated/activated/charged/pending/halted/cancelled/completed, payment captured/failed. Map to `plan_status`: active on first successful charge and each renewal (set `active_until` from Razorpay period end); grace period (default 3 days, configurable) after a failed charge before `expired`; `halted/cancelled` → `expired` at period end. Return 200 only after durable processing; make handlers idempotent; log failures to Sentry.
-- Owner UI: current plan, status, next charge date, payment method info available from Razorpay, invoice list/download, cancel (at period end), resume, change plan. Show trial days remaining (replace the hardcoded "14-Day Free Trial" label).
-- Enforcement: a single `getRestaurantEntitlement(restaurantId)` helper decides what's allowed (trial/active = full, grace = full with warning banner, expired = read-only dashboard + QR ordering paused, suspended = locked). Use it in guards, `place_order`, `settle_bill`, and the public QR page. The existing banners in the dashboard layout should read real state.
+- Owner UI: current plan, status, next charge date, payment method info available from Razorpay, invoice list/download, cancel (at period end), resume, change plan. Replace the hardcoded "14-Day Free Trial" header label with the real plan status (Pending payment / Active / Payment overdue / Expired).
+- Enforcement: a single `getRestaurantEntitlement(restaurantId)` helper decides what's allowed (`pending` = setup only, POS/orders/billing locked; `active` = full; `past_due` (grace period) = full with warning banner; `expired` = read-only dashboard + QR ordering paused; `suspended` = locked). Use it in guards, `place_order`, `settle_bill`, and the public QR page. The existing banners in the dashboard layout should read real state.
 - Keep `/api/cron/auto-lock` as a **safety net** only (secured with `CRON_SECRET` bearer check; Vercel cron sends it). Add a reconciliation cron that compares local subscription state with Razorpay for active subs.
 - Super admin screens: view subscription/payment history, manually extend/comp with a reason (audited), suspend. Remove the unauthenticated versions.
 - GST invoices for DineFlow's own fees: generate an invoice record per successful charge with your company GSTIN, SAC code, CGST/SGST or IGST by state, sequential invoice numbers (atomic counter per FY). Leave company details in env/config and mark clearly **TODO: confirm with accountant**.
 - Env vars: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`. Secrets are server-only.
 
 ### 5.4 Self-serve signup and onboarding
-- `/signup`: owner email + password + restaurant name; slug generation with reserved-slug and uniqueness checks (use `lib/slug.ts`); one transaction creates user → restaurant (trial) → owner membership → sample category + table. Handle partial failure cleanly (no orphan users/restaurants).
+- `/signup`: owner email + password + restaurant name; slug generation with reserved-slug and uniqueness checks (use `lib/slug.ts`); one transaction creates user → restaurant (`pending`, no trial) → owner membership → sample category + table, then redirects the owner to subscribe. Handle partial failure cleanly (no orphan users/restaurants).
 - Onboarding wizard (first login): restaurant profile, GST settings (GSTIN, rate, inclusive/exclusive), UPI ID, add first categories/items (or import a CSV template), create tables and print QR codes. Progress checklist on the dashboard until done.
 - Remove the "Quick Demo Access" shortcuts from the login page in production builds.
-- Email: welcome, verify email, trial ending (3 days and 1 day), payment failed, subscription activated/cancelled, staff invite. All through `lib/email.ts`.
+- Email: welcome, verify email, "finish subscribing" reminder for `pending` accounts (day 1 and day 3), payment failed, renewal upcoming, subscription activated/cancelled, staff invite. All through `lib/email.ts`.
 
 ### 5.5 Launch feature set (v1)
 Must have:
@@ -160,7 +162,7 @@ Migrations for RLS/role fixes, `public_restaurants` view, `public_token`, counte
 
 **Phase 3: Razorpay subscriptions**
 Everything in 5.3. Test mode end-to-end with Razorpay test cards/UPI, including failed-charge and cancellation paths, using webhook replay and idempotency tests.
-*Acceptance:* trial → paid → renewal → failed → grace → expired → resubscribed all work and are reflected in the UI and in entitlements without manual DB edits.
+*Acceptance:* signup (`pending`) → first payment → renewal → failed charge → grace (`past_due`) → expired → resubscribed all work and are reflected in the UI and in entitlements without manual DB edits.
 
 **Phase 4: Self-serve signup, onboarding, Settings, Staff, emails, image upload, customers page, legal pages**
 
