@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import {
   Search,
   Filter,
@@ -11,6 +12,7 @@ import {
   Clock,
   Layers,
   Sparkles,
+  Upload,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +106,13 @@ export function MenuManager({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/${slug}/dashboard/menu/import`}
+            className="inline-flex items-center justify-center font-medium transition-colors border border-line bg-surface text-ink hover:bg-bg hover:border-[#D5CABE] h-8 px-3 text-xs rounded-[6px] gap-1.5 shadow-xs"
+          >
+            <Upload className="w-3.5 h-3.5 text-primary" />
+            <span>Bulk Import</span>
+          </Link>
           <BulkPriceModal slug={slug} items={items} />
           <CategoryDialog
             restaurantId={restaurantId}

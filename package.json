@@ -7,11 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx test/foundation.test.ts && tsx test/admin.test.ts && tsx test/menu-tables.test.ts && tsx test/orders.test.ts && tsx test/pos-billing.test.ts && tsx test/inventory-reports.test.ts && tsx test/seo-marketing.test.ts && tsx test/polish-hardening.test.ts && tsx test/guard-enforcement.test.ts && tsx test/security-phase1.test.ts && tsx test/core-correctness-phase2.test.ts && tsx test/subscriptions-phase3.test.ts && tsx test/settings-staff-phase4.test.ts"
+    "test": "tsx test/foundation.test.ts && tsx test/admin.test.ts && tsx test/menu-tables.test.ts && tsx test/orders.test.ts && tsx test/pos-billing.test.ts && tsx test/inventory-reports.test.ts && tsx test/seo-marketing.test.ts && tsx test/polish-hardening.test.ts && tsx test/guard-enforcement.test.ts && tsx test/security-phase1.test.ts && tsx test/core-correctness-phase2.test.ts && tsx test/subscriptions-phase3.test.ts && tsx test/settings-staff-phase4.test.ts && tsx test/bulk-menu-import.test.ts && tsx test/marketing-and-whatsapp.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "@types/web-push": "^3.6.4",
     "clsx": "^2.1.1",
     "lucide-react": "^1.74.0",
     "next": "16.4.6",
@@ -19,6 +20,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwind-merge": "^3.7.0",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

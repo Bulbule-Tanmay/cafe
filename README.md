@@ -6,6 +6,10 @@
 
 ## Key Features
 
+- **AI-Assisted Bulk Menu Import**: Multi-step menu digitization wizard that extracts dishes, categories, and modifier groups from AI prompts (ChatGPT/Claude/Gemini) with tolerant JSON parsing, duplicate detection, and atomic Postgres RPC commit.
+- **Web Push Marketing & Promotions**: Native browser push notifications using VAPID keys, compliant soft opt-in diner prompt, automated scheduled broadcasts via `/api/cron/campaigns`, click-tracking redirect, and per-tenant PWA manifest for iOS 16.4+ home-screen support.
+- **Indian GST Offers & Coupons**: Percentage and flat discount coupons computed before GST with CGST/SGST split and round-off integration, happy-hour rules, customer usage caps, and live diner cart validation.
+- **WhatsApp Bill Sharing & Public Digital Receipts**: Instant one-tap `wa.me` bill dispatching with Indian mobile number normalization (`91XXXXXXXXXX`), tamper-evident unguessable token-based public receipt links (`/[slug]/bill/[token]`), dynamic UPI QR codes, and staff audit logging.
 - **Customer QR Ordering**: Diners scan table-specific QR codes to browse the menu, customize items with modifiers, and order without app downloads.
 - **Counter POS & Kitchen Display (KDS)**: Real-time orders board with web audio chimes and status transitions (Pending → Preparing → Ready → Served → Paid).
 - **Indian Statutory GST & Billing**: Built-in CGST (50%) and SGST (50%) calculations, fiscal year sequential invoice numbering, and automatic round-off.
@@ -80,6 +84,12 @@ cp .env.example .env
 Apply migrations in sequence in your Supabase SQL editor:
 1. `supabase/migrations/00001_initial_schema.sql`
 2. `supabase/migrations/00002_auth_security_foundation.sql`
+3. `supabase/migrations/00003_core_correctness.sql`
+4. `supabase/migrations/00004_razorpay_subscriptions.sql`
+5. `supabase/migrations/00005_subscriptions_rls.sql`
+6. `supabase/migrations/00006_phase4_settings_and_storage.sql`
+7. `supabase/migrations/00007_bulk_menu_import.sql`
+8. `supabase/migrations/00008_marketing_and_whatsapp.sql`
 
 ### 4. Seed Demo Café
 ```bash

@@ -1,0 +1,450 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { withRestaurantAuth } from "@/lib/auth";
+import type { ActionResult } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizeIndianPhone } from "@/lib/phone";
+import {
+  CampaignInputSchema,
+  CouponInputSchema,
+  PushSubscriptionInputSchema,
+  ValidateCouponInputSchema,
+  type CampaignInput,
+  type CouponInput,
+  type PushSubscriptionInput,
+  type ValidateCouponInput,
+} from "./validations";
+import { evaluateCoupon, type CouponRuleRecord } from "./coupon-engine";
+import { broadcastCampaign, sendPushToSubscription } from "./push-sender";
+
+// Abuse guard constants
+const MAX_DAILY_CAMPAIGNS = 5;
+const MIN_CAMPAIGN_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
+
+// ==========================================
+// 1. PUBLIC ACTIONS (Diner QR Interface)
+// ==========================================
+
+/**
+ * Public action: Diners opt in to web push notifications for a restaurant.
+ */
+export async function subscribePushAction(
+  slug: string,
+  input: PushSubscriptionInput
+): Promise<ActionResult<{ subscribed: boolean }>> {
+  const parsed = PushSubscriptionInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Invalid subscription data" };
+  }
+
+  const { endpoint, p256dh, auth, customer_phone, marketing_consent, user_agent } = parsed.data;
+  const supabase = createAdminClient();
+
+  // 1. Resolve restaurant
+  const { data: restaurant, error: restError } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (restError || !restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  let customerId: string | null = null;
+
+  // 2. If phone is provided, normalize and upsert customer with marketing consent
+  if (customer_phone && customer_phone.trim().length > 0) {
+    const phoneNorm = normalizeIndianPhone(customer_phone);
+    if (phoneNorm.isValid && phoneNorm.normalized) {
+      const nowIso = new Date().toISOString();
+
+      const { data: customer } = await supabase
+        .from("customers")
+        .upsert(
+          {
+            restaurant_id: restaurant.id,
+            phone: phoneNorm.normalized,
+            marketing_consent: Boolean(marketing_consent),
+            marketing_consent_at: marketing_consent ? nowIso : null,
+          },
+          { onConflict: "restaurant_id, phone" }
+        )
+        .select("id")
+        .single();
+
+      if (customer) {
+        customerId = customer.id;
+      }
+    }
+  }
+
+  // 3. Upsert push subscription
+  const { error: subError } = await supabase.from("push_subscriptions").upsert(
+    {
+      restaurant_id: restaurant.id,
+      customer_id: customerId,
+      endpoint,
+      p256dh,
+      auth,
+      user_agent: user_agent || null,
+      is_active: true,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "endpoint" }
+  );
+
+  if (subError) {
+    return { success: false, error: "Failed to record push subscription." };
+  }
+
+  return { success: true, data: { subscribed: true } };
+}
+
+/**
+ * Public action: Validates a coupon code during diner checkout.
+ */
+export async function validateAndApplyCouponAction(
+  slug: string,
+  input: ValidateCouponInput
+): Promise<
+  ActionResult<{
+    couponId: string;
+    code: string;
+    discountAmount: number;
+    description: string | null;
+  }>
+> {
+  const parsed = ValidateCouponInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+  }
+
+  const { code, order_amount, customer_phone } = parsed.data;
+  const supabase = createAdminClient();
+
+  // 1. Resolve restaurant
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  // 2. Fetch coupon
+  const cleanCode = code.toUpperCase().trim();
+  const { data: coupon, error: couponError } = await supabase
+    .from("coupons")
+    .select("*")
+    .eq("restaurant_id", restaurant.id)
+    .eq("code", cleanCode)
+    .maybeSingle();
+
+  if (couponError || !coupon) {
+    return { success: false, error: `Coupon '${cleanCode}' is invalid.` };
+  }
+
+  // 3. Query total redemptions for this coupon
+  const { count: totalRedemptions } = await supabase
+    .from("coupon_redemptions")
+    .select("id", { count: "exact", head: true })
+    .eq("coupon_id", coupon.id);
+
+  // 4. Query customer redemptions if phone is provided
+  let customerRedemptions = 0;
+  if (customer_phone) {
+    const phoneNorm = normalizeIndianPhone(customer_phone);
+    if (phoneNorm.isValid && phoneNorm.normalized) {
+      const { count: cCount } = await supabase
+        .from("coupon_redemptions")
+        .select("id", { count: "exact", head: true })
+        .eq("coupon_id", coupon.id)
+        .eq("customer_phone", phoneNorm.normalized);
+
+      customerRedemptions = cCount || 0;
+    }
+  }
+
+  // 5. Evaluate coupon rules
+  const evalResult = evaluateCoupon(coupon as CouponRuleRecord, order_amount, {
+    totalRedemptions: totalRedemptions || 0,
+    customerRedemptions,
+  });
+
+  if (!evalResult.isValid) {
+    return { success: false, error: evalResult.error || "Coupon cannot be applied." };
+  }
+
+  return {
+    success: true,
+    data: {
+      couponId: coupon.id,
+      code: coupon.code,
+      discountAmount: evalResult.discountAmount,
+      description: coupon.description,
+    },
+  };
+}
+
+// ==========================================
+// 2. STAFF MARKETING ACTIONS
+// ==========================================
+
+export async function createCampaignAction(
+  slug: string,
+  input: CampaignInput
+): Promise<ActionResult<{ campaignId: string; status: string }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const parsed = CampaignInputSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { title, message, image_url, deep_link, audience, schedule_mode, scheduled_at } =
+      parsed.data;
+
+    // Abuse guard: check daily campaigns count and last campaign timestamp
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const { data: todayCampaigns } = await supabase
+      .from("campaigns")
+      .select("id, created_at, status")
+      .eq("restaurant_id", restaurant.id)
+      .gte("created_at", todayStart.toISOString())
+      .order("created_at", { ascending: false });
+
+    if (todayCampaigns && todayCampaigns.length >= MAX_DAILY_CAMPAIGNS) {
+      return {
+        success: false,
+        error: `Daily limit reached. Maximum ${MAX_DAILY_CAMPAIGNS} marketing campaigns allowed per day.`,
+      };
+    }
+
+    if (todayCampaigns && todayCampaigns.length > 0) {
+      const lastCampaignTime = new Date(todayCampaigns[0].created_at).getTime();
+      const elapsed = Date.now() - lastCampaignTime;
+      if (elapsed < MIN_CAMPAIGN_INTERVAL_MS) {
+        const waitMins = Math.ceil((MIN_CAMPAIGN_INTERVAL_MS - elapsed) / 60000);
+        return {
+          success: false,
+          error: `Please wait ${waitMins} more minute(s) before creating another campaign.`,
+        };
+      }
+    }
+
+    const isScheduled = schedule_mode === "scheduled" && scheduled_at;
+    const initialStatus = isScheduled ? "scheduled" : "draft";
+
+    const { data: campaign, error } = await supabase
+      .from("campaigns")
+      .insert({
+        restaurant_id: restaurant.id,
+        created_by: user.id,
+        title,
+        message,
+        image_url: image_url || null,
+        deep_link: deep_link || null,
+        audience,
+        status: initialStatus,
+        scheduled_at: isScheduled ? new Date(scheduled_at).toISOString() : null,
+      })
+      .select("id")
+      .single();
+
+    if (error || !campaign) {
+      return { success: false, error: error?.message || "Failed to create campaign." };
+    }
+
+    // If immediate send requested
+    if (schedule_mode === "now") {
+      try {
+        await broadcastCampaign(campaign.id, restaurant.id);
+      } catch (sendErr) {
+        console.error("Failed to broadcast immediately:", sendErr);
+      }
+    }
+
+    revalidatePath(`/${slug}/dashboard/marketing`);
+    return { success: true, data: { campaignId: campaign.id, status: initialStatus } };
+  });
+}
+
+export async function sendTestNotificationAction(
+  slug: string,
+  title: string,
+  body: string
+): Promise<ActionResult<{ sent: boolean }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    // Find the latest active subscription for this restaurant
+    const { data: latestSub, error } = await supabase
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth, restaurant_id")
+      .eq("restaurant_id", restaurant.id)
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !latestSub) {
+      return {
+        success: false,
+        error: "No active push subscriber found. Please opt in on your customer ordering page first.",
+      };
+    }
+
+    const result = await sendPushToSubscription(latestSub, {
+      title: `[Test] ${title}`,
+      body,
+      url: `/${slug}`,
+    });
+
+    if (!result.success) {
+      return { success: false, error: result.error || "Failed to deliver test notification." };
+    }
+
+    return { success: true, data: { sent: true } };
+  });
+}
+
+export async function createCouponAction(
+  slug: string,
+  input: CouponInput
+): Promise<ActionResult<{ id: string }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const parsed = CouponInputSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const data = parsed.data;
+
+    const { data: newCoupon, error } = await supabase
+      .from("coupons")
+      .insert({
+        restaurant_id: restaurant.id,
+        code: data.code,
+        title: data.title || null,
+        description: data.description || null,
+        type: data.type,
+        value: data.value,
+        min_order_amount: data.min_order_amount,
+        max_discount_cap: data.max_discount_cap || null,
+        valid_from: data.valid_from ? new Date(data.valid_from).toISOString() : new Date().toISOString(),
+        valid_until: data.valid_until ? new Date(data.valid_until).toISOString() : null,
+        usage_limit: data.usage_limit || null,
+        usage_per_customer: data.usage_per_customer,
+        auto_apply: data.auto_apply,
+        active_days: data.active_days,
+        start_hour: data.start_hour,
+        end_hour: data.end_hour,
+        is_active: data.is_active,
+      })
+      .select("id")
+      .single();
+
+    if (error || !newCoupon) {
+      return {
+        success: false,
+        error: error?.code === "23505" ? `Coupon code '${data.code}' already exists.` : error?.message || "Failed to create coupon.",
+      };
+    }
+
+    revalidatePath(`/${slug}/dashboard/marketing`);
+    return { success: true, data: { id: newCoupon.id } };
+  });
+}
+
+export async function toggleCouponAction(
+  slug: string,
+  couponId: string,
+  isActive: boolean
+): Promise<ActionResult> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const { error } = await supabase
+      .from("coupons")
+      .update({ is_active: isActive, updated_at: new Date().toISOString() })
+      .eq("id", couponId)
+      .eq("restaurant_id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    revalidatePath(`/${slug}/dashboard/marketing`);
+    return { success: true };
+  });
+}
+
+export async function deleteCouponAction(
+  slug: string,
+  couponId: string
+): Promise<ActionResult> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const { error } = await supabase
+      .from("coupons")
+      .delete()
+      .eq("id", couponId)
+      .eq("restaurant_id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    revalidatePath(`/${slug}/dashboard/marketing`);
+    return { success: true };
+  });
+}
+
+// ==========================================
+// 3. WHATSAPP BILL LOGGING ACTION (Phase 3)
+// ==========================================
+
+export async function recordWhatsAppBillSentAction(
+  slug: string,
+  orderId: string,
+  phone: string
+): Promise<ActionResult> {
+  return withRestaurantAuth(slug, ["owner", "manager", "cashier"], async ({ restaurant, user, supabase }) => {
+    const phoneNorm = normalizeIndianPhone(phone);
+    if (!phoneNorm.isValid) {
+      return { success: false, error: phoneNorm.error };
+    }
+
+    const nowIso = new Date().toISOString();
+
+    // 1. Update order
+    const { error: orderError } = await supabase
+      .from("orders")
+      .update({
+        customer_phone: phoneNorm.normalized,
+        whatsapp_sent_at: nowIso,
+        whatsapp_sent_by: user.id,
+      })
+      .eq("id", orderId)
+      .eq("restaurant_id", restaurant.id);
+
+    if (orderError) {
+      return { success: false, error: orderError.message };
+    }
+
+    // 2. Audit log
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "bill.whatsapp_sent",
+      entity: "orders",
+      entity_id: orderId,
+      meta: {
+        phone: phoneNorm.normalized,
+        timestamp: nowIso,
+      },
+    });
+
+    return { success: true };
+  });
+}

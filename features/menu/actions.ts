@@ -8,10 +8,12 @@ import {
   MenuItemSchema,
   ModifierGroupSchema,
   BulkPriceUpdateSchema,
+  validateBulkImportPayload,
   type CategoryInput,
   type MenuItemInput,
   type ModifierGroupInput,
   type BulkPriceUpdateInput,
+  type BulkImportPayload,
 } from "./validations";
 
 // ==========================================
@@ -428,3 +430,59 @@ export async function uploadMenuItemImageAction(
     };
   });
 }
+
+// ==========================================
+// BULK MENU IMPORT ACTION
+// ==========================================
+
+export interface BulkImportResult {
+  categories_created: number;
+  items_created: number;
+  items_updated: number;
+  items_skipped: number;
+}
+
+export async function bulkImportMenuAction(
+  slug: string,
+  payload: BulkImportPayload
+): Promise<ActionResult<BulkImportResult>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    // 1. Validate payload with row-level error reporting
+    const validation = validateBulkImportPayload(payload);
+    if (!validation.isValid) {
+      const topError = validation.errors[0]?.message || "Bulk import validation failed.";
+      return { success: false, error: topError };
+    }
+
+    // 2. Call atomic Postgres RPC
+    const { data, error } = await supabase.rpc("bulk_import_menu", {
+      p_restaurant_id: restaurant.id,
+      p_user_id: user.id,
+      p_mode: payload.mode || "add_only_new",
+      p_payload: validation.parsed || payload,
+    });
+
+    if (error || !data) {
+      return {
+        success: false,
+        error: error?.message || "Failed to execute atomic menu import.",
+      };
+    }
+
+    // 3. Invalidate menu caches and paths
+    revalidatePath(`/${slug}/dashboard/menu`);
+    revalidatePath(`/${slug}`);
+    revalidateTag(`menu-${restaurant.id}`, { expire: 0 });
+
+    return {
+      success: true,
+      data: {
+        categories_created: Number(data.categories_created || 0),
+        items_created: Number(data.items_created || 0),
+        items_updated: Number(data.items_updated || 0),
+        items_skipped: Number(data.items_skipped || 0),
+      },
+    };
+  });
+}
+

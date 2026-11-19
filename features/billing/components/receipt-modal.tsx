@@ -1,23 +1,88 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { formatINR } from "@/lib/money";
 import { PrintableReceiptData } from "../types";
-import { Printer, X, Download } from "lucide-react";
+import { Printer, X, MessageCircle, Check, AlertCircle } from "lucide-react";
+import { buildWhatsAppBillUrl } from "../utils/whatsapp";
+import { normalizeIndianPhone } from "@/lib/phone";
+import { recordWhatsAppBillSentAction } from "@/features/marketing/actions";
 
 interface ReceiptModalProps {
   isOpen: boolean;
   onClose: () => void;
   data: PrintableReceiptData | null;
+  slug?: string;
 }
 
-export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
+export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps) {
+  const [showPhonePrompt, setShowPhonePrompt] = useState(false);
+  const [customPhone, setCustomPhone] = useState("");
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [whatsappSent, setWhatsappSent] = useState(false);
+
   if (!isOpen || !data) return null;
 
   const { restaurant, order, billBreakdown, payments } = data;
+  const currentSlug = slug || order.table_label.toLowerCase();
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleWhatsAppClick = () => {
+    const existingPhone = order.customer_phone;
+    if (existingPhone) {
+      const norm = normalizeIndianPhone(existingPhone);
+      if (norm.isValid && norm.normalized) {
+        dispatchWhatsApp(norm.normalized);
+        return;
+      }
+    }
+
+    // No valid phone on file, prompt staff inline
+    setShowPhonePrompt(true);
+  };
+
+  const dispatchWhatsApp = async (phone: string) => {
+    const res = buildWhatsAppBillUrl({
+      restaurantName: restaurant.name,
+      restaurantSlug: slug || "cafe",
+      invoiceNo: order.bill_number || `ORD-${order.order_no}`,
+      grandTotal: billBreakdown.grandTotal,
+      publicToken: order.public_token,
+      phone,
+    });
+
+    if (res.error || !res.url || !res.normalizedPhone) {
+      setPhoneError(res.error || "Failed to generate WhatsApp link.");
+      return;
+    }
+
+    // Open WhatsApp in new window / tab
+    window.open(res.url, "_blank");
+    setWhatsappSent(true);
+    setShowPhonePrompt(false);
+
+    // Asynchronously record audit log and order update if slug is available
+    if (slug) {
+      recordWhatsAppBillSentAction(slug, order.id, res.normalizedPhone).catch(console.error);
+    }
+
+    setTimeout(() => setWhatsappSent(false), 4000);
+  };
+
+  const handleCustomPhoneSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPhoneError(null);
+
+    const norm = normalizeIndianPhone(customPhone);
+    if (!norm.isValid || !norm.normalized) {
+      setPhoneError(norm.error || "Please enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    dispatchWhatsApp(norm.normalized);
   };
 
   return (
@@ -32,13 +97,33 @@ export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
               Bill Receipt Preview
             </h3>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleWhatsAppClick}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-white text-xs font-bold transition shadow-xs ${
+                whatsappSent ? "bg-emerald-700" : "bg-emerald-600 hover:bg-emerald-700"
+              }`}
+              title="Send bill on WhatsApp"
+            >
+              {whatsappSent ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Sent!</span>
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>WhatsApp</span>
+                </>
+              )}
+            </button>
+
             <button
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print Bill</span>
+              <span>Print</span>
             </button>
             <button
               onClick={onClose}
@@ -48,6 +133,51 @@ export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
             </button>
           </div>
         </div>
+
+        {/* WhatsApp Phone Prompt Box (hidden when printing) */}
+        {showPhonePrompt && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-2 text-xs print:hidden animate-in fade-in duration-150">
+            <div className="flex items-center justify-between font-bold text-emerald-900">
+              <span className="flex items-center gap-1">
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-700" />
+                Send Bill via WhatsApp
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPhonePrompt(false)}
+                className="text-slate-400 hover:text-slate-600"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p className="text-[11px] text-emerald-800">
+              Enter customer mobile number to share digital receipt link:
+            </p>
+            <form onSubmit={handleCustomPhoneSubmit} className="flex gap-2">
+              <input
+                type="tel"
+                required
+                autoFocus
+                value={customPhone}
+                onChange={(e) => setCustomPhone(e.target.value)}
+                placeholder="10-digit mobile"
+                className="flex-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 text-xs bg-white text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500 font-mono"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-bold text-xs hover:bg-emerald-700 transition shrink-0"
+              >
+                Send
+              </button>
+            </form>
+            {phoneError && (
+              <p className="text-[10px] text-rose-600 flex items-center gap-1 font-medium">
+                <AlertCircle className="w-3 h-3" />
+                {phoneError}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Printable Thermal Receipt Canvas (80mm width standard) */}
         <div
@@ -252,10 +382,11 @@ export function ReceiptModal({ isOpen, onClose, data }: ReceiptModalProps) {
         {/* Modal Bottom Buttons (hidden when printing) */}
         <div className="flex gap-2 print:hidden pt-2">
           <button
-            onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C] hover:bg-slate-50 transition"
+            onClick={handleWhatsAppClick}
+            className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs flex items-center justify-center gap-1.5"
           >
-            Done
+            <MessageCircle className="w-4 h-4" />
+            <span>Send on WhatsApp</span>
           </button>
           <button
             onClick={handlePrint}

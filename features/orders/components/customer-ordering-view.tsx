@@ -16,6 +16,7 @@ import {
   Receipt,
   Phone,
   User,
+  Tag,
 } from "lucide-react";
 import { FoodMark } from "@/components/ui/food-mark";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +26,7 @@ import { formatINR, calculateBill } from "@/lib/money";
 import { Category, MenuItem, ModifierGroup } from "@/features/menu/types";
 import { CartItem, CartModifier } from "../types";
 import { placeOrderAction, callWaiterAction } from "../actions";
+import { validateAndApplyCouponAction } from "@/features/marketing/actions";
 
 interface CustomerOrderingViewProps {
   restaurant: {
@@ -79,6 +81,16 @@ export function CustomerOrderingView({
   const [honeypot, setHoneypot] = useState("");
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+
+  // Coupon state
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    code: string;
+    discountAmount: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   // Call waiter state
   const [callingWaiter, setCallingWaiter] = useState(false);
@@ -247,13 +259,46 @@ export function CustomerOrderingView({
       modifiersPrice: c.selectedModifiers.reduce((sum, m) => sum + m.extraPrice, 0),
     }));
 
+    const discountConfig = appliedCoupon
+      ? { type: "flat" as const, value: appliedCoupon.discountAmount }
+      : null;
+
     return calculateBill({
       items: calculationItems,
       gstEnabled: restaurant.gst_enabled,
       gstRate: restaurant.gst_rate,
       pricesIncludeGst: restaurant.prices_include_gst,
+      discount: discountConfig,
     });
-  }, [cart, restaurant]);
+  }, [cart, restaurant, appliedCoupon]);
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setApplyingCoupon(true);
+    setCouponError(null);
+
+    const rawSubtotal = cart.reduce((sum, c) => {
+      const mods = c.selectedModifiers.reduce((mSum, m) => mSum + m.extraPrice, 0);
+      return sum + (c.basePrice + mods) * c.qty;
+    }, 0);
+
+    const res = await validateAndApplyCouponAction(restaurant.slug, {
+      code: couponCode.trim(),
+      order_amount: rawSubtotal,
+      customer_phone: customerPhone.trim() || undefined,
+    });
+
+    setApplyingCoupon(false);
+    if (!res.success || !res.data) {
+      setCouponError(res.error || "Invalid coupon code");
+      return;
+    }
+
+    setAppliedCoupon({
+      code: res.data.code,
+      discountAmount: res.data.discountAmount,
+    });
+  };
 
   const totalItemsCount = cart.reduce((sum, c) => sum + c.qty, 0);
 
@@ -761,10 +806,74 @@ export function CustomerOrderingView({
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="Phone (10 digits)"
-                        className="w-full pl-8 pr-2 py-1.5 text-xs rounded-[6px] border border-line bg-surface"
+                        className="w-full pl-8 pr-2 py-1.5 text-xs rounded-[6px] border border-line bg-surface font-mono"
                       />
                     </div>
                   </div>
+
+                  {/* WhatsApp Bill & Marketing Consent Checkbox */}
+                  <div className="flex items-start gap-2 pt-1 text-[11px] text-muted">
+                    <input
+                      type="checkbox"
+                      id="order-mktg-consent"
+                      checked={marketingConsent}
+                      onChange={(e) => setMarketingConsent(e.target.checked)}
+                      className="mt-0.5 rounded border-line text-primary focus:ring-primary/40 cursor-pointer"
+                    />
+                    <label htmlFor="order-mktg-consent" className="cursor-pointer leading-tight select-none">
+                      Send digital bill receipt &amp; promotional offers on WhatsApp
+                    </label>
+                  </div>
+                </div>
+
+                {/* Coupon Code Section */}
+                <div className="p-3 bg-[#FAF7F2] rounded-[8px] border border-line space-y-2 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-ink flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-primary" />
+                      Have a Promo Code?
+                    </span>
+                    {appliedCoupon && (
+                      <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                        Applied
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      disabled={!!appliedCoupon}
+                      value={appliedCoupon ? appliedCoupon.code : couponCode}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value.toUpperCase());
+                        setCouponError(null);
+                      }}
+                      placeholder="e.g. WELCOME20"
+                      className="flex-1 uppercase font-mono px-2.5 py-1.5 text-xs rounded-[6px] border border-line bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
+                    />
+                    {appliedCoupon ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCouponCode("");
+                        }}
+                        className="px-3 py-1.5 text-xs text-rose-600 border border-rose-300 rounded-[6px] hover:bg-rose-50 font-semibold"
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!couponCode.trim() || applyingCoupon}
+                        onClick={handleApplyCoupon}
+                        className="px-3.5 py-1.5 text-xs bg-primary text-white rounded-[6px] hover:bg-primary/90 font-semibold disabled:opacity-50 transition"
+                      >
+                        {applyingCoupon ? "..." : "Apply"}
+                      </button>
+                    )}
+                  </div>
+                  {couponError && <p className="text-[11px] text-rose-600">{couponError}</p>}
                 </div>
 
                 {/* Hidden Honeypot */}
@@ -785,6 +894,15 @@ export function CustomerOrderingView({
                       {formatINR(billBreakdown.itemsSubtotal)}
                     </span>
                   </div>
+
+                  {billBreakdown.discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-600 font-semibold">
+                      <span>Discount ({appliedCoupon?.code})</span>
+                      <span className="tabular-nums">
+                        - {formatINR(billBreakdown.discountAmount)}
+                      </span>
+                    </div>
+                  )}
 
                   {restaurant.gst_enabled && (
                     <>

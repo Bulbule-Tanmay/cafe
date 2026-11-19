@@ -41,6 +41,7 @@ interface DbOrderRow {
   grand_total: number | string;
   payment_status: "unpaid" | "paid";
   bill_number?: string | null;
+  public_token?: string | null;
   created_at: string;
   order_items?: DbOrderItemRow[];
   payments?: DbPaymentRow[];
@@ -99,6 +100,7 @@ export async function getActiveOrdersForBilling(
     grand_total: Number(o.grand_total),
     payment_status: o.payment_status,
     bill_number: o.bill_number ?? null,
+    public_token: o.public_token ?? null,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({
       id: i.id,
@@ -174,6 +176,7 @@ export async function getSettledBills(
     grand_total: Number(o.grand_total),
     payment_status: o.payment_status,
     bill_number: o.bill_number ?? null,
+    public_token: o.public_token ?? null,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({
       id: i.id,

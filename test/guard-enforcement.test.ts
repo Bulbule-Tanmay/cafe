@@ -14,6 +14,8 @@ const PUBLIC_ACTION_ALLOWLIST = new Set([
   "placeOrderAction",
   "callWaiterAction",
   "getOrderByPublicTokenAction",
+  "subscribePushAction",
+  "validateAndApplyCouponAction",
   // Public authentication actions
   "loginAction",
   "logoutAction",

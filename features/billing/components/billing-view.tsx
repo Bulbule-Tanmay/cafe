@@ -888,6 +888,7 @@ export function BillingView({
         isOpen={showReceiptModal}
         onClose={() => setShowReceiptModal(false)}
         data={receiptData}
+        slug={restaurant.slug}
       />
     </div>
   );

@@ -17,6 +17,7 @@ import {
   Lock,
   CreditCard,
   Contact,
+  Megaphone,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { requireRestaurantAccess, getRestaurantEntitlement } from "@/lib/auth";
@@ -48,6 +49,7 @@ export default async function RestaurantDashboardLayout({
     { label: "Tables & QR", href: `/${slug}/dashboard/qr`, icon: QrCode },
     { label: "Inventory", href: `/${slug}/dashboard/inventory`, icon: Package },
     { label: "Reports", href: `/${slug}/dashboard/reports`, icon: BarChart3 },
+    { label: "Marketing", href: `/${slug}/dashboard/marketing`, icon: Megaphone },
     { label: "Customers", href: `/${slug}/dashboard/customers`, icon: Contact },
     { label: "Staff", href: `/${slug}/dashboard/staff`, icon: Users },
     { label: "Settings", href: `/${slug}/dashboard/settings`, icon: Settings },

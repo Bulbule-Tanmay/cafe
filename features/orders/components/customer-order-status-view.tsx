@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import { callWaiterAction } from "../actions";
+import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import { OrderRecord, OrderStatus } from "../types";
 import {
   Clock,
@@ -440,6 +441,12 @@ export function CustomerOrderStatusView({
             <span>Order More Items</span>
           </Link>
         </div>
+        {/* Push Opt-in Soft Prompt */}
+        <PushOptInBanner
+          slug={restaurant.slug}
+          restaurantName={restaurant.name}
+          customerPhone={order.customer_phone}
+        />
       </main>
     </div>
   );

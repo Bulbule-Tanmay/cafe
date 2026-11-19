@@ -48,6 +48,7 @@ export interface ActiveBillableOrder {
   grand_total: number;
   payment_status: "unpaid" | "paid";
   bill_number: string | null;
+  public_token?: string | null;
   created_at: string;
   items: OrderBillingItem[];
   payments?: BillPaymentRecord[];
