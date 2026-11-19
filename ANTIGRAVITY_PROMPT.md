@@ -1,4 +1,4 @@
-# DineFlow: Production Launch Build Prompt (for Antigravity)
+# Cryemic: Production Launch Build Prompt (for Antigravity)
 
 Paste everything below into Antigravity as the task. Edit the **DECISIONS** block first.
 
@@ -6,7 +6,7 @@ Paste everything below into Antigravity as the task. Edit the **DECISIONS** bloc
 
 ## 0. ROLE AND GOAL
 
-You are a senior full-stack engineer taking an existing, working-but-insecure prototype (DineFlow, a multi-tenant cafe/restaurant POS + QR ordering SaaS for India) to a **paid, production-ready product**. The owner wants to sell it to cafes on a **monthly subscription via Razorpay**, with real authentication, a solid launch feature set, and a codebase that is safe to extend later.
+You are a senior full-stack engineer taking an existing, working-but-insecure prototype (Cryemic, previously named DineFlow, a multi-tenant cafe/restaurant POS + QR ordering SaaS for India) to a **paid, production-ready product**. The owner wants to sell it to cafes on a **monthly subscription via Razorpay**, with real authentication, a solid launch feature set, and a codebase that is safe to extend later.
 
 Work in phases (Section 6). At the end of each phase: run lint, type-check and tests, summarize what changed, list anything you could not finish, and **stop for my review**. Do not start the next phase until I say so.
 
@@ -14,6 +14,7 @@ Work in phases (Section 6). At the end of each phase: run lint, type-check and t
 
 - Pricing: one plan "Starter" at **₹499/month** (GST handling per Section 5.3; decide whether ₹499 is GST-inclusive or exclusive and say which you assumed, default: inclusive). Plus a "Pro" placeholder plan, disabled in the UI.
 - **No free trial.** A new restaurant starts in a new `pending` status and must subscribe via Razorpay to go live. Default for `pending`: the owner may complete setup (profile, GST/UPI, menu, tables, QR preview) but **POS, live orders, QR ordering for customers, and billing are locked until the first successful payment**. Existing `trial` status and `trial_ends_at` are retired (see Section 5.2).
+- **Product name: Cryemic** (previously "DineFlow"). **Production domain: `cryemic.in`.** Restaurant menu URLs stay path-based: `https://cryemic.in/<slug>` and `https://cryemic.in/<slug>/<table>`. See Section 5.8 for the full rebrand checklist.
 - Auth: **email + password only.** No phone OTP, no social login, no magic links.
 - Signup: self-serve (default). Super admin can still create restaurants manually.
 - Email provider: Resend (default). Wire through one `lib/email.ts` abstraction.
@@ -110,7 +111,7 @@ Use Razorpay **Subscriptions** (plans + subscriptions API) in **test mode**. Ver
 - Enforcement: a single `getRestaurantEntitlement(restaurantId)` helper decides what's allowed (`pending` = setup only, POS/orders/billing locked; `active` = full; `past_due` (grace period) = full with warning banner; `expired` = read-only dashboard + QR ordering paused; `suspended` = locked). Use it in guards, `place_order`, `settle_bill`, and the public QR page. The existing banners in the dashboard layout should read real state.
 - Keep `/api/cron/auto-lock` as a **safety net** only (secured with `CRON_SECRET` bearer check; Vercel cron sends it). Add a reconciliation cron that compares local subscription state with Razorpay for active subs.
 - Super admin screens: view subscription/payment history, manually extend/comp with a reason (audited), suspend. Remove the unauthenticated versions.
-- GST invoices for DineFlow's own fees: generate an invoice record per successful charge with your company GSTIN, SAC code, CGST/SGST or IGST by state, sequential invoice numbers (atomic counter per FY). Leave company details in env/config and mark clearly **TODO: confirm with accountant**.
+- GST invoices for Cryemic's own fees: generate an invoice record per successful charge with your company GSTIN, SAC code, CGST/SGST or IGST by state, sequential invoice numbers (atomic counter per FY). Leave company details in env/config and mark clearly **TODO: confirm with accountant**.
 - Env vars: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `NEXT_PUBLIC_RAZORPAY_KEY_ID`. Secrets are server-only.
 
 ### 5.4 Self-serve signup and onboarding
@@ -150,10 +151,20 @@ Later (design extension points, do not build now): loyalty/coupons, multi-outlet
 - CI (GitHub Actions): install, lint, type-check, unit tests, **integration tests against a local Supabase** (`supabase start`), build. Block merges on failure.
 - `.env.example`, real `README.md` (setup, scripts, architecture, env vars), update `DEPLOYMENT.md` (correct cron schedules; note Vercel Hobby cron limits; staging vs prod; Razorpay webhook URL setup; go-live checklist).
 
+### 5.8 Rebrand to Cryemic and domain cryemic.in
+Rename the product everywhere users can see it, and make the domain configurable, not hardcoded.
+
+- **Visible text:** replace "DineFlow" (about 66 occurrences) with "Cryemic" in: `app/layout.tsx` and `app/[slug]/page.tsx` metadata/titles, `app/page.tsx` (landing), `app/pricing/page.tsx`, `app/contact/page.tsx`, `app/privacy/page.tsx`, `app/terms/page.tsx`, `app/login/page.tsx`, `app/error.tsx`, `app/not-found.tsx`, both dashboard/admin layouts ("DineFlow POS" → "Cryemic POS"), receipt and UPI modals, printable QR/A4 sheet, customer ordering view, health route text, sound-effects/lib comments, `DEPLOYMENT.md`, `README.md`, SQL file headers, and test banners. Search case-insensitively for `dineflow` and `dine flow` and review every hit.
+- **Domain and emails:** replace `dineflow.in` with `cryemic.in`. Use one config source: `NEXT_PUBLIC_APP_URL=https://cryemic.in` (and `NEXT_PUBLIC_APP_NAME=Cryemic`) read through a single `lib/config.ts`. Metadata, OpenGraph URLs, canonical tags, `robots.ts`, `sitemap.ts`, JSON-LD, QR code URLs, receipt share links and email links must all derive from it; no hardcoded domains. Contact addresses: `support@cryemic.in`, `privacy@cryemic.in`; the super-admin display identity comes from the real logged-in user, not a hardcoded `admin@…`.
+- **Internal identifiers:** rename the impersonation cookie `dineflow_impersonate_restaurant_id` → `cryemic_impersonate_restaurant_id`, the cart `localStorage` key prefix `dineflow_cart_` → `cryemic_cart_` (read the old key once and migrate or discard it), and the print window id `dineflow-printable-receipt`. Bill-number fallback prefix `DF` → `CR`. Do **not** rename database tables or columns for branding reasons.
+- **Domain setup (document in `DEPLOYMENT.md`, do not assume it's done):** add `cryemic.in` and `www.cryemic.in` in Vercel with `www` redirecting to the apex; set Supabase Auth **Site URL** to `https://cryemic.in` and allow-list the redirect URLs (email verification, password reset, staff invite links, localhost for dev, preview URLs if used); Razorpay webhook URL `https://cryemic.in/api/webhooks/razorpay`; email sender domain on `cryemic.in` with SPF, DKIM and DMARC (Resend instructions), sending from e.g. `no-reply@cryemic.in`; set the Razorpay checkout display name to "Cryemic".
+- **Legal pages:** update the Terms/Privacy/Refund pages to use the Cryemic name and the legal entity details (leave `TODO: legal entity name, address, GSTIN` placeholders; do not invent them).
+- **Search/SEO hygiene:** metadata titles like "<Restaurant> — Full Menu & Prices | Cryemic", correct `metadataBase`, and make sure no page still links to or mentions the old name or domain. Finish with a repo-wide grep that must return zero `dineflow` hits outside the audit-history section of `AUDIT_RESULTS.md`.
+
 ## 6. PHASES (stop for review after each)
 
 **Phase 1: Auth and security foundation**
-Migrations for RLS/role fixes, `public_restaurants` view, `public_token`, counters, indexes, `search_path` fixes. Real auth flows, `proxy.ts` protection, `withRestaurantAuth` guard on every action/page, remove service-role usage from ordinary paths, cron secret, JSON-LD escape, fix seeds, `.env.example`, env validation.
+Migrations for RLS/role fixes, `public_restaurants` view, `public_token`, counters, indexes, `search_path` fixes. Real auth flows, `proxy.ts` protection, `withRestaurantAuth` guard on every action/page, remove service-role usage from ordinary paths, cron secret, JSON-LD escape, fix seeds, `.env.example`, env validation, and the Cryemic rebrand and `lib/config.ts` domain config from Section 5.8 (do this early so auth redirect URLs and emails use `cryemic.in`).
 *Acceptance:* the attack tests in Section 7 all fail to succeed; unauthenticated users cannot reach `/admin` or any dashboard page or action; owner cannot escalate to super_admin; anon cannot read orders/restaurant internals.
 
 **Phase 2: Core correctness**
