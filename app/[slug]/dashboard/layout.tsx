@@ -15,6 +15,7 @@ import {
   ExternalLink,
   AlertTriangle,
   Lock,
+  CreditCard,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { requireRestaurantAccess, getRestaurantEntitlement } from "@/lib/auth";
@@ -41,6 +42,7 @@ export default async function RestaurantDashboardLayout({
     { label: "New Order (POS)", href: `/${slug}/dashboard/pos`, icon: ShoppingBag },
     { label: "Tables", href: `/${slug}/dashboard/tables`, icon: LayoutGrid },
     { label: "Billing", href: `/${slug}/dashboard/billing`, icon: Receipt },
+    { label: "Subscription", href: `/${slug}/dashboard/subscription`, icon: CreditCard },
     { label: "Menu", href: `/${slug}/dashboard/menu`, icon: BookOpen },
     { label: "Tables & QR", href: `/${slug}/dashboard/qr`, icon: QrCode },
     { label: "Inventory", href: `/${slug}/dashboard/inventory`, icon: Package },
@@ -77,7 +79,7 @@ export default async function RestaurantDashboardLayout({
             restaurant.plan_status === "past_due" ||
             restaurant.plan_status === "expired") && (
             <Link
-              href={`/${slug}/dashboard/billing`}
+              href={`/${slug}/dashboard/subscription`}
               className="underline font-bold text-xs shrink-0 ml-4 hover:opacity-80"
             >
               {restaurant.plan_status === "pending" ? "Subscribe Now" : "Renew Subscription"}
