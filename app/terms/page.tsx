@@ -1,0 +1,95 @@
+import { Metadata } from "next";
+import Link from "next/link";
+import { UtensilsCrossed, ArrowLeft, FileText } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Terms of Service — DineFlow",
+  description: "Terms of Service for DineFlow Restaurant POS & QR Ordering platform.",
+};
+
+export default function TermsPage() {
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col">
+      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#B8402A] flex items-center justify-center text-white">
+              <UtensilsCrossed className="w-4 h-4" />
+            </div>
+            <span className="font-display text-lg font-bold text-[#1F1A17]">DineFlow</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Home</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-4xl mx-auto px-6 py-12 space-y-8">
+        <div className="space-y-2 border-b border-[#E7DFD3] pb-6">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#B8402A]">
+            Terms & Conditions
+          </span>
+          <h1 className="font-display text-3xl font-black text-[#1F1A17]">
+            Terms of Service
+          </h1>
+          <p className="text-xs text-[#6F655C]">
+            Effective Date: November 19, 2026 • Governed under the laws of India
+          </p>
+        </div>
+
+        <div className="space-y-6 text-xs text-[#1F1A17] leading-relaxed">
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">1. Service Scope</h2>
+            <p className="text-[#6F655C]">
+              DineFlow provides a cloud-hosted Software-as-a-Service (SaaS) web application designed for Indian restaurants, cafés, and bakeries. The software includes customer QR table ordering, a counter point-of-sale (POS) terminal, kitchen ticket management, and GST receipt generation.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">2. Software Fees & Subscriptions</h2>
+            <p className="text-[#6F655C]">
+              DineFlow is offered on a flat monthly software subscription basis (with an initial 14-day free trial). Subscriptions are collected outside the platform via direct bank transfer or UPI. When a restaurant&apos;s subscription expires, the dashboard switches to read-only mode and customer QR ordering is temporarily paused until renewed.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">3. Non-Custodial Direct Payments</h2>
+            <p className="text-[#6F655C]">
+              DineFlow is not a payment gateway, payment aggregator, or financial intermediary. Diners pay restaurants directly by cash or by scanning the restaurant&apos;s own UPI QR code. DineFlow never holds, touches, or routes diner funds. All commercial disputes regarding food quality, refunds, chargebacks, or delivery are strictly between the diner and the restaurant.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">4. Statutory Tax & FSSAI Disclaimer</h2>
+            <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#E7DFD3] space-y-2 text-[#1F1A17]">
+              <p className="font-bold text-[#B8402A]">
+                Important Tax & Legal Notice:
+              </p>
+              <p className="text-xs text-[#6F655C]">
+                DineFlow is a software calculation tool and does not provide legal, accounting, or tax advice. The restaurant is solely responsible for obtaining valid FSSAI food business licenses, ensuring statutory GSTIN registration, determining appropriate GST tax rates (e.g. 5% without ITC or 18% with ITC), issuing legal tax invoices, and filing GSTR-1 and GSTR-3B tax returns with the Government of India.
+              </p>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#1F1A17]">5. Jurisdiction</h2>
+            <p className="text-[#6F655C]">
+              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to DineFlow shall be subject to the exclusive jurisdiction of the competent courts in Bengaluru, Karnataka, India.
+            </p>
+          </section>
+        </div>
+      </main>
+
+      <footer className="border-t border-[#E7DFD3] bg-white py-6">
+        <div className="max-w-4xl mx-auto px-6 text-center text-xs text-[#6F655C]">
+          © 2026 DineFlow Technologies. Made in India.
+        </div>
+      </footer>
+    </div>
+  );
+}
