@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill, generateBillNumber } from "@/lib/money";
+import { logAuditEvent } from "@/lib/audit";
 import { SettleBillSchema, SettleBillInput } from "./validations";
 
 export interface ActionResult<T = unknown> {
@@ -176,7 +177,20 @@ export async function settleBillAction(
       .eq("status", "pending");
   }
 
-  // 10. Revalidate dashboard paths
+  // 10. Audit log
+  await logAuditEvent({
+    restaurantId: restaurant.id,
+    action: "bill.settled",
+    entity: "order",
+    entityId: order.id,
+    meta: {
+      billNumber: generatedBillNo,
+      grandTotal: billBreakdown.grandTotal,
+      paymentsCount: payments.length,
+    },
+  });
+
+  // 11. Revalidate dashboard paths
   revalidatePath(`/${restaurantSlug}/dashboard/billing`);
   revalidatePath(`/${restaurantSlug}/dashboard`);
   revalidatePath(`/${restaurantSlug}/dashboard/tables`);

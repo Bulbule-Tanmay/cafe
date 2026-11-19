@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
+import { logAuditEvent } from "@/lib/audit";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
@@ -293,6 +294,16 @@ export async function updateOrderStatusAction(
 
   if (error) {
     return { success: false, error: error.message };
+  }
+
+  // Audit log cancellation
+  if (status === "cancelled") {
+    await logAuditEvent({
+      action: "order.cancelled",
+      entity: "order",
+      entityId: order_id,
+      meta: { rejection_reason: rejection_reason || "None specified" },
+    });
   }
 
   revalidatePath(`/${restaurantSlug}/dashboard`);
