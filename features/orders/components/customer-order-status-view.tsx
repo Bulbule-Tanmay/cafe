@@ -1,0 +1,445 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { formatINR } from "@/lib/money";
+import { createClient } from "@/lib/supabase/client";
+import { callWaiterAction } from "../actions";
+import { OrderRecord, OrderStatus } from "../types";
+import {
+  Clock,
+  ChefHat,
+  BellRing,
+  CheckCircle2,
+  XCircle,
+  UtensilsCrossed,
+  Receipt,
+  PhoneCall,
+  ArrowLeft,
+  Sparkles,
+  Info,
+  Check,
+} from "lucide-react";
+
+interface CustomerOrderStatusViewProps {
+  restaurant: {
+    id: string;
+    name: string;
+    slug: string;
+    currency: string;
+    gst_enabled: boolean;
+    gst_rate: number;
+    prices_include_gst: boolean;
+    phone?: string | null;
+  };
+  table: {
+    id: string;
+    label: string;
+    slug: string;
+  };
+  initialOrder: OrderRecord;
+}
+
+export function CustomerOrderStatusView({
+  restaurant,
+  table,
+  initialOrder,
+}: CustomerOrderStatusViewProps) {
+  const [order, setOrder] = useState<OrderRecord>(initialOrder);
+  const [callingWaiter, setCallingWaiter] = useState(false);
+  const [waiterFeedback, setWaiterFeedback] = useState<string | null>(null);
+
+  // Subscribe to real-time status updates from Supabase
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`public:orders:id=eq.${order.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "orders",
+          filter: `id=eq.${order.id}`,
+        },
+        (payload: any) => {
+          if (payload.new) {
+            setOrder((prev) => ({
+              ...prev,
+              ...payload.new,
+              subtotal: Number(payload.new.subtotal),
+              tax_total: Number(payload.new.tax_total),
+              discount_total: Number(payload.new.discount_total),
+              round_off: Number(payload.new.round_off),
+              grand_total: Number(payload.new.grand_total),
+            }));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [order.id]);
+
+  const handleCallWaiter = async (type: "call_waiter" | "request_bill") => {
+    setCallingWaiter(true);
+    setWaiterFeedback(null);
+
+    const res = await callWaiterAction(restaurant.slug, {
+      table_id: table.id,
+      type,
+    });
+
+    setCallingWaiter(false);
+
+    if (res.success) {
+      setWaiterFeedback(
+        type === "call_waiter"
+          ? "Waiter alerted! Someone will visit your table shortly."
+          : "Bill request sent! A staff member is preparing your bill."
+      );
+      setTimeout(() => setWaiterFeedback(null), 5000);
+    } else {
+      setWaiterFeedback(res.error || "Could not alert staff. Please wave down a waiter.");
+      setTimeout(() => setWaiterFeedback(null), 5000);
+    }
+  };
+
+  // Determine active step index (0 to 3)
+  const getStepIndex = (status: OrderStatus): number => {
+    switch (status) {
+      case "pending":
+        return 0;
+      case "accepted":
+      case "preparing":
+        return 1;
+      case "ready":
+        return 2;
+      case "served":
+      case "completed":
+        return 3;
+      case "cancelled":
+        return -1;
+      default:
+        return 0;
+    }
+  };
+
+  const currentStep = getStepIndex(order.status);
+  const isCancelled = order.status === "cancelled";
+
+  const steps = [
+    { title: "Received", desc: "Sent to counter", icon: Clock },
+    { title: "Preparing", desc: "In the kitchen", icon: ChefHat },
+    { title: "Ready", desc: "Hot & fresh", icon: BellRing },
+    { title: "Served", desc: "Enjoy your food", icon: CheckCircle2 },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] pb-16">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E7DFD3] px-4 py-3.5">
+        <div className="max-w-md mx-auto flex items-center justify-between">
+          <Link
+            href={`/${restaurant.slug}/${table.slug}`}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Order Menu</span>
+          </Link>
+          <div className="text-right">
+            <span className="text-xs font-bold text-[#1F1A17] block">{restaurant.name}</span>
+            <span className="text-[11px] font-semibold text-[#B8402A]">{table.label}</span>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-md mx-auto px-4 pt-5 space-y-5">
+        {/* Order Header Card */}
+        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#B8402A]/5 rounded-bl-full pointer-events-none" />
+
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-bold tracking-wider uppercase text-[#6F655C]">
+              Order Tracker
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Live Updates
+            </span>
+          </div>
+
+          <div className="flex items-baseline justify-between">
+            <h1 className="text-2xl font-black text-[#1F1A17] font-display">
+              Order #{order.order_no}
+            </h1>
+            <span className="text-sm font-bold text-[#6F655C]">
+              {new Date(order.created_at).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          </div>
+
+          <p className="text-xs text-[#6F655C] mt-1">
+            Table: <strong className="text-[#1F1A17]">{order.table_label || table.label}</strong>
+            {order.customer_name && ` • ${order.customer_name}`}
+          </p>
+        </div>
+
+        {/* Stepper Status / Notice */}
+        {isCancelled ? (
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-rose-900">
+            <div className="flex items-start gap-3">
+              <XCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-base font-bold">Order Cancelled</h2>
+                <p className="text-xs text-rose-700 mt-1">
+                  {order.note?.startsWith("Rejected:")
+                    ? order.note
+                    : "This order was cancelled by the restaurant counter."}
+                </p>
+                <p className="text-xs text-rose-700 mt-2 font-medium">
+                  Please speak with a staff member or place a new order.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm">
+            <div className="relative mb-6">
+              {/* Stepper Track */}
+              <div className="absolute top-4 left-4 right-4 h-0.5 bg-[#E7DFD3] -z-0" />
+              <div
+                className="absolute top-4 left-4 h-0.5 bg-[#B8402A] transition-all duration-500 -z-0"
+                style={{
+                  width: `${(Math.min(currentStep, 3) / 3) * 100}%`,
+                }}
+              />
+
+              {/* Steps Icons */}
+              <div className="relative z-10 flex items-center justify-between">
+                {steps.map((step, idx) => {
+                  const Icon = step.icon;
+                  const isDone = currentStep > idx;
+                  const isCurrent = currentStep === idx;
+
+                  return (
+                    <div key={step.title} className="flex flex-col items-center text-center">
+                      <div
+                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                          isDone
+                            ? "bg-[#B8402A] text-white"
+                            : isCurrent
+                            ? "bg-[#B8402A] text-white ring-4 ring-[#B8402A]/20 scale-110 shadow-sm"
+                            : "bg-[#FAF7F2] text-[#6F655C] border border-[#E7DFD3]"
+                        }`}
+                      >
+                        {isDone ? (
+                          <Check className="w-4 h-4" />
+                        ) : (
+                          <Icon className="w-4 h-4" />
+                        )}
+                      </div>
+                      <span
+                        className={`text-[11px] font-bold mt-2 ${
+                          isCurrent
+                            ? "text-[#B8402A]"
+                            : isDone
+                            ? "text-[#1F1A17]"
+                            : "text-[#6F655C]"
+                        }`}
+                      >
+                        {step.title}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Current State Message */}
+            <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3]/80 flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-[#B8402A] shrink-0" />
+              <div className="text-xs">
+                {currentStep === 0 && (
+                  <span>
+                    <strong>Order Placed.</strong> Waiting for counter staff to accept...
+                  </span>
+                )}
+                {currentStep === 1 && (
+                  <span>
+                    <strong>Kitchen Preparing.</strong> Fresh food is cooking on the stove!
+                  </span>
+                )}
+                {currentStep === 2 && (
+                  <span>
+                    <strong>Ready to Serve.</strong> Your dishes are on the way to your table!
+                  </span>
+                )}
+                {currentStep === 3 && (
+                  <span>
+                    <strong>Served!</strong> Enjoy your meal. Let us know if you need anything else.
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Feedback Banner for Waiter Calls */}
+        {waiterFeedback && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs font-semibold flex items-center gap-2">
+            <Info className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>{waiterFeedback}</span>
+          </div>
+        )}
+
+        {/* Action Buttons for Table Service */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            onClick={() => handleCallWaiter("call_waiter")}
+            disabled={callingWaiter}
+            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+          >
+            <PhoneCall className="w-4 h-4 text-[#B8402A]" />
+            <span>Call Waiter</span>
+          </button>
+
+          <button
+            onClick={() => handleCallWaiter("request_bill")}
+            disabled={callingWaiter}
+            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+          >
+            <Receipt className="w-4 h-4 text-[#B8402A]" />
+            <span>Request Bill</span>
+          </button>
+        </div>
+
+        {/* Order Items Snapshot Card */}
+        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-[#1F1A17] border-b border-[#E7DFD3] pb-2 flex items-center justify-between">
+            <span>Ordered Items</span>
+            <span className="text-xs font-medium text-[#6F655C]">
+              {order.items?.length || 0} items
+            </span>
+          </h2>
+
+          <div className="divide-y divide-[#E7DFD3]">
+            {order.items?.map((item, idx) => (
+              <div key={item.id || idx} className="py-2.5 flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#1F1A17] bg-[#FAF7F2] px-1.5 py-0.5 rounded border border-[#E7DFD3]">
+                      {item.qty}x
+                    </span>
+                    <span className="text-xs font-bold text-[#1F1A17]">
+                      {item.name_snapshot}
+                    </span>
+                  </div>
+
+                  {item.modifiers_snapshot && item.modifiers_snapshot.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1 pl-7">
+                      {item.modifiers_snapshot.map((m, mIdx) => (
+                        <span
+                          key={mIdx}
+                          className="text-[10px] font-medium bg-[#FAF7F2] text-[#6F655C] px-1.5 py-0.5 rounded border border-[#E7DFD3]"
+                        >
+                          +{m.name} ({formatINR(m.extra_price)})
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {item.item_note && (
+                    <p className="text-[11px] text-[#6F655C] italic mt-1 pl-7">
+                      Note: &quot;{item.item_note}&quot;
+                    </p>
+                  )}
+                </div>
+
+                <div className="text-right">
+                  <span className="text-xs font-bold text-[#1F1A17]">
+                    {formatINR(
+                      (item.price_snapshot +
+                        (item.modifiers_snapshot?.reduce(
+                          (sum, mod) => sum + (mod.extra_price || 0),
+                          0
+                        ) || 0)) *
+                        item.qty
+                    )}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Pricing Summary */}
+          <div className="pt-3 border-t border-[#E7DFD3] space-y-1.5 text-xs text-[#6F655C]">
+            <div className="flex justify-between">
+              <span>Items Subtotal</span>
+              <span className="font-semibold text-[#1F1A17]">
+                {formatINR(order.subtotal)}
+              </span>
+            </div>
+
+            {restaurant.gst_enabled && order.tax_total > 0 && (
+              <>
+                <div className="flex justify-between text-[11px]">
+                  <span>CGST ({restaurant.gst_rate / 2}%)</span>
+                  <span>{formatINR(order.tax_total / 2)}</span>
+                </div>
+                <div className="flex justify-between text-[11px]">
+                  <span>SGST ({restaurant.gst_rate / 2}%)</span>
+                  <span>{formatINR(order.tax_total / 2)}</span>
+                </div>
+              </>
+            )}
+
+            {order.round_off !== 0 && (
+              <div className="flex justify-between text-[11px]">
+                <span>Round Off</span>
+                <span>{formatINR(order.round_off)}</span>
+              </div>
+            )}
+
+            <div className="flex justify-between items-baseline pt-2 border-t border-[#E7DFD3] text-sm font-bold text-[#1F1A17]">
+              <span>Grand Total</span>
+              <span className="text-base font-extrabold text-[#B8402A]">
+                {formatINR(order.grand_total)}
+              </span>
+            </div>
+
+            <div className="pt-2 text-center">
+              <span
+                className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                  order.payment_status === "paid"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {order.payment_status === "paid"
+                  ? "✓ Paid at Counter"
+                  : "Payment Due: Pay at counter by Cash or UPI"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Add More Items Button */}
+        <div className="text-center pt-2">
+          <Link
+            href={`/${restaurant.slug}/${table.slug}`}
+            className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold shadow-sm hover:bg-[#A03520] active:scale-[0.98] transition"
+          >
+            <UtensilsCrossed className="w-4 h-4" />
+            <span>Order More Items</span>
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+}
