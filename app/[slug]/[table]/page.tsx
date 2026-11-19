@@ -22,7 +22,7 @@ export default async function CustomerTableOrderPage({
   const { data: restaurant, error: restError } = await supabase
     .from("restaurants")
     .select(
-      "id, name, slug, phone, currency, logo_url, upi_id, gst_enabled, gst_rate, prices_include_gst, plan_status"
+      "id, name, slug, phone, logo_url, upi_id, gst_enabled, gst_rate, prices_include_gst, plan_status"
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -88,7 +88,7 @@ export default async function CustomerTableOrderPage({
             id: restaurant.id,
             name: restaurant.name,
             slug: restaurant.slug,
-            currency: restaurant.currency,
+            currency: "INR",
             gst_enabled: restaurant.gst_enabled,
             gst_rate: Number(restaurant.gst_rate),
             prices_include_gst: restaurant.prices_include_gst,

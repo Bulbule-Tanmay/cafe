@@ -13,11 +13,12 @@ export default async function DashboardLiveOrdersPage({
 
   const { data: restaurant, error } = await supabase
     .from("restaurants")
-    .select("id, name, slug, currency, gst_enabled, gst_rate, prices_include_gst")
+    .select("id, name, slug, gst_enabled, gst_rate, prices_include_gst")
     .eq("slug", slug)
     .maybeSingle();
 
   if (error || !restaurant) {
+    console.error("Dashboard fetch restaurant error:", error);
     return notFound();
   }
 
@@ -32,7 +33,7 @@ export default async function DashboardLiveOrdersPage({
         id: restaurant.id,
         name: restaurant.name,
         slug: restaurant.slug,
-        currency: restaurant.currency,
+        currency: "INR",
         gst_enabled: restaurant.gst_enabled,
         gst_rate: Number(restaurant.gst_rate),
         prices_include_gst: restaurant.prices_include_gst,
