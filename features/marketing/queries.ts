@@ -6,24 +6,33 @@ export interface MarketingAnalytics {
   totalDelivered: number;
   deliveryRatePercent: number;
   totalClicks: number;
+  totalOrdersAttributed: number;
+  totalRevenueAttributed: number;
   totalCouponsRedeemed: number;
   discountedRevenue: number;
 }
 
+export interface MarketingCampaignItem {
+  id: string;
+  title: string;
+  message: string;
+  image_url?: string | null;
+  deep_link?: string | null;
+  status: string;
+  audience: string;
+  scheduled_at: string | null;
+  sent_at: string | null;
+  recipients_count: number;
+  delivered_count: number;
+  failed_count: number;
+  clicks_count: number;
+  orders_count: number;
+  revenue_attributed: number;
+  created_at: string;
+}
+
 export interface MarketingData {
-  campaigns: Array<{
-    id: string;
-    title: string;
-    message: string;
-    status: string;
-    audience: string;
-    scheduled_at: string | null;
-    sent_at: string | null;
-    recipients_count: number;
-    delivered_count: number;
-    clicks_count: number;
-    created_at: string;
-  }>;
+  campaigns: MarketingCampaignItem[];
   coupons: Array<{
     id: string;
     code: string;
@@ -51,6 +60,7 @@ export async function getMarketingData(restaurantId: string): Promise<MarketingD
     { data: coupons },
     { count: subscriberCount },
     { data: redemptions },
+    { data: attributedOrders },
   ] = await Promise.all([
     supabase
       .from("campaigns")
@@ -71,9 +81,31 @@ export async function getMarketingData(restaurantId: string): Promise<MarketingD
       .from("coupon_redemptions")
       .select("id, coupon_id, discount_amount, order_id")
       .eq("restaurant_id", restaurantId),
+    supabase
+      .from("orders")
+      .select("id, campaign_id, grand_total, status, payment_status")
+      .eq("restaurant_id", restaurantId)
+      .not("campaign_id", "is", null),
   ]);
 
-  // Compute analytics
+  // Aggregate orders & revenue per campaign
+  const campaignAttributionMap = new Map<string, { ordersCount: number; revenue: number }>();
+  let totalOrdersAttributed = 0;
+  let totalRevenueAttributed = 0;
+
+  for (const order of attributedOrders || []) {
+    if (!order.campaign_id || order.status === "cancelled") continue;
+    const current = campaignAttributionMap.get(order.campaign_id) || { ordersCount: 0, revenue: 0 };
+    const amount = Number(order.grand_total || 0);
+    current.ordersCount += 1;
+    current.revenue += amount;
+    campaignAttributionMap.set(order.campaign_id, current);
+
+    totalOrdersAttributed += 1;
+    totalRevenueAttributed += amount;
+  }
+
+  // Compute campaign statistics
   let totalRecipients = 0;
   let totalDelivered = 0;
   let totalClicks = 0;
@@ -112,20 +144,30 @@ export async function getMarketingData(restaurantId: string): Promise<MarketingD
     redemptions_count: redemptionCountMap.get(c.id) || 0,
   }));
 
-  return {
-    campaigns: (campaigns || []).map((c) => ({
+  const mappedCampaigns: MarketingCampaignItem[] = (campaigns || []).map((c) => {
+    const attr = campaignAttributionMap.get(c.id) || { ordersCount: 0, revenue: 0 };
+    return {
       id: c.id,
       title: c.title,
       message: c.message,
+      image_url: c.image_url,
+      deep_link: c.deep_link,
       status: c.status,
       audience: c.audience,
       scheduled_at: c.scheduled_at,
       sent_at: c.sent_at,
       recipients_count: c.recipients_count || 0,
       delivered_count: c.delivered_count || 0,
+      failed_count: c.failed_count || 0,
       clicks_count: c.clicks_count || 0,
+      orders_count: attr.ordersCount,
+      revenue_attributed: attr.revenue,
       created_at: c.created_at,
-    })),
+    };
+  });
+
+  return {
+    campaigns: mappedCampaigns,
     coupons: mappedCoupons,
     analytics: {
       activeSubscribers: subscriberCount || 0,
@@ -133,6 +175,8 @@ export async function getMarketingData(restaurantId: string): Promise<MarketingD
       totalDelivered,
       deliveryRatePercent,
       totalClicks,
+      totalOrdersAttributed,
+      totalRevenueAttributed,
       totalCouponsRedeemed: redemptions?.length || 0,
       discountedRevenue: totalDiscountGiven,
     },
@@ -151,7 +195,6 @@ export async function getActiveRestaurantOffers(restaurantId: string) {
     .lte("valid_from", nowIso);
 
   return (offers || []).filter((o) => {
-    // If valid_until is set, ensure it hasn't passed
-    return true;
+    return Boolean(o);
   });
 }

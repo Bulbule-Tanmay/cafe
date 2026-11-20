@@ -26,6 +26,7 @@ export const PlaceOrderSchema = z
       .optional()
       .or(z.literal("")),
     note: z.string().max(300, "Order note too long").optional().or(z.literal("")),
+    campaign_id: PostgresUUID.optional().nullable(),
     honeypot: z.string().max(0, "Bot detected").optional().or(z.literal("")),
     items: z.array(OrderItemInputSchema).min(1, "Order must contain at least 1 item").max(40),
   })

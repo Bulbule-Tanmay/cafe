@@ -27,7 +27,7 @@ export default async function DashboardLiveOrdersPage({
   const supabase = await createClient();
 
   // 2. Query all data concurrently
-  const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes] =
+  const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes, subscribersRes] =
     await Promise.all([
       getLiveOrders(restaurant.id),
       getPendingWaiterCalls(restaurant.id),
@@ -43,6 +43,11 @@ export default async function DashboardLiveOrdersPage({
         .from("dining_tables")
         .select("id", { count: "exact", head: true })
         .eq("restaurant_id", restaurant.id),
+      supabase
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("restaurant_id", restaurant.id)
+        .eq("is_active", true),
     ]);
 
   const onboardingStatus = {
@@ -51,6 +56,7 @@ export default async function DashboardLiveOrdersPage({
     hasMenu: Boolean((categoriesRes.count || 0) > 0 && (itemsRes.count || 0) > 0),
     hasTables: Boolean((tablesRes.count || 0) > 0),
     hasSubscription: restaurant.plan_status === "active",
+    hasSubscribers: Boolean((subscribersRes.count || 0) >= 25),
   };
 
   return (

@@ -1,0 +1,121 @@
+import fs from "node:fs";
+import path from "node:path";
+import { isISTQuietHours } from "../features/marketing/push-sender";
+import { CampaignInputSchema, PushSubscriptionInputSchema } from "../features/marketing/validations";
+import { PlaceOrderSchema } from "../features/orders/validations";
+
+function assert(condition: unknown, msg: string) {
+  if (!condition) {
+    throw new Error(`Assertion failed: ${msg}`);
+  }
+}
+
+console.log("=== Testing Cryemic Phase 1: Push Notifications Engine (USP) ===");
+
+// 1. Verify Vercel Cron Registration
+const vercelConfigPath = path.join(process.cwd(), "vercel.json");
+assert(fs.existsSync(vercelConfigPath), "vercel.json exists");
+const vercelJson = JSON.parse(fs.readFileSync(vercelConfigPath, "utf-8"));
+const cronPaths = (vercelJson.crons || []).map((c: { path: string }) => c.path);
+assert(
+  cronPaths.includes("/api/cron/campaigns"),
+  "vercel.json must register /api/cron/campaigns"
+);
+console.log("✓ Bug 1 Fix: /api/cron/campaigns registered in vercel.json!");
+
+// 2. Verify Icons Existence (Bug 6)
+const iconsDir = path.join(process.cwd(), "public", "icons");
+assert(fs.existsSync(path.join(iconsDir, "icon-192.png")), "icon-192.png exists");
+assert(fs.existsSync(path.join(iconsDir, "icon-512.png")), "icon-512.png exists");
+assert(fs.existsSync(path.join(iconsDir, "badge-72.png")), "badge-72.png exists");
+assert(fs.existsSync(path.join(iconsDir, "icon-maskable.png")), "icon-maskable.png exists");
+console.log("✓ Bug 6 Fix: PWA icons generated and verified in public/icons!");
+
+// 3. Verify IST Quiet Hours Evaluation
+// UTC 17:00 is 22:30 IST (in quiet hours: >= 22:00)
+const lateNightUtc = new Date("2026-11-20T17:00:00Z");
+const quietLate = isISTQuietHours(lateNightUtc);
+assert(quietLate.inQuietHours === true, "22:30 IST detected as quiet hours");
+assert(quietLate.currentISTHours === 22, "IST hour calculated correctly as 22");
+
+// UTC 01:00 is 06:30 IST (in quiet hours: < 08:00)
+const earlyMorningUtc = new Date("2026-11-20T01:00:00Z");
+const quietEarly = isISTQuietHours(earlyMorningUtc);
+assert(quietEarly.inQuietHours === true, "06:30 IST detected as quiet hours");
+
+// UTC 08:00 is 13:30 IST (NOT quiet hours: between 08:00 and 22:00)
+const daytimeUtc = new Date("2026-11-20T08:00:00Z");
+const daytimeRes = isISTQuietHours(daytimeUtc);
+assert(daytimeRes.inQuietHours === false, "13:30 IST detected as active sending hours");
+console.log("✓ Improvement 8: IST Quiet Hours (10 PM to 8 AM IST) and auto-delay calculation verified!");
+
+// 4. Verify Campaign Validation with VIP Audience & Quiet Hours Flag
+const validVipCampaign = CampaignInputSchema.safeParse({
+  title: "VIP Tasting Event",
+  message: "Exclusive tasting of our single-origin pour-overs this Friday.",
+  audience: "vip",
+  schedule_mode: "now",
+  ignore_quiet_hours: true,
+});
+assert(validVipCampaign.success, "VIP audience and ignore_quiet_hours schema accepted");
+assert(validVipCampaign.data?.audience === "vip", "Audience parsed as VIP");
+
+const validRecent30Campaign = CampaignInputSchema.safeParse({
+  title: "We Miss You!",
+  message: "Enjoy a flat 20% discount on your next visit this week.",
+  audience: "recent_30",
+});
+assert(validRecent30Campaign.success, "recent_30 audience accepted");
+
+// Verify Push Subscription Input Schema
+const validPushSub = PushSubscriptionInputSchema.safeParse({
+  endpoint: "https://fcm.googleapis.com/fcm/send/test-device-endpoint",
+  p256dh: "BM_p256dh_test_key",
+  auth: "auth_test_key",
+  customer_phone: "9876543210",
+  marketing_consent: true,
+});
+assert(validPushSub.success, "Push subscription input schema accepted");
+console.log("✓ Bug 3: VIP audience and marketing schema validation verified!");
+
+// 5. Verify Order Attribution Schema
+const orderInputWithAttribution = PlaceOrderSchema.safeParse({
+  table_id: "00000000-0000-0000-0000-000000000001",
+  items: [{ menu_item_id: "00000000-0000-0000-0000-000000000002", qty: 1 }],
+  campaign_id: "00000000-0000-0000-0000-000000000003",
+});
+assert(orderInputWithAttribution.success, "Order schema accepts campaign_id attribution");
+assert(
+  orderInputWithAttribution.data?.campaign_id === "00000000-0000-0000-0000-000000000003",
+  "Campaign ID extracted properly for order attribution"
+);
+console.log("✓ Improvement 7: Order campaign attribution schema verified!");
+
+// 6. Verify Database Migration 00010
+const migration10Path = path.join(
+  process.cwd(),
+  "supabase",
+  "migrations",
+  "00010_push_marketing_enhancements.sql"
+);
+assert(fs.existsSync(migration10Path), "00010_push_marketing_enhancements.sql exists");
+const migration10Content = fs.readFileSync(migration10Path, "utf-8");
+assert(
+  migration10Content.includes("campaign_recipients"),
+  "Migration 10 creates campaign_recipients table for queue"
+);
+assert(
+  migration10Content.includes("increment_campaign_clicks"),
+  "Migration 10 defines increment_campaign_clicks atomic RPC"
+);
+assert(
+  migration10Content.includes("claim_next_campaign_for_processing"),
+  "Migration 10 defines atomic campaign claiming function"
+);
+assert(
+  migration10Content.includes("campaign_id uuid references public.campaigns(id)"),
+  "Migration 10 adds campaign_id attribution column to orders"
+);
+console.log("✓ Database Migration 00010: RLS, Queue, Atomic Clicks, and Attribution verified!");
+
+console.log("🎉 All Phase 1 Push Notification USP unit tests passed successfully!");

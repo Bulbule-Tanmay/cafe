@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { broadcastCampaign } from "@/features/marketing/push-sender";
+import { claimAndProcessQueue } from "@/features/marketing/push-sender";
 
 /**
  * Scheduled Marketing Campaigns Dispatcher Cron Job.
  * Secured via Bearer token: Authorization: Bearer <CRON_SECRET>
+ * Processes queued campaigns and triggered schedules via atomic worker loop.
  */
 export async function GET(request: Request) {
   try {
@@ -20,34 +20,10 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const supabase = createAdminClient();
     const nowIso = new Date().toISOString();
 
-    // 2. Find campaigns scheduled for now or earlier
-    const { data: pendingCampaigns, error: fetchError } = await supabase
-      .from("campaigns")
-      .select("id, restaurant_id, title")
-      .eq("status", "scheduled")
-      .lte("scheduled_at", nowIso);
-
-    if (fetchError) {
-      return NextResponse.json({ error: fetchError.message }, { status: 500 });
-    }
-
-    const processedCampaigns: string[] = [];
-
-    for (const camp of pendingCampaigns || []) {
-      try {
-        await broadcastCampaign(camp.id, camp.restaurant_id);
-        processedCampaigns.push(camp.id);
-      } catch (err) {
-        console.error(`Failed to broadcast campaign ${camp.id}:`, err);
-        await supabase
-          .from("campaigns")
-          .update({ status: "failed" })
-          .eq("id", camp.id);
-      }
-    }
+    // 2. Claim and process campaigns from queue within 25 second budget
+    const { processedCampaigns } = await claimAndProcessQueue(25000);
 
     return NextResponse.json({
       status: "success",

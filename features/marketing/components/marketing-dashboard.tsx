@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Megaphone,
@@ -12,6 +13,11 @@ import {
   Trash2,
   Bell,
   TrendingUp,
+  Printer,
+  RotateCcw,
+  ShoppingBag,
+  IndianRupee,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +30,7 @@ import {
   deleteCouponAction,
   sendTestNotificationAction,
   subscribePushAction,
+  retryCampaignAction,
 } from "../actions";
 import { urlBase64ToUint8Array, isSameApplicationServerKey } from "./push-opt-in-banner";
 import type { MarketingData } from "../queries";
@@ -40,8 +47,26 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
   const [testSending, setTestSending] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [deviceSubscribing, setDeviceSubscribing] = useState(false);
+  const [retryingCampaignId, setRetryingCampaignId] = useState<string | null>(null);
 
   const { analytics, campaigns, coupons } = data;
+
+  const handleRetryCampaign = async (campaignId: string) => {
+    setRetryingCampaignId(campaignId);
+    setTestResult(null);
+    try {
+      const res = await retryCampaignAction(slug, campaignId);
+      if (res.success) {
+        setTestResult(`Retried ${res.data?.retriedCount || 0} failed recipients.`);
+      } else {
+        setTestResult(`Error: ${res.error || "Retry failed"}`);
+      }
+    } catch (e) {
+      setTestResult(`Error: ${e instanceof Error ? e.message : "Retry failed"}`);
+    } finally {
+      setRetryingCampaignId(null);
+    }
+  };
 
   const handleSubscribeThisDevice = async () => {
     setDeviceSubscribing(true);
@@ -219,6 +244,18 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/${slug}/dashboard/marketing/tent`} target="_blank">
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex items-center gap-1.5"
+              title="Print table tents & counter stickers for customer subscriber growth"
+            >
+              <Printer className="w-3.5 h-3.5 text-primary" />
+              <span>Get Offers QR (Table Tent)</span>
+            </Button>
+          </Link>
+
           <Button
             size="sm"
             variant="outline"
@@ -286,18 +323,7 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
               <Users className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-xl font-bold text-ink">{analytics.activeSubscribers}</p>
-            <p className="text-[10px] text-muted">Active diners</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-line shadow-xs">
-          <CardContent className="p-3.5 space-y-1">
-            <div className="flex items-center justify-between text-muted text-[11px]">
-              <span>Campaigns</span>
-              <Send className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-xl font-bold text-ink">{analytics.totalCampaigns}</p>
-            <p className="text-[10px] text-muted">Broadcasts sent</p>
+            <p className="text-[10px] text-muted">Active push channels</p>
           </CardContent>
         </Card>
 
@@ -325,6 +351,28 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
           </CardContent>
         </Card>
 
+        <Card className="border-line shadow-xs bg-emerald-500/5 border-emerald-500/20">
+          <CardContent className="p-3.5 space-y-1">
+            <div className="flex items-center justify-between text-emerald-700 text-[11px] font-semibold">
+              <span>Orders Placed</span>
+              <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />
+            </div>
+            <p className="text-xl font-bold text-emerald-800">{analytics.totalOrdersAttributed}</p>
+            <p className="text-[10px] text-emerald-700/80">Via push promotions</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-line shadow-xs bg-primary/5 border-primary/20">
+          <CardContent className="p-3.5 space-y-1">
+            <div className="flex items-center justify-between text-primary text-[11px] font-semibold">
+              <span>Push Revenue</span>
+              <IndianRupee className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <p className="text-base font-bold text-primary">{formatINR(analytics.totalRevenueAttributed)}</p>
+            <p className="text-[10px] text-primary/80">Attributed within 24h</p>
+          </CardContent>
+        </Card>
+
         <Card className="border-line shadow-xs">
           <CardContent className="p-3.5 space-y-1">
             <div className="flex items-center justify-between text-muted text-[11px]">
@@ -332,18 +380,7 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
               <Tag className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-xl font-bold text-ink">{analytics.totalCouponsRedeemed}</p>
-            <p className="text-[10px] text-muted">Redemptions</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-line shadow-xs">
-          <CardContent className="p-3.5 space-y-1">
-            <div className="flex items-center justify-between text-muted text-[11px]">
-              <span>Discounted Sales</span>
-              <TrendingUp className="w-3.5 h-3.5 text-primary" />
-            </div>
-            <p className="text-base font-bold text-ink">{formatINR(analytics.discountedRevenue)}</p>
-            <p className="text-[10px] text-muted">Total discount value</p>
+            <p className="text-[10px] text-muted">{formatINR(analytics.discountedRevenue)} disc.</p>
           </CardContent>
         </Card>
       </div>
@@ -410,10 +447,12 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
                       <th className="px-4 py-2.5">Title &amp; Message</th>
                       <th className="px-4 py-2.5">Audience</th>
                       <th className="px-4 py-2.5">Status</th>
-                      <th className="px-4 py-2.5">Recipients</th>
+                      <th className="px-4 py-2.5">Sent</th>
                       <th className="px-4 py-2.5">Delivered</th>
                       <th className="px-4 py-2.5">Clicks</th>
-                      <th className="px-4 py-2.5">Date</th>
+                      <th className="px-4 py-2.5">Orders</th>
+                      <th className="px-4 py-2.5">Revenue</th>
+                      <th className="px-4 py-2.5">Date &amp; Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -429,15 +468,19 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
                             variant={
                               c.status === "sent"
                                 ? "outline"
-                                : c.status === "scheduled"
+                                : c.status === "scheduled" || c.status === "queued"
                                 ? "secondary"
+                                : c.status === "failed"
+                                ? "danger"
                                 : "outline"
                             }
                             className={`text-[10px] ${
                               c.status === "sent"
                                 ? "text-emerald-600 border-emerald-500/30"
-                                : c.status === "scheduled"
+                                : c.status === "scheduled" || c.status === "queued"
                                 ? "text-primary border-primary/30"
+                                : c.status === "failed"
+                                ? "text-rose-600 border-rose-500/30"
                                 : ""
                             }`}
                           >
@@ -447,13 +490,36 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
                         <td className="px-4 py-3 font-mono">{c.recipients_count}</td>
                         <td className="px-4 py-3 font-mono text-emerald-600">{c.delivered_count}</td>
                         <td className="px-4 py-3 font-mono">{c.clicks_count}</td>
+                        <td className="px-4 py-3 font-mono font-semibold text-emerald-700">
+                          {c.orders_count || 0}
+                        </td>
+                        <td className="px-4 py-3 font-mono font-semibold text-primary">
+                          {formatINR(c.revenue_attributed || 0)}
+                        </td>
                         <td className="px-4 py-3 text-muted text-[11px]">
-                          {new Date(c.created_at).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          <div>
+                            {new Date(c.created_at).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </div>
+                          {(c.status === "failed" || c.failed_count > 0) && (
+                            <button
+                              type="button"
+                              onClick={() => handleRetryCampaign(c.id)}
+                              disabled={retryingCampaignId === c.id}
+                              className="mt-1 text-[10px] font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                            >
+                              {retryingCampaignId === c.id ? (
+                                <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                              ) : (
+                                <RotateCcw className="w-2.5 h-2.5" />
+                              )}
+                              <span>Retry {c.failed_count} Failed</span>
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

@@ -15,6 +15,7 @@ import {
   BookOpen,
   QrCode,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 
 export interface OnboardingStatus {
@@ -23,6 +24,7 @@ export interface OnboardingStatus {
   hasMenu: boolean;
   hasTables: boolean;
   hasSubscription: boolean;
+  hasSubscribers?: boolean;
 }
 
 interface OnboardingChecklistProps {
@@ -73,6 +75,14 @@ export function OnboardingChecklist({ slug, status }: OnboardingChecklistProps) 
       completed: status.hasSubscription,
       href: `/${slug}/dashboard/subscription`,
       icon: ShieldCheck,
+    },
+    {
+      id: "subscribers",
+      title: "Get Your First 25 Push Subscribers",
+      desc: "Place table tents or counter stickers so diners join your direct offer channel.",
+      completed: Boolean(status.hasSubscribers),
+      href: `/${slug}/dashboard/marketing`,
+      icon: Users,
     },
   ];
 

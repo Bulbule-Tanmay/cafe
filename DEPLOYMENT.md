@@ -95,6 +95,34 @@ Cron schedules configured in [`vercel.json`](./vercel.json):
    - Route: `/api/health`
    - Schedule: `0 5 * * *` (Daily at 05:00 UTC / 10:30 IST)
    - Note on Vercel Hobby tier: Cron jobs are limited to once per day. The health ping runs daily to prevent database pause.
+3. **Scheduled Marketing Push Campaigns**:
+   - Route: `/api/cron/campaigns`
+   - Schedule: `0 6 * * *` (Daily at 06:00 UTC / 11:30 IST)
+   - Function: Processes queued push campaigns and triggers scheduled campaigns that have reached their target time.
+   - **Vercel Hobby vs Alternatives**:
+     - *Vercel Hobby*: Allows at most daily cron executions (e.g. `0 6 * * *`). Broadcasts triggered via the "Broadcast Now" button in the dashboard send immediately through the active worker queue.
+     - *Frequent Scheduling Alternative 1 (Supabase pg_cron + pg_net)*:
+       For automated every-5-minute checks on Supabase, enable `pg_cron` and `pg_net` in Supabase Database Extensions, and schedule:
+       ```sql
+       select cron.schedule(
+         'process-marketing-campaigns',
+         '*/5 * * * *',
+         $$
+         select net.http_get(
+           url := 'https://cryemic.in/api/cron/campaigns',
+           headers := jsonb_build_object(
+             'Authorization', 'Bearer ' || '<YOUR_CRON_SECRET>'
+           )
+         );
+         $$
+       );
+       ```
+     - *Frequent Scheduling Alternative 2 (External HTTP Pinger)*:
+       Use a free external cron service such as [cron-job.org](https://cron-job.org) or [Upstash QStash](https://upstash.com/docs/qstash):
+       - Target URL: `https://cryemic.in/api/cron/campaigns`
+       - Method: `GET`
+       - Header: `Authorization: Bearer <CRON_SECRET>`
+       - Schedule: Every 5 or 10 minutes (09:00 - 21:00 IST).
 
 ---
 

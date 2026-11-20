@@ -16,7 +16,17 @@ import {
   type ValidateCouponInput,
 } from "./validations";
 import { evaluateCoupon, type CouponRuleRecord } from "./coupon-engine";
-import { broadcastCampaign, sendPushToSubscription } from "./push-sender";
+import {
+  broadcastCampaign,
+  sendPushToSubscription,
+  isISTQuietHours,
+  enqueueCampaign,
+  processCampaignRecipients,
+  retryFailedRecipients,
+  getAudienceSubscriptions,
+  sendTestPushToSubscriber,
+  type PushSubscriptionRecord,
+} from "./push-sender";
 
 // Abuse guard constants
 const MAX_DAILY_CAMPAIGNS = 5;
@@ -100,6 +110,42 @@ export async function subscribePushAction(
   }
 
   return { success: true, data: { subscribed: true } };
+}
+
+/**
+ * Public action: Diners easily unsubscribe from web push notifications.
+ */
+export async function unsubscribePushAction(
+  slug: string,
+  endpoint: string
+): Promise<ActionResult<{ unsubscribed: boolean }>> {
+  if (!endpoint || !endpoint.startsWith("http")) {
+    return { success: false, error: "Invalid push subscription endpoint." };
+  }
+
+  const supabase = createAdminClient();
+
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  const { error } = await supabase
+    .from("push_subscriptions")
+    .update({ is_active: false, updated_at: new Date().toISOString() })
+    .eq("restaurant_id", restaurant.id)
+    .eq("endpoint", endpoint);
+
+  if (error) {
+    return { success: false, error: "Failed to update subscription status." };
+  }
+
+  return { success: true, data: { unsubscribed: true } };
 }
 
 /**
@@ -194,17 +240,84 @@ export async function validateAndApplyCouponAction(
 // 2. STAFF MARKETING ACTIONS
 // ==========================================
 
+export async function getAudienceCountAction(
+  slug: string,
+  audience: "all" | "recent_30" | "recent_60" | "vip"
+): Promise<ActionResult<{ count: number }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant }) => {
+    const subs = await getAudienceSubscriptions(restaurant.id, audience);
+    return { success: true, data: { count: subs.length } };
+  });
+}
+
+export async function uploadCampaignBannerAction(
+  slug: string,
+  formData: FormData
+): Promise<ActionResult<{ publicUrl: string }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
+    const file = formData.get("file") as File | null;
+    if (!file || typeof file === "string") {
+      return { success: false, error: "Please provide a valid image file." };
+    }
+
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return { success: false, error: "Only JPG, PNG, and WebP images are allowed." };
+    }
+
+    const MAX_SIZE = 3 * 1024 * 1024; // 3 MB
+    if (file.size > MAX_SIZE) {
+      return { success: false, error: "Image file must be under 3 MB." };
+    }
+
+    const ext = file.name.split(".").pop()?.toLowerCase() || "webp";
+    const filename = `${restaurant.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    // Try marketing bucket first, fallback to menu-images
+    let bucketName = "marketing";
+    let { error: uploadError } = await supabase.storage
+      .from(bucketName)
+      .upload(filename, buffer, {
+        contentType: file.type || "image/webp",
+        upsert: true,
+      });
+
+    if (uploadError) {
+      bucketName = "menu-images";
+      const fallbackUpload = await supabase.storage
+        .from(bucketName)
+        .upload(`marketing-${filename}`, buffer, {
+          contentType: file.type || "image/webp",
+          upsert: true,
+        });
+      uploadError = fallbackUpload.error;
+    }
+
+    if (uploadError) {
+      return { success: false, error: uploadError.message };
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(bucketName)
+      .getPublicUrl(bucketName === "marketing" ? filename : `marketing-${filename}`);
+
+    return { success: true, data: { publicUrl: publicUrlData.publicUrl } };
+  });
+}
+
 export async function createCampaignAction(
   slug: string,
   input: CampaignInput
-): Promise<ActionResult<{ campaignId: string; status: string }>> {
+): Promise<ActionResult<{ campaignId: string; status: string; autoDelayed?: boolean; message?: string }>> {
   return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
     const parsed = CampaignInputSchema.safeParse(input);
     if (!parsed.success) {
       return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
     }
 
-    const { title, message, image_url, deep_link, audience, schedule_mode, scheduled_at } =
+    const { title, message, image_url, deep_link, audience, schedule_mode, scheduled_at, ignore_quiet_hours } =
       parsed.data;
 
     // Abuse guard: check daily campaigns count and last campaign timestamp
@@ -237,8 +350,24 @@ export async function createCampaignAction(
       }
     }
 
-    const isScheduled = schedule_mode === "scheduled" && scheduled_at;
-    const initialStatus = isScheduled ? "scheduled" : "draft";
+    // Quiet Hours Policy: 10:00 PM to 08:00 AM IST
+    let effectiveScheduleMode = schedule_mode;
+    let effectiveScheduledAt = scheduled_at ? new Date(scheduled_at).toISOString() : null;
+    let autoDelayed = false;
+    let quietHoursNotice: string | undefined;
+
+    if (schedule_mode === "now") {
+      const quiet = isISTQuietHours();
+      if (quiet.inQuietHours && !ignore_quiet_hours) {
+        effectiveScheduleMode = "scheduled";
+        effectiveScheduledAt = quiet.nextAllowedDate.toISOString();
+        autoDelayed = true;
+        quietHoursNotice = "Current time is within quiet hours (10 PM – 8 AM IST). Campaign is auto-scheduled for 08:00 AM IST.";
+      }
+    }
+
+    const isScheduled = effectiveScheduleMode === "scheduled" && effectiveScheduledAt;
+    const initialStatus = isScheduled ? "scheduled" : "queued";
 
     const { data: campaign, error } = await supabase
       .from("campaigns")
@@ -251,7 +380,7 @@ export async function createCampaignAction(
         deep_link: deep_link || null,
         audience,
         status: initialStatus,
-        scheduled_at: isScheduled ? new Date(scheduled_at).toISOString() : null,
+        scheduled_at: isScheduled ? effectiveScheduledAt : null,
       })
       .select("id")
       .single();
@@ -260,17 +389,44 @@ export async function createCampaignAction(
       return { success: false, error: error?.message || "Failed to create campaign." };
     }
 
-    // If immediate send requested
-    if (schedule_mode === "now") {
+    // If immediate send requested and not auto-delayed
+    if (effectiveScheduleMode === "now") {
       try {
-        await broadcastCampaign(campaign.id, restaurant.id);
+        const { recipientsCount } = await enqueueCampaign(campaign.id, restaurant.id);
+        if (recipientsCount > 0) {
+          // Immediately process initial batch within request budget
+          await processCampaignRecipients(campaign.id, 15000);
+        }
       } catch (sendErr) {
-        console.error("Failed to broadcast immediately:", sendErr);
+        console.error("Failed to process immediate broadcast queue:", sendErr);
       }
     }
 
     revalidatePath(`/${slug}/dashboard/marketing`);
-    return { success: true, data: { campaignId: campaign.id, status: initialStatus } };
+    return {
+      success: true,
+      data: {
+        campaignId: campaign.id,
+        status: initialStatus,
+        autoDelayed,
+        message: quietHoursNotice,
+      },
+    };
+  });
+}
+
+export async function retryCampaignAction(
+  slug: string,
+  campaignId: string
+): Promise<ActionResult<{ retriedCount: number }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant }) => {
+    try {
+      const { retriedCount } = await retryFailedRecipients(campaignId, restaurant.id);
+      revalidatePath(`/${slug}/dashboard/marketing`);
+      return { success: true, data: { retriedCount } };
+    } catch (err) {
+      return { success: false, error: err instanceof Error ? err.message : "Failed to retry campaign" };
+    }
   });
 }
 
@@ -278,12 +434,14 @@ export async function sendTestNotificationAction(
   slug: string,
   title: string,
   body: string,
+  imageUrl?: string | null,
+  deepLink?: string | null,
   targetEndpoint?: string
 ): Promise<ActionResult<{ sent: boolean }>> {
   return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
     let subQuery = supabase
       .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, restaurant_id")
+      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
       .eq("restaurant_id", restaurant.id)
       .eq("is_active", true);
 
@@ -304,10 +462,11 @@ export async function sendTestNotificationAction(
       };
     }
 
-    const result = await sendPushToSubscription(targetSub, {
-      title: `[Test] ${title}`,
+    const result = await sendTestPushToSubscriber(targetSub, {
+      title,
       body,
-      url: `/${slug}`,
+      image: imageUrl || undefined,
+      url: deepLink || `/${slug}`,
     });
 
     revalidatePath(`/${slug}/dashboard/marketing`);

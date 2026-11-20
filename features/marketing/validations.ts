@@ -17,6 +17,7 @@ export const CampaignInputSchema = z.object({
   audience: z.enum(["all", "recent_30", "recent_60", "vip"]).default("all"),
   schedule_mode: z.enum(["now", "scheduled"]).default("now"),
   scheduled_at: z.string().optional().nullable(),
+  ignore_quiet_hours: z.boolean().default(false).optional(),
 });
 
 export const CouponInputSchema = z

@@ -15,7 +15,38 @@ export async function GET(
     .maybeSingle();
 
   const name = restaurant?.name || "Cryemic Cafe";
-  const iconUrl = restaurant?.logo_url || "/icons/icon-192.png";
+  const hasCustomLogo = Boolean(restaurant?.logo_url);
+
+  const icons = [
+    ...(hasCustomLogo
+      ? [
+          {
+            src: restaurant!.logo_url!,
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+        ]
+      : []),
+    {
+      src: "/icons/icon-192.png",
+      sizes: "192x192",
+      type: "image/png",
+      purpose: "any",
+    },
+    {
+      src: "/icons/icon-512.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "any",
+    },
+    {
+      src: "/icons/icon-maskable.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "maskable",
+    },
+  ];
 
   const manifest = {
     name,
@@ -25,20 +56,7 @@ export async function GET(
     display: "standalone",
     background_color: "#FAF7F2",
     theme_color: "#B8402A",
-    icons: [
-      {
-        src: iconUrl,
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any maskable",
-      },
-      {
-        src: iconUrl,
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any maskable",
-      },
-    ],
+    icons,
   };
 
   return NextResponse.json(manifest, {

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
-import { callWaiterAction } from "../actions";
+import { callWaiterAction, linkOrderCustomerPhoneAction } from "../actions";
 import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import { OrderRecord, OrderStatus } from "../types";
 import {
@@ -49,6 +49,27 @@ export function CustomerOrderStatusView({
   const [order, setOrder] = useState<OrderRecord>(initialOrder);
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [waiterFeedback, setWaiterFeedback] = useState<string | null>(null);
+  const [phoneInput, setPhoneInput] = useState("");
+  const [linkingPhone, setLinkingPhone] = useState(false);
+  const [phoneLinked, setPhoneLinked] = useState(false);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+
+  const handleLinkPhone = async () => {
+    if (phoneInput.length !== 10) {
+      setPhoneError("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+    setLinkingPhone(true);
+    setPhoneError(null);
+    const res = await linkOrderCustomerPhoneAction(restaurant.slug, order.id, phoneInput);
+    setLinkingPhone(false);
+    if (res.success) {
+      setPhoneLinked(true);
+      setOrder((prev) => ({ ...prev, customer_phone: `91${phoneInput}` }));
+    } else {
+      setPhoneError(res.error || "Failed to link phone number.");
+    }
+  };
 
   // Subscribe to real-time status updates from Supabase
   useEffect(() => {
@@ -441,11 +462,59 @@ export function CustomerOrderStatusView({
             <span>Order More Items</span>
           </Link>
         </div>
+
+        {/* Optional Loyalty Phone Link Card (Enables audience targeting like visited in 30d / VIP) */}
+        {!order.customer_phone && !phoneLinked ? (
+          <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#B8402A]" />
+              <span className="text-xs font-bold text-[#1F1A17]">
+                Unlock VIP Offers &amp; Regulars Rewards
+              </span>
+            </div>
+            <p className="text-[11px] text-[#6F655C] leading-relaxed">
+              Link your mobile number to earn visit counts and receive secret deals from {restaurant.name}.
+            </p>
+            {phoneError && (
+              <p className="text-[10px] text-rose-600 font-medium">{phoneError}</p>
+            )}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6F655C] font-semibold">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  maxLength={10}
+                  value={phoneInput}
+                  onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ""))}
+                  placeholder="9876543210"
+                  className="w-full text-xs pl-10 pr-2.5 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] focus:outline-none focus:ring-1 focus:ring-[#B8402A]"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleLinkPhone}
+                disabled={linkingPhone || phoneInput.length < 10}
+                className="px-3.5 py-2 bg-[#1F1A17] text-white text-xs font-semibold rounded-xl hover:bg-[#332A24] transition disabled:opacity-50 cursor-pointer"
+              >
+                {linkingPhone ? "Linking..." : "Link Phone"}
+              </button>
+            </div>
+          </div>
+        ) : phoneLinked ? (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Your phone is linked! You are eligible for VIP regular offers &amp; rewards.</span>
+          </div>
+        ) : null}
+
         {/* Push Opt-in Soft Prompt */}
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
-          customerPhone={order.customer_phone}
+          customerPhone={order.customer_phone || (phoneLinked ? `91${phoneInput}` : null)}
+          trigger="post_order"
         />
       </main>
     </div>

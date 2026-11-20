@@ -90,6 +90,8 @@ Apply migrations in sequence in your Supabase SQL editor:
 6. `supabase/migrations/00006_phase4_settings_and_storage.sql`
 7. `supabase/migrations/00007_bulk_menu_import.sql`
 8. `supabase/migrations/00008_marketing_and_whatsapp.sql`
+9. `supabase/migrations/00009_performance_indexes.sql`
+10. `supabase/migrations/00010_push_marketing_enhancements.sql`
 
 ### 4. Seed Demo Café
 ```bash

@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
 import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { normalizeIndianPhone } from "@/lib/phone";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
@@ -106,6 +108,23 @@ export async function placeOrderAction(
       success: false,
       error: rpcError?.message || "Failed to place order. Please try again.",
     };
+  }
+
+  // 7. Push Campaign Attribution (within 24h window)
+  try {
+    const cookieStore = await cookies();
+    const cookieCampaignId = cookieStore.get("cryemic_campaign_id")?.value;
+    const effectiveCampaignId = parsed.data.campaign_id || cookieCampaignId;
+
+    if (effectiveCampaignId && orderRes.order_id) {
+      await supabase
+        .from("orders")
+        .update({ campaign_id: effectiveCampaignId })
+        .eq("id", orderRes.order_id)
+        .eq("restaurant_id", restaurant.id);
+    }
+  } catch (err) {
+    console.warn("Failed to attribute campaign to order:", err);
   }
 
   revalidatePath(`/${restaurantSlug}/dashboard`);
@@ -405,4 +424,58 @@ export async function getOrderByPublicTokenAction(publicToken: string) {
   } catch (err) {
     return { success: false, error: "Failed to load order status." };
   }
+}
+
+/**
+ * Public action: Diners optionally link their phone number post-order
+ * to track loyalty visits and unlock VIP marketing offers.
+ */
+export async function linkOrderCustomerPhoneAction(
+  slug: string,
+  orderId: string,
+  phone: string
+): Promise<ActionResult<{ success: boolean }>> {
+  const phoneNorm = normalizeIndianPhone(phone);
+  if (!phoneNorm.isValid || !phoneNorm.normalized) {
+    return {
+      success: false,
+      error: phoneNorm.error || "Please enter a valid 10-digit Indian mobile number.",
+    };
+  }
+
+  const supabase = createAdminClient();
+
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  // 1. Upsert customer CRM record with marketing consent
+  await supabase
+    .from("customers")
+    .upsert(
+      {
+        restaurant_id: restaurant.id,
+        phone: phoneNorm.normalized,
+        marketing_consent: true,
+        marketing_consent_at: new Date().toISOString(),
+      },
+      { onConflict: "restaurant_id, phone" }
+    )
+    .select("id")
+    .single();
+
+  // 2. Link phone to the order
+  await supabase
+    .from("orders")
+    .update({ customer_phone: phoneNorm.normalized })
+    .eq("id", orderId)
+    .eq("restaurant_id", restaurant.id);
+
+  return { success: true, data: { success: true } };
 }
