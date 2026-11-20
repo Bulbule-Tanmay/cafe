@@ -1,14 +1,14 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { UtensilsCrossed, CheckCircle2, ArrowRight } from "lucide-react";
+import { UtensilsCrossed, CheckCircle2, ArrowRight, Bell, Smartphone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `Pricing — ${APP_CONFIG.name} Restaurant POS & QR Ordering`,
+  title: `Pricing — ${APP_CONFIG.name} | ₹499/month Flat`,
   description:
-    "Simple, transparent monthly subscription for Indian cafés and restaurants. ₹499/month flat (GST-inclusive). Zero commission on food orders.",
+    "One flat plan: ₹499/month (GST-inclusive) with a 14-day free trial. Your café's own push notification marketing channel, QR ordering, and GST billing. 0% commission.",
 };
 
 export default function PricingPage() {
@@ -32,6 +32,9 @@ export default function PricingPage() {
             </Link>
             <Link href="/pricing" className="text-[#B8402A] font-bold">
               Pricing
+            </Link>
+            <Link href="/cafe-mocha" target="_blank" className="hover:text-[#1F1A17] transition-colors">
+              Live Demo Café
             </Link>
             <Link href="/contact" className="hover:text-[#1F1A17] transition-colors">
               Contact
@@ -57,124 +60,103 @@ export default function PricingPage() {
       {/* Hero */}
       <main className="flex-1 max-w-5xl mx-auto px-6 py-16 space-y-16">
         <div className="text-center max-w-2xl mx-auto space-y-4">
-          <Badge variant="primary" className="text-xs font-semibold">
-            Predictable Pricing
+          <Badge variant="primary" className="text-xs font-semibold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+            One Plan. Zero Surprises.
           </Badge>
           <h1 className="font-display text-4xl sm:text-5xl font-black text-[#1F1A17] tracking-tight">
-            One flat plan. Zero commission on food orders.
+            ₹499 per month. Everything included.
           </h1>
           <p className="text-sm sm:text-base text-[#6F655C] leading-relaxed">
-            Unlike aggregators that take 15% to 30% from every ticket, Cryemic provides software you own. You collect 100% of diner cash and UPI directly into your bank.
+            No per-message WhatsApp charges. No percentage cuts from your food sales. Software you own with zero lock-in and a 14-day free trial.
           </p>
         </div>
 
-        {/* Pricing Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
-          {/* Starter Plan (Active Launch Plan) */}
-          <div className="bg-white rounded-3xl p-8 border-2 border-[#B8402A] shadow-lg flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute top-0 right-0 bg-[#B8402A] text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-bl-xl">
-              Monthly Subscription
+        {/* The Single Pricing Card */}
+        <div className="max-w-2xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border-2 border-[#B8402A] shadow-xl relative overflow-hidden">
+          <div className="absolute top-0 right-0 bg-[#B8402A] text-white text-[10px] font-black uppercase tracking-wider px-4 py-1.5 rounded-bl-xl shadow-xs">
+            14-Day Free Trial
+          </div>
+
+          <div className="space-y-6">
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#B8402A] block">
+                All-in-One Café Operating System
+              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-5xl sm:text-6xl font-black tabular-nums text-[#1F1A17]">
+                  ₹499
+                </span>
+                <span className="text-sm font-semibold text-[#6F655C]">
+                  / month (GST-inclusive)
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-[#6F655C] leading-relaxed pt-1">
+                Your café gets its own push notification channel to regulars, plus QR ordering and billing to collect subscribers effortlessly.
+              </p>
             </div>
 
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h2 className="text-xl font-black text-[#1F1A17] font-display">
-                  Starter Plan
-                </h2>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-display text-5xl font-black tabular-nums text-[#1F1A17]">
-                    ₹499
-                  </span>
-                  <span className="text-xs font-semibold text-[#6F655C]">
-                    / month (GST-inclusive)
-                  </span>
+            {/* Features Checklist */}
+            <div className="border-t border-[#E7DFD3] pt-6 space-y-3.5">
+              <span className="text-xs font-bold text-ink uppercase tracking-wide block">
+                What you get:
+              </span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#1F1A17]">
+                <div className="flex items-start gap-2.5">
+                  <Bell className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+                  <span className="font-semibold">Direct Web Push Channel (No WhatsApp fees or bans)</span>
                 </div>
-                <p className="text-xs text-[#6F655C]">
-                  Full access to live ordering, counter POS, kitchen display, table QR menus, and billing.
-                </p>
-              </div>
-
-              {/* Features Checklist */}
-              <div className="space-y-3 text-xs text-[#1F1A17] border-t border-[#E7DFD3] pt-6">
-                {[
-                  "Unlimited QR code tables & customer mobile menus",
-                  "Realtime kitchen display (KDS) board with audio chimes",
-                  "Touch-friendly POS counter order terminal",
-                  "Indian GST compliant billing (CGST & SGST 50/50 split)",
-                  "Dynamic NPCI UPI QR generation on bills (GPay, PhonePe, Paytm)",
-                  "Print-ready 80mm thermal receipt & WhatsApp share",
-                  "Inventory tracking with raw material deduction",
-                  "Sales analytics, item reports, and CSV export",
-                  `Public Google-indexable menu (${APP_CONFIG.domain}/your-cafe)`,
-                  "Secure Razorpay recurring autopay billing",
-                ].map((feature, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                    <span className="font-medium">{feature}</span>
-                  </div>
-                ))}
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Targeted broadcasts (recent 30d visitors, VIPs)</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Campaign revenue attribution (track sales in ₹)</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Smartphone className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+                  <span className="font-semibold">Unlimited QR table menus (fast on 4G)</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Realtime Kitchen Display (KDS) board with audio chimes</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Statutory Indian GST billing (50/50 CGST & SGST)</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Dynamic NPCI UPI QR code generation on bills</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Thermal 80mm print receipts & digital WhatsApp sharing</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Inventory & ingredient deduction with low-stock alerts</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span className="font-medium">Tenant data isolation & exportable GST reports</span>
+                </div>
               </div>
             </div>
 
-            <div className="pt-6 space-y-2">
+            <div className="pt-6 space-y-3">
               <Link href="/signup" className="block">
                 <Button className="w-full py-6 text-sm font-bold bg-[#B8402A] hover:bg-[#A03520] shadow-sm">
-                  Register Your Restaurant
+                  Start 14-Day Free Trial
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
-              <p className="text-[11px] text-center text-[#6F655C]">
-                Setup takes under 5 minutes. Go live instantly upon subscription.
-              </p>
-            </div>
-          </div>
-
-          {/* Pro Plan (Placeholder / Coming Soon) */}
-          <div className="bg-white/60 rounded-3xl p-8 border border-[#E7DFD3] shadow-xs flex flex-col justify-between opacity-75 relative">
-            <div className="absolute top-0 right-0 bg-[#6F655C] text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-bl-xl">
-              Coming Soon
-            </div>
-
-            <div className="space-y-6">
-              <div className="space-y-2">
-                <h2 className="text-xl font-black text-[#1F1A17] font-display">
-                  Pro Plan
-                </h2>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-display text-5xl font-black tabular-nums text-muted">
-                    ₹1,499
-                  </span>
-                  <span className="text-xs font-semibold text-muted">
-                    / month
-                  </span>
-                </div>
-                <p className="text-xs text-muted">
-                  Advanced multi-outlet management, customer loyalty rewards, and automated aggregator sync.
-                </p>
+              <div className="flex items-center justify-center gap-4 text-[11px] text-[#6F655C]">
+                <span>✓ No credit card required to start</span>
+                <span>✓ Cancel anytime with 1 click</span>
+                <span>✓ GST invoice provided</span>
               </div>
-
-              {/* Features Checklist */}
-              <div className="space-y-3 text-xs text-muted border-t border-[#E7DFD3] pt-6">
-                {[
-                  "Everything in Starter Plan",
-                  "Multi-outlet chain management from single login",
-                  "Customer loyalty points & discount vouchers",
-                  "Swiggy & Zomato order consolidation",
-                  "Raw material recipe cost optimization",
-                  "Priority WhatsApp support line",
-                ].map((feature, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-muted shrink-0 mt-0.5" />
-                    <span className="font-medium">{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-6">
-              <Button disabled variant="secondary" className="w-full py-6 text-sm font-bold cursor-not-allowed">
-                Available Later in 2026
-              </Button>
             </div>
           </div>
         </div>
@@ -186,44 +168,44 @@ export default function PricingPage() {
               Frequently Asked Questions
             </h2>
             <p className="text-xs text-[#6F655C]">
-              Everything you need to know about Cryemic subscriptions.
+              Honest answers for café owners.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] space-y-2">
               <h3 className="text-xs font-bold text-[#1F1A17]">
-                Do I need to buy thermal printers or specialized hardware?
+                Why web push instead of WhatsApp Business?
               </h3>
               <p className="text-xs text-[#6F655C] leading-relaxed">
-                No. Cryemic runs completely in the browser on any phone, tablet, laptop, or desktop computer you already own. You can print receipts using standard browser print or save them as PDFs.
+                WhatsApp charges ₹0.75 to ₹0.90 per marketing message, requires template pre-approvals, and frequently bans café business numbers when broadcast volumes grow. Web push sends directly to your diners’ phone screens for ₹0 per message with zero ban risk.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] space-y-2">
               <h3 className="text-xs font-bold text-[#1F1A17]">
-                Do you charge commission on diner food bills?
+                Does push work on iPhones (iOS)?
               </h3>
               <p className="text-xs text-[#6F655C] leading-relaxed">
-                Never. Diners pay your restaurant directly via your own UPI QR code or cash at the counter. Cryemic never touches your money and charges 0% transaction commission.
+                Yes! Since iOS 16.4, Apple Safari supports standard W3C Web Push notifications. Diners on iPhone add your café to their home screen in 2 taps, and they receive lock-screen alerts just like an app from the App Store.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] space-y-2">
               <h3 className="text-xs font-bold text-[#1F1A17]">
-                How does the monthly subscription work?
+                Do I need to buy expensive POS hardware or printers?
               </h3>
               <p className="text-xs text-[#6F655C] leading-relaxed">
-                You subscribe conveniently online via Razorpay. Your subscription renews monthly with automatic invoices and GST breakdowns.
+                No. Cryemic runs entirely in the browser on any smartphone, iPad, tablet, or counter laptop. Thermal 80mm receipts print over standard browser print or USB/Bluetooth, and digital receipts can be sent directly via WhatsApp.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] space-y-2">
               <h3 className="text-xs font-bold text-[#1F1A17]">
-                Is Cryemic GST compliant for Indian restaurants?
+                Do you charge commission on food orders?
               </h3>
               <p className="text-xs text-[#6F655C] leading-relaxed">
-                Yes. Bills follow statutory Indian GST requirements with automatic 50/50 CGST and SGST allocation, sequential financial year numbering (e.g. CR/2026-27/000042), and round-off to the nearest rupee.
+                0% commission, always. Diners pay you directly via cash or UPI to your own VPA/QR code. You keep 100% of your earnings.
               </p>
             </div>
           </div>
@@ -240,12 +222,14 @@ export default function PricingPage() {
             {APP_CONFIG.name}
           </div>
           <div className="flex items-center gap-4">
+            <Link href="/" className="hover:text-[#1F1A17]">Home</Link>
             <Link href="/pricing" className="hover:text-[#1F1A17]">Pricing</Link>
             <Link href="/contact" className="hover:text-[#1F1A17]">Contact</Link>
             <Link href="/privacy" className="hover:text-[#1F1A17]">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-[#1F1A17]">Terms of Service</Link>
+            <Link href="/refund" className="hover:text-[#1F1A17]">Refund Policy</Link>
           </div>
-          <p>© 2026 Cryemic Technologies. Made in India.</p>
+          <p>© 2026 Cryemic Technologies. Built for Indian Food & Beverage.</p>
         </div>
       </footer>
     </div>
