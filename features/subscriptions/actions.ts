@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   createRazorpaySubscription,
@@ -588,12 +589,12 @@ export async function resumeSubscriptionAction(
       return { success: false, error: updateError.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "subscription.resumed",
       entity: "subscription",
-      entity_id: sub.razorpay_subscription_id,
+      entityId: sub.razorpay_subscription_id,
     });
 
     revalidatePath(`/${restaurantSlug}/dashboard/subscription`);

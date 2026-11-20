@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import {
   ProfileSettingsSchema,
   BillingTaxSettingsSchema,
@@ -50,12 +51,12 @@ export async function updateProfileSettingsAction(
       return { success: false, error: error.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "settings.profile_updated",
       entity: "restaurants",
-      entity_id: restaurant.id,
+      entityId: restaurant.id,
       meta: { name, phone, city },
     });
 
@@ -100,12 +101,12 @@ export async function updateBillingTaxSettingsAction(
       return { success: false, error: error.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "settings.tax_updated",
       entity: "restaurants",
-      entity_id: restaurant.id,
+      entityId: restaurant.id,
       meta: { gst_enabled, gstin, gst_rate, prices_include_gst },
     });
 
@@ -147,12 +148,12 @@ export async function updatePaymentSettingsAction(
       return { success: false, error: error.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "settings.payments_updated",
       entity: "restaurants",
-      entity_id: restaurant.id,
+      entityId: restaurant.id,
       meta: { upi_id },
     });
 
@@ -195,12 +196,12 @@ export async function updateReceiptSettingsAction(
       return { success: false, error: error.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "settings.receipts_updated",
       entity: "restaurants",
-      entity_id: restaurant.id,
+      entityId: restaurant.id,
       meta: { max_discount_percent },
     });
 
@@ -242,12 +243,12 @@ export async function updateOperationsSettingsAction(
       return { success: false, error: error.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "settings.operations_updated",
       entity: "restaurants",
-      entity_id: restaurant.id,
+      entityId: restaurant.id,
       meta: { order_acceptance_mode },
     });
 

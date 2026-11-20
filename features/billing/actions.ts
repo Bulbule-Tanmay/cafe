@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { calculateBill, generateBillNumber } from "@/lib/money";
 import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { APP_CONFIG } from "@/lib/config";
 import { SettleBillSchema, type SettleBillInput } from "./validations";
 
@@ -119,12 +120,12 @@ export async function settleBillAction(
       }
 
       // 6. Audit log
-      await supabase.from("audit_log").insert({
-        restaurant_id: restaurant.id,
-        user_id: user.id,
+      await logAuditEvent({
+        restaurantId: restaurant.id,
+        userId: user.id,
         action: "bill.settled",
         entity: "order",
-        entity_id: order.id,
+        entityId: order.id,
         meta: {
           billNumber: generatedBillNo,
           grandTotal,

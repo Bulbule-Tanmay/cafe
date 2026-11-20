@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { withSuperAdminAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { APP_CONFIG } from "@/lib/config";
 import {
   CreateRestaurantSchema,
@@ -82,12 +83,12 @@ export async function createRestaurantAction(
     });
 
     // 3. Audit log
-    await supabase.from("audit_log").insert({
-      restaurant_id: newRest.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: newRest.id,
+      userId: user.id,
       action: "restaurant_created_by_admin",
       entity: "restaurants",
-      entity_id: newRest.id,
+      entityId: newRest.id,
       meta: { name, slug, owner_email },
     });
 
@@ -168,12 +169,12 @@ export async function recordSubscriptionPaymentAction(
     }
 
     // 3. Audit log
-    await supabase.from("audit_log").insert({
-      restaurant_id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant_id,
+      userId: user.id,
       action: "subscription_extended",
       entity: "subscription_log",
-      entity_id: restaurant_id,
+      entityId: restaurant_id,
       meta: { amount_inr, active_until, paid_on, reason: note },
     });
 

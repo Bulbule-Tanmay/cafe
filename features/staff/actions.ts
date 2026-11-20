@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { APP_CONFIG } from "@/lib/config";
 import { sendStaffInviteEmail } from "@/lib/email";
@@ -287,12 +288,12 @@ export async function removeStaffAction(
       return { success: false, error: deleteError.message };
     }
 
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "staff.removed",
       entity: "memberships",
-      entity_id: membershipId,
+      entityId: membershipId,
       meta: { role: targetMem.role },
     });
 

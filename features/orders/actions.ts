@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
 import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { normalizeIndianPhone } from "@/lib/phone";
 import {
   PlaceOrderSchema,
@@ -281,12 +282,12 @@ export async function updateOrderStatusAction(
 
       // Audit log cancellation
       if (status === "cancelled") {
-        await supabase.from("audit_log").insert({
-          restaurant_id: restaurant.id,
-          user_id: user.id,
+        await logAuditEvent({
+          restaurantId: restaurant.id,
+          userId: user.id,
           action: "order.cancelled",
           entity: "order",
-          entity_id: order_id,
+          entityId: order_id,
           meta: { rejection_reason: rejection_reason || "None specified" },
         });
       }

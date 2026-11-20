@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeIndianPhone } from "@/lib/phone";
 import {
@@ -607,12 +608,12 @@ export async function recordWhatsAppBillSentAction(
     }
 
     // 2. Audit log
-    await supabase.from("audit_log").insert({
-      restaurant_id: restaurant.id,
-      user_id: user.id,
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
       action: "bill.whatsapp_sent",
       entity: "orders",
-      entity_id: orderId,
+      entityId: orderId,
       meta: {
         phone: phoneNorm.normalized,
         timestamp: nowIso,
