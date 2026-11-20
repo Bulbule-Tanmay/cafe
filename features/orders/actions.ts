@@ -143,12 +143,13 @@ export async function placeOrderAction(
 
 /**
  * Valid order status lifecycle transitions
+ * Allows forward leaps (e.g. pending -> ready or served) for fast cafe operations
  */
 const VALID_ORDER_TRANSITIONS: Record<string, string[]> = {
-  pending: ["accepted", "preparing", "cancelled"],
-  accepted: ["preparing", "ready", "cancelled"],
-  preparing: ["ready", "cancelled"],
-  ready: ["served", "cancelled"],
+  pending: ["accepted", "preparing", "ready", "served", "cancelled"],
+  accepted: ["preparing", "ready", "served", "cancelled"],
+  preparing: ["ready", "served", "cancelled"],
+  ready: ["served", "completed", "cancelled"],
   served: ["completed", "cancelled"],
   completed: [], // Terminal
   cancelled: [], // Terminal
@@ -236,13 +237,18 @@ export async function updateOrderStatusAction(
       // 1. Fetch current order status to validate transition
       const { data: currentOrder, error: fetchError } = await supabase
         .from("orders")
-        .select("id, status")
+        .select("id, status, accepted_at")
         .eq("id", order_id)
         .eq("restaurant_id", restaurant.id)
         .single();
 
       if (fetchError || !currentOrder) {
         return { success: false, error: "Order not found." };
+      }
+
+      // Idempotent: already at the requested status
+      if (currentOrder.status === status) {
+        return { success: true };
       }
 
       // Check lifecycle transition
@@ -261,9 +267,14 @@ export async function updateOrderStatusAction(
         note?: string;
       } = { status };
 
-      if (status === "accepted" || status === "preparing") {
+      if (
+        (status === "accepted" || status === "preparing" || status === "ready" || status === "served") &&
+        !currentOrder.accepted_at
+      ) {
         updateData.accepted_at = new Date().toISOString();
-      } else if (status === "completed") {
+      }
+
+      if (status === "completed") {
         updateData.completed_at = new Date().toISOString();
       } else if (status === "cancelled" && rejection_reason) {
         updateData.note = `Rejected: ${rejection_reason}`;

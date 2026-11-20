@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
@@ -52,7 +52,44 @@ export function LiveOrdersBoard({
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
   const [waiterCalls, setWaiterCalls] = useState<CallWaiterTicket[]>(initialWaiterCalls);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [actionInProgress, setActionInProgress] = useState<string | null>(null);
+  const [processingOrders, setProcessingOrders] = useState<Record<string, OrderStatus>>({});
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // In-flight optimistic updates map to prevent polling / RSC revalidation from reverting before server confirms
+  const pendingUpdatesRef = useRef<Map<string, { status: OrderStatus; timestamp: number }>>(new Map());
+
+  // Reconcile incoming server orders with in-flight optimistic statuses
+  const reconcileOrders = useCallback((incoming: OrderRecord[]) => {
+    const now = Date.now();
+    // Evict stale optimistic overrides older than 12 seconds
+    for (const [id, update] of pendingUpdatesRef.current.entries()) {
+      if (now - update.timestamp > 12000) {
+        pendingUpdatesRef.current.delete(id);
+      }
+    }
+
+    return incoming
+      .map((order) => {
+        const pending = pendingUpdatesRef.current.get(order.id);
+        if (pending) {
+          // If server caught up to or passed the target status, clear override
+          if (order.status === pending.status) {
+            pendingUpdatesRef.current.delete(order.id);
+            return order;
+          }
+          // Otherwise preserve the optimistic status so the UI doesn't jump back
+          return { ...order, status: pending.status };
+        }
+        return order;
+      })
+      .filter((order) => {
+        const pending = pendingUpdatesRef.current.get(order.id);
+        if (pending && (pending.status === "completed" || pending.status === "cancelled")) {
+          return false;
+        }
+        return true;
+      });
+  }, []);
 
   // Reject modal state
   const [rejectingOrderId, setRejectingOrderId] = useState<string | null>(null);
@@ -78,7 +115,7 @@ export function LiveOrdersBoard({
   const [prevInitialOrders, setPrevInitialOrders] = useState(initialOrders);
   if (initialOrders !== prevInitialOrders) {
     setPrevInitialOrders(initialOrders);
-    setOrders(initialOrders);
+    setOrders(reconcileOrders(initialOrders));
   }
 
   const [prevInitialWaiterCalls, setPrevInitialWaiterCalls] = useState(initialWaiterCalls);
@@ -106,7 +143,7 @@ export function LiveOrdersBoard({
                 soundEffects.playNewOrderChime();
               }
             }
-            return incomingOrders;
+            return reconcileOrders(incomingOrders);
           });
 
           setWaiterCalls((prev) => {
@@ -126,7 +163,7 @@ export function LiveOrdersBoard({
         // Non-blocking fallback
       }
     },
-    [restaurant.slug]
+    [restaurant.slug, reconcileOrders]
   );
 
   // Realtime Supabase channels (Broadcast + Postgres changes)
@@ -203,22 +240,26 @@ export function LiveOrdersBoard({
     };
   }, [syncLatestOrders]);
 
-  // Handle status update
+  // Handle status update with optimistic lock, realtime broadcast, error recovery & auto-cleanup
   const handleUpdateStatus = async (
     orderId: string,
     newStatus: OrderStatus,
     reason?: string
   ) => {
-    setActionInProgress(orderId);
+    // Record processing status & in-flight optimistic override
+    setProcessingOrders((prev) => ({ ...prev, [orderId]: newStatus }));
+    pendingUpdatesRef.current.set(orderId, { status: newStatus, timestamp: Date.now() });
 
     // Optimistic UI update
     setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+      prev
+        .map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+        .filter((o) => (newStatus === "completed" || newStatus === "cancelled" ? o.id !== orderId : true))
     );
 
     soundEffects.playAcknowledgeBeep();
 
-    // Instantly broadcast to customer's open screen via WebSocket (<10ms)
+    // Broadcast to customer screen via WebSocket with auto-cleanup
     try {
       const supabase = createClient();
       const customerChannel = supabase.channel(`order-${orderId}`);
@@ -229,19 +270,46 @@ export function LiveOrdersBoard({
             event: "status_updated",
             payload: { status: newStatus, note: reason ? `Rejected: ${reason}` : undefined },
           });
+          setTimeout(() => {
+            supabase.removeChannel(customerChannel);
+          }, 1000);
         }
       });
     } catch {
       // Non-blocking fallback
     }
 
-    await updateOrderStatusAction(restaurant.slug, {
-      order_id: orderId,
-      status: newStatus,
-      rejection_reason: reason,
-    });
+    try {
+      const res = await updateOrderStatusAction(restaurant.slug, {
+        order_id: orderId,
+        status: newStatus,
+        rejection_reason: reason,
+      });
 
-    setActionInProgress(null);
+      if (!res.success) {
+        pendingUpdatesRef.current.delete(orderId);
+        setErrorMessage(res.error || "Failed to update order status");
+        setTimeout(() => setErrorMessage(null), 5000);
+        void syncLatestOrders(false);
+      } else {
+        // Keep in pendingUpdatesRef for 2s buffer so fast polling doesn't revert
+        setTimeout(() => {
+          pendingUpdatesRef.current.delete(orderId);
+        }, 2000);
+      }
+    } catch (err: unknown) {
+      pendingUpdatesRef.current.delete(orderId);
+      const msg = err instanceof Error ? err.message : "Error updating order";
+      setErrorMessage(msg);
+      setTimeout(() => setErrorMessage(null), 5000);
+      void syncLatestOrders(false);
+    } finally {
+      setProcessingOrders((prev) => {
+        const next = { ...prev };
+        delete next[orderId];
+        return next;
+      });
+    }
   };
 
   // Handle Reject Submit
@@ -326,6 +394,22 @@ export function LiveOrdersBoard({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Error alert toast / notification bar */}
+      {errorMessage && (
+        <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3.5 shadow-sm flex items-center justify-between text-rose-900 animate-in fade-in">
+          <div className="flex items-center gap-2.5 text-xs font-semibold">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          <button
+            onClick={() => setErrorMessage(null)}
+            className="p-1 rounded-lg hover:bg-rose-100 text-rose-600 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
 
@@ -428,8 +512,11 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onAccept={() => handleUpdateStatus(order.id, "preparing")}
+                  onDirectReady={() => handleUpdateStatus(order.id, "ready")}
+                  onDirectServed={() => handleUpdateStatus(order.id, "served")}
                   onReject={() => setRejectingOrderId(order.id)}
-                  isProcessing={actionInProgress === order.id}
+                  isProcessing={Boolean(processingOrders[order.id])}
+                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -463,7 +550,9 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onMarkReady={() => handleUpdateStatus(order.id, "ready")}
-                  isProcessing={actionInProgress === order.id}
+                  onDirectServed={() => handleUpdateStatus(order.id, "served")}
+                  isProcessing={Boolean(processingOrders[order.id])}
+                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -497,7 +586,8 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onMarkServed={() => handleUpdateStatus(order.id, "served")}
-                  isProcessing={actionInProgress === order.id}
+                  isProcessing={Boolean(processingOrders[order.id])}
+                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -532,7 +622,8 @@ export function LiveOrdersBoard({
                   formatElapsed={formatElapsed}
                   onComplete={() => handleUpdateStatus(order.id, "completed")}
                   restaurantSlug={restaurant.slug}
-                  isProcessing={actionInProgress === order.id}
+                  isProcessing={Boolean(processingOrders[order.id])}
+                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -627,9 +718,12 @@ interface OrderCardProps {
   onReject?: () => void;
   onMarkReady?: () => void;
   onMarkServed?: () => void;
+  onDirectReady?: () => void;
+  onDirectServed?: () => void;
   onComplete?: () => void;
   restaurantSlug?: string;
   isProcessing?: boolean;
+  processingStatus?: OrderStatus | null;
 }
 
 function OrderCard({
@@ -639,9 +733,12 @@ function OrderCard({
   onReject,
   onMarkReady,
   onMarkServed,
+  onDirectReady,
+  onDirectServed,
   onComplete,
   restaurantSlug,
   isProcessing,
+  processingStatus,
 }: OrderCardProps) {
   const elapsedText = formatElapsed(order.created_at);
 
@@ -719,81 +816,136 @@ function OrderCard({
       </div>
 
       {/* Card Footer: Total + Action Buttons */}
-      <div className="pt-2 border-t border-[#E7DFD3] flex items-center justify-between gap-2">
-        <div>
-          <span className="text-[10px] text-[#6F655C] block">Total</span>
-          <span className="text-xs font-black text-[#1F1A17]">
-            {formatINR(order.grand_total)}
-          </span>
+      <div className="pt-2.5 border-t border-[#E7DFD3] space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span className="text-[10px] text-[#6F655C] block">Total</span>
+            <span className="text-xs font-black text-[#1F1A17]">
+              {formatINR(order.grand_total)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {/* Pending Actions */}
+            {onAccept && (
+              <>
+                <button
+                  type="button"
+                  onClick={onReject}
+                  disabled={isProcessing}
+                  className="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition disabled:opacity-50"
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={onAccept}
+                  disabled={isProcessing}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50"
+                >
+                  {isProcessing && processingStatus === "preparing" && (
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                  )}
+                  Accept
+                </button>
+              </>
+            )}
+
+            {/* Preparing Actions */}
+            {onMarkReady && (
+              <button
+                type="button"
+                onClick={onMarkReady}
+                disabled={isProcessing}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs disabled:opacity-50"
+              >
+                {isProcessing && processingStatus === "ready" && (
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                )}
+                Mark Ready
+              </button>
+            )}
+
+            {/* Ready Actions */}
+            {onMarkServed && (
+              <button
+                type="button"
+                onClick={onMarkServed}
+                disabled={isProcessing}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs disabled:opacity-50"
+              >
+                {isProcessing && processingStatus === "served" && (
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                )}
+                Mark Served
+              </button>
+            )}
+
+            {/* Served Actions: POS Settle or Complete */}
+            {onComplete && restaurantSlug && (
+              <div className="flex items-center gap-1">
+                <Link
+                  href={`/${restaurantSlug}/dashboard/pos?table=${order.table_id || ""}`}
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] text-[11px] font-bold hover:bg-white transition"
+                >
+                  POS Bill
+                </Link>
+                <button
+                  type="button"
+                  onClick={onComplete}
+                  disabled={isProcessing}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition disabled:opacity-50"
+                >
+                  {isProcessing && processingStatus === "completed" && (
+                    <RefreshCw className="w-3 h-3 animate-spin" />
+                  )}
+                  Complete
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {/* Pending Actions */}
-          {onAccept && (
-            <>
+        {/* Quick Direct Actions Bar (Direct Ready / Direct Served) */}
+        {(onDirectReady || onDirectServed) && (
+          <div className="flex items-center gap-1.5 pt-1.5 border-t border-dashed border-[#E7DFD3]">
+            <span className="text-[10px] font-bold text-[#8C827A] uppercase tracking-wider shrink-0">
+              Quick:
+            </span>
+            {onDirectReady && (
               <button
                 type="button"
-                onClick={onReject}
+                onClick={onDirectReady}
                 disabled={isProcessing}
-                className="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200 transition shadow-2xs disabled:opacity-50"
+                title="Skip kitchen preparation, mark directly as ready to serve"
               >
-                Reject
+                {isProcessing && processingStatus === "ready" ? (
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3 h-3 text-blue-600" />
+                )}
+                Direct Ready
               </button>
+            )}
+            {onDirectServed && (
               <button
                 type="button"
-                onClick={onAccept}
+                onClick={onDirectServed}
                 disabled={isProcessing}
-                className="px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition shadow-2xs disabled:opacity-50"
+                title="Skip intermediate steps, mark directly as served"
               >
-                Accept
+                {isProcessing && processingStatus === "served" ? (
+                  <RefreshCw className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Check className="w-3 h-3 text-emerald-600" />
+                )}
+                Direct Served
               </button>
-            </>
-          )}
-
-          {/* Preparing Actions */}
-          {onMarkReady && (
-            <button
-              type="button"
-              onClick={onMarkReady}
-              disabled={isProcessing}
-              className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs disabled:opacity-50"
-            >
-              Mark Ready
-            </button>
-          )}
-
-          {/* Ready Actions */}
-          {onMarkServed && (
-            <button
-              type="button"
-              onClick={onMarkServed}
-              disabled={isProcessing}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs disabled:opacity-50"
-            >
-              Mark Served
-            </button>
-          )}
-
-          {/* Served Actions: POS Settle or Complete */}
-          {onComplete && restaurantSlug && (
-            <div className="flex items-center gap-1">
-              <Link
-                href={`/${restaurantSlug}/dashboard/pos?table=${order.table_id || ""}`}
-                className="px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] text-[11px] font-bold hover:bg-white transition"
-              >
-                POS Bill
-              </Link>
-              <button
-                type="button"
-                onClick={onComplete}
-                disabled={isProcessing}
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition disabled:opacity-50"
-              >
-                Complete
-              </button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
