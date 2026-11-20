@@ -109,25 +109,10 @@ export function PushOptInBanner({
           }
         });
       }
-      return;
+      // Note: We deliberately do NOT return here so the modal/option always shows even if previously granted.
     }
 
-    if (Notification.permission === "denied") {
-      return;
-    }
-
-    // 3. Check if user already dismissed or already subscribed
-    const dismissedUntil = localStorage.getItem(`push_dismissed_${slug}`);
-    if (dismissedUntil && Number(dismissedUntil) > Date.now()) {
-      return;
-    }
-
-    const alreadySubscribed = localStorage.getItem(`push_subscribed_${slug}`);
-    if (alreadySubscribed) {
-      return;
-    }
-
-    // 4. Detect iOS Safari outside standalone PWA
+    // 3. Detect iOS Safari outside standalone PWA
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOS = /iphone|ipad|ipod/.test(userAgent);
     const isStandalone =
@@ -142,16 +127,13 @@ export function PushOptInBanner({
       return () => clearTimeout(iosTimer);
     }
 
-    // Show soft prompt after a slight delay
-    const timer = setTimeout(() => setVisible(true), 1500);
+    // 4. Always show the allow notification prompt after a slight delay
+    const timer = setTimeout(() => setVisible(true), 1200);
     return () => clearTimeout(timer);
   }, [slug, customerPhone]);
 
   const handleDismiss = () => {
     setVisible(false);
-    // 14 days cooldown
-    const cooldown = Date.now() + 14 * 24 * 60 * 60 * 1000;
-    localStorage.setItem(`push_dismissed_${slug}`, String(cooldown));
   };
 
   const handleSubscribe = async () => {
@@ -222,7 +204,29 @@ export function PushOptInBanner({
     }
   };
 
-  if (!visible) return null;
+  // Persistent floating trigger button if modal is closed (always accessible)
+  if (!visible) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setSubscribed(false);
+          setPermissionDenied(false);
+          setVisible(true);
+        }}
+        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white dark:bg-zinc-900 border border-[#E7DFD3] dark:border-zinc-800 text-ink text-xs font-bold shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition group cursor-pointer"
+        title="Enable or view VIP food alerts"
+        aria-label="Open notifications prompt"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
+        </span>
+        <Bell className="w-4 h-4 text-primary group-hover:rotate-12 transition-transform" />
+        <span>Allow Notifications</span>
+      </button>
+    );
+  }
 
   return (
     <>
