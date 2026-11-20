@@ -61,21 +61,51 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
         throw new Error("VAPID public key is not configured in environment.");
       }
 
-      const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
+      await navigator.serviceWorker.register("/sw.js");
+      const reg = await navigator.serviceWorker.ready;
 
-      const existingSub = await reg.pushManager.getSubscription();
       let subscription: PushSubscription;
-      if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
-        subscription = existingSub;
-      } else {
-        if (existingSub) {
-          await existingSub.unsubscribe();
+      const keyArray = urlBase64ToUint8Array(vapidKey);
+
+      try {
+        const existingSub = await reg.pushManager.getSubscription();
+        if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
+          subscription = existingSub;
+        } else {
+          if (existingSub) {
+            try {
+              await existingSub.unsubscribe();
+            } catch {
+              // ignore unsubscribe errors
+            }
+          }
+          subscription = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: keyArray,
+          });
         }
-        subscription = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        });
+      } catch (subErr: unknown) {
+        const subMsg = subErr instanceof Error ? subErr.message : String(subErr);
+        if (subMsg.includes("push service error")) {
+          // Self-heal: clear stale service worker registrations and retry
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) {
+            try {
+              await r.unregister();
+            } catch {
+              // ignore
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          await navigator.serviceWorker.register("/sw.js");
+          const freshReg = await navigator.serviceWorker.ready;
+          subscription = await freshReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: keyArray,
+          });
+        } else {
+          throw subErr;
+        }
       }
 
       const jsonSub = subscription.toJSON();
@@ -100,7 +130,23 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
       localStorage.setItem(`push_subscribed_${slug}`, "true");
       setTestResult("This device has been registered! Click 'Test Push Notification' to send a test.");
     } catch (err) {
-      setTestResult(`Error: ${err instanceof Error ? err.message : "Failed to register this device."}`);
+      const msg = err instanceof Error ? err.message : "Failed to register this device.";
+      let friendlyMsg = msg;
+      if (msg.includes("push service error")) {
+        const isBrave =
+          typeof window !== "undefined" &&
+          (Boolean((navigator as unknown as { brave?: { isBrave?: () => Promise<boolean> } }).brave) ||
+            Boolean((window as unknown as { chrome?: { brave?: unknown } }).chrome?.brave));
+
+        if (isBrave) {
+          friendlyMsg =
+            "Brave blocks push notifications by default. Please go to brave://settings/privacy, enable 'Use Google services for push messaging', and reload this page.";
+        } else {
+          friendlyMsg =
+            "Push service error: The browser push service could not be reached. If you are in Incognito/Private mode, please use a standard window. If on Chrome/Edge, reset site permissions in the address bar (tune/lock icon) and refresh.";
+        }
+      }
+      setTestResult(`Error: ${friendlyMsg}`);
     } finally {
       setDeviceSubscribing(false);
     }
