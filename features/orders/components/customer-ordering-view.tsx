@@ -76,7 +76,7 @@ export function CustomerOrderingView({
 
   // Client states
   const [search, setSearch] = useState("");
-  const [activeCategory, setActiveCategory] = useState<string>(categories[0]?.id || "all");
+  const [activeCategory, setActiveCategory] = useState<string>("all");
   const [vegOnly, setVegOnly] = useState(false);
 
   // Cart state persisted per table in localStorage (migrates legacy dineflow_cart_ keys)
