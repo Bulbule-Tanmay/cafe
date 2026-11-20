@@ -21,6 +21,20 @@ export function urlBase64ToUint8Array(base64String: string) {
   return outputArray;
 }
 
+export function isSameApplicationServerKey(
+  existingSub: PushSubscription,
+  targetVapidKey: string
+): boolean {
+  if (!existingSub.options?.applicationServerKey) return false;
+  const existingBytes = new Uint8Array(existingSub.options.applicationServerKey);
+  const targetBytes = urlBase64ToUint8Array(targetVapidKey);
+  if (existingBytes.length !== targetBytes.length) return false;
+  for (let i = 0; i < existingBytes.length; i++) {
+    if (existingBytes[i] !== targetBytes[i]) return false;
+  }
+  return true;
+}
+
 export function PushOptInBanner({
   slug,
   restaurantName,
@@ -50,13 +64,19 @@ export function PushOptInBanner({
           await navigator.serviceWorker.ready;
           try {
             const existingSub = await reg.pushManager.getSubscription();
-            if (existingSub) {
-              await existingSub.unsubscribe();
+            let subscription: PushSubscription;
+            if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
+              subscription = existingSub;
+            } else {
+              if (existingSub) {
+                await existingSub.unsubscribe();
+              }
+              subscription = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidKey),
+              });
             }
-            const subscription = await reg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: urlBase64ToUint8Array(vapidKey),
-            });
+
             const jsonSub = subscription.toJSON();
             if (jsonSub.endpoint && jsonSub.keys?.p256dh && jsonSub.keys?.auth) {
               await subscribePushAction(slug, {
@@ -142,16 +162,20 @@ export function PushOptInBanner({
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      // Cleanly unsubscribe any previous key to avoid key mismatch exceptions
+      // Reuse if existing subscription already uses current VAPID key; otherwise clean unsubscribe
       const existingSub = await reg.pushManager.getSubscription();
-      if (existingSub) {
-        await existingSub.unsubscribe();
+      let subscription: PushSubscription;
+      if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
+        subscription = existingSub;
+      } else {
+        if (existingSub) {
+          await existingSub.unsubscribe();
+        }
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        });
       }
-
-      const subscription = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
 
       const jsonSub = subscription.toJSON();
       if (!jsonSub.endpoint || !jsonSub.keys?.p256dh || !jsonSub.keys?.auth) {

@@ -25,7 +25,7 @@ import {
   sendTestNotificationAction,
   subscribePushAction,
 } from "../actions";
-import { urlBase64ToUint8Array } from "./push-opt-in-banner";
+import { urlBase64ToUint8Array, isSameApplicationServerKey } from "./push-opt-in-banner";
 import type { MarketingData } from "../queries";
 
 interface MarketingDashboardProps {
@@ -65,14 +65,18 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
       await navigator.serviceWorker.ready;
 
       const existingSub = await reg.pushManager.getSubscription();
-      if (existingSub) {
-        await existingSub.unsubscribe();
+      let subscription: PushSubscription;
+      if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
+        subscription = existingSub;
+      } else {
+        if (existingSub) {
+          await existingSub.unsubscribe();
+        }
+        subscription = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        });
       }
-
-      const subscription = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
 
       const jsonSub = subscription.toJSON();
       if (!jsonSub.endpoint || !jsonSub.keys?.p256dh || !jsonSub.keys?.auth) {
@@ -106,13 +110,34 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
     setTestSending(true);
     setTestResult(null);
     try {
+      let currentEndpoint: string | undefined = undefined;
+      if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window) {
+        if (Notification.permission === "granted") {
+          try {
+            const reg = await navigator.serviceWorker.ready;
+            const sub = await reg.pushManager.getSubscription();
+            if (sub?.endpoint) {
+              currentEndpoint = sub.endpoint;
+            }
+          } catch {
+            // fallback
+          }
+        }
+      }
+
       const res = await sendTestNotificationAction(
         slug,
         "Special Offer from Cryemic",
-        "This is a live test of your Web Push notification system!"
+        "This is a live test of your Web Push notification system!",
+        currentEndpoint
       );
+
       if (res.success) {
-        setTestResult("Test notification sent successfully!");
+        setTestResult(
+          currentEndpoint
+            ? "Test notification sent to this device! Check your notification tray."
+            : "Test notification sent successfully to active subscriber!"
+        );
       } else {
         setTestResult(`Error: ${res.error}`);
       }

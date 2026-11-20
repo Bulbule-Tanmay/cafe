@@ -277,27 +277,34 @@ export async function createCampaignAction(
 export async function sendTestNotificationAction(
   slug: string,
   title: string,
-  body: string
+  body: string,
+  targetEndpoint?: string
 ): Promise<ActionResult<{ sent: boolean }>> {
   return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
-    // Find the latest active subscription for this restaurant
-    const { data: latestSub, error } = await supabase
+    let subQuery = supabase
       .from("push_subscriptions")
       .select("id, endpoint, p256dh, auth, restaurant_id")
       .eq("restaurant_id", restaurant.id)
-      .eq("is_active", true)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .eq("is_active", true);
 
-    if (error || !latestSub) {
+    if (targetEndpoint) {
+      subQuery = subQuery.eq("endpoint", targetEndpoint);
+    } else {
+      subQuery = subQuery.order("created_at", { ascending: false }).limit(1);
+    }
+
+    const { data: targetSub, error } = await subQuery.maybeSingle();
+
+    if (error || !targetSub) {
       return {
         success: false,
-        error: "No active push subscriber found. Please opt in on your customer ordering page first.",
+        error: targetEndpoint
+          ? "This device is not registered yet. Click 'Enable on this device' first."
+          : "No active push subscriber found. Please click 'Enable on this device' or opt in on your customer ordering page.",
       };
     }
 
-    const result = await sendPushToSubscription(latestSub, {
+    const result = await sendPushToSubscription(targetSub, {
       title: `[Test] ${title}`,
       body,
       url: `/${slug}`,
