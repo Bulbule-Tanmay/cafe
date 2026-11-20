@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { unstable_cache } from "next/cache";
 import {
   DateRangeKey,
   SalesReportData,
@@ -96,7 +97,7 @@ function formatIstDateKey(dateIso: string, orderDateIst: string | null): string 
  * Fetches authoritative sales analytics, daily revenue trend, top selling dishes,
  * and payment method distribution for reports, paginating through PostgREST 1000-row limits.
  */
-export async function getSalesReportData(
+async function fallbackSalesReportData(
   restaurantId: string,
   range: DateRangeKey = "30d"
 ): Promise<SalesReportData> {
@@ -276,4 +277,91 @@ export async function getSalesReportData(
     topItems,
     paymentSplit,
   };
+}
+
+async function fetchSalesReportData(
+  restaurantId: string,
+  range: DateRangeKey = "30d"
+): Promise<SalesReportData> {
+  const supabase = createAdminClient();
+  const startDate = getIstStartOfRange(range);
+
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc(
+      "get_sales_report_aggregates",
+      {
+        p_restaurant_id: restaurantId,
+        p_start_date: startDate,
+      }
+    );
+
+    if (!rpcError && rpcData && typeof rpcData === "object") {
+      const res = rpcData as {
+        metrics?: Record<string, unknown>;
+        dailyTrend?: Array<Record<string, unknown>>;
+        topItems?: Array<Record<string, unknown>>;
+        paymentSplit?: Array<Record<string, unknown>>;
+      };
+
+      if (res.metrics) {
+        return {
+          range,
+          metrics: {
+            grossSales: Number(res.metrics.grossSales) || 0,
+            ordersCount: Number(res.metrics.ordersCount) || 0,
+            averageOrderValue: Number(res.metrics.averageOrderValue) || 0,
+            taxableSales: Number(res.metrics.taxableSales) || 0,
+            cgstCollected: Number(res.metrics.cgstCollected) || 0,
+            sgstCollected: Number(res.metrics.sgstCollected) || 0,
+            totalGst: Number(res.metrics.totalGst) || 0,
+            totalDiscount: Number(res.metrics.totalDiscount) || 0,
+          },
+          dailyTrend: (res.dailyTrend || []).map((d) => ({
+            date: String(d.date),
+            sales: Number(d.sales) || 0,
+            orders: Number(d.orders) || 0,
+            aov: Number(d.aov) || 0,
+            taxable: Number(d.taxable) || 0,
+            gst: Number(d.gst) || 0,
+          })),
+          topItems: (res.topItems || []).map((t) => ({
+            name: String(t.name),
+            qty: Number(t.qty) || 0,
+            revenue: Number(t.revenue) || 0,
+          })),
+          paymentSplit: (res.paymentSplit || []).map((p) => ({
+            method: (p.method || "other") as "cash" | "upi" | "other",
+            amount: Number(p.amount) || 0,
+            count: Number(p.count) || 0,
+            percentage: Number(p.percentage) || 0,
+          })),
+        };
+      }
+    }
+  } catch (err) {
+    console.warn("RPC get_sales_report_aggregates failed, using fallback:", err);
+  }
+
+  return await fallbackSalesReportData(restaurantId, range);
+}
+
+/**
+ * Authoritative sales report data, computed via PostgreSQL RPC with caching.
+ */
+export async function getSalesReportData(
+  restaurantId: string,
+  range: DateRangeKey = "30d"
+): Promise<SalesReportData> {
+  try {
+    return await unstable_cache(
+      () => fetchSalesReportData(restaurantId, range),
+      [`sales-report-${restaurantId}-${range}`],
+      {
+        tags: [`reports-${restaurantId}`, `orders-${restaurantId}`],
+        revalidate: 60,
+      }
+    )();
+  } catch {
+    return await fetchSalesReportData(restaurantId, range);
+  }
 }

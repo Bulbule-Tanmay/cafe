@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -347,6 +347,8 @@ export async function verifySubscriptionPaymentAction(
 
     revalidatePath(`/${restaurantSlug}/dashboard/subscription`);
     revalidatePath(`/${restaurantSlug}/dashboard`);
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
 
     return {
       success: true,
@@ -447,6 +449,8 @@ export async function syncSubscriptionStatusAction(
 
       revalidatePath(`/${restaurantSlug}/dashboard/subscription`);
       revalidatePath(`/${restaurantSlug}/dashboard`);
+      revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+      revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
 
       return {
         success: true,

@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { unstable_cache } from "next/cache";
 import { APP_CONFIG } from "@/lib/config";
 import type { User, SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
@@ -99,25 +101,123 @@ export function validateReturnUrl(url: string | null | undefined): string {
 
 /**
  * Gets the current authenticated Supabase user from the server session.
+ * For read layouts and components, inspects session claims locally to avoid redundant HTTP roundtrips.
+ * For sensitive mutations (e.g. Server Actions), caller sets verifyWithAuthServer: true.
  * Cached per request so the layout and page share one result.
  */
-export const getCurrentUser = cache(async (): Promise<User | null> => {
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
+export const getCurrentUser = cache(
+  async (options?: { verifyWithAuthServer?: boolean }): Promise<User | null> => {
+    try {
+      const supabase = await createClient();
 
-    if (error || !user) {
+      // If sensitive mutation requires fresh remote validation against Supabase Auth
+      if (options?.verifyWithAuthServer) {
+        const {
+          data: { user },
+          error,
+        } = await supabase.auth.getUser();
+
+        if (error || !user) {
+          return null;
+        }
+        return user;
+      }
+
+      // Fast-path for reads: check session / claims from cookie
+      if (typeof supabase.auth.getClaims === "function") {
+        try {
+          const { data: claimsData } = await supabase.auth.getClaims();
+          if (claimsData?.claims) {
+            const claims = claimsData.claims;
+            return {
+              id: (claims.sub as string) || (claims.user_id as string),
+              email: claims.email as string,
+              app_metadata: (claims.app_metadata as Record<string, unknown>) || {},
+              user_metadata: (claims.user_metadata as Record<string, unknown>) || {},
+              aud: (claims.aud as string) || "authenticated",
+              created_at: new Date(((claims.iat as number) || 0) * 1000).toISOString(),
+            } as User;
+          }
+        } catch {
+          // Fallback to getSession
+        }
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData?.session?.user) {
+        return sessionData.session.user;
+      }
+
+      // Fallback to getUser if claims decoding is unavailable
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error || !user) {
+        return null;
+      }
+
+      return user;
+    } catch {
       return null;
     }
-
-    return user;
-  } catch {
-    return null;
   }
-});
+);
+
+/**
+ * Cached restaurant lookup using Next.js Data Cache tags.
+ * Persists in memory across requests and is invalidated via revalidateTag('restaurant-${slug}').
+ */
+export const getCachedRestaurantBySlug = (slug: string) =>
+  unstable_cache(
+    async (): Promise<RestaurantRecord | null> => {
+      const supabase = createAdminClient();
+      const { data, error } = await supabase
+        .from("restaurants")
+        .select(`
+          id,
+          name,
+          slug,
+          phone,
+          address,
+          city,
+          state,
+          pincode,
+          gstin,
+          gst_enabled,
+          gst_rate,
+          prices_include_gst,
+          upi_id,
+          logo_url,
+          cover_url,
+          cuisine,
+          opening_hours,
+          order_acceptance_mode,
+          receipt_header,
+          receipt_footer,
+          plan_status,
+          trial_ends_at,
+          active_until,
+          notes_internal,
+          created_at,
+          updated_at
+        `)
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (error || !data) {
+        return null;
+      }
+
+      return data as RestaurantRecord;
+    },
+    [`restaurant-slug-${slug}`],
+    {
+      tags: [`restaurant-${slug}`, "restaurants"],
+      revalidate: 300,
+    }
+  )();
 
 /**
  * Checks if the specified user is a platform super-admin.
@@ -208,63 +308,35 @@ export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
  * Cached per request so the layout and page share one result.
  */
 export const getRestaurantAuthContext = cache(async (restaurantSlug: string) => {
-  const [user, cookieStore] = await Promise.all([
+  const [user, cookieStore, restaurant] = await Promise.all([
     getCurrentUser(),
     cookies(),
+    getCachedRestaurantBySlug(restaurantSlug),
   ]);
 
-  if (!user) {
-    return { user: null, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
+  if (!user || !restaurant) {
+    return {
+      user: user ?? null,
+      membership: null,
+      restaurant: restaurant ?? null,
+      isSuperAdmin: false,
+      isImpersonating: false,
+    };
   }
 
   const supabase = await createClient();
 
-  // 1. Fetch restaurant and check super-admin in parallel
-  const [{ data: restaurant }, userIsSuperAdmin] = await Promise.all([
-    supabase
-      .from("restaurants")
-      .select(`
-        id,
-        name,
-        slug,
-        phone,
-        address,
-        city,
-        state,
-        pincode,
-        gstin,
-        gst_enabled,
-        gst_rate,
-        prices_include_gst,
-        upi_id,
-        logo_url,
-        cover_url,
-        receipt_header,
-        receipt_footer,
-        plan_status,
-        trial_ends_at,
-        active_until,
-        order_acceptance_mode,
-        created_at,
-        updated_at
-      `)
-      .eq("slug", restaurantSlug)
-      .maybeSingle(),
+  // Run super-admin check and membership lookup in parallel
+  const [userIsSuperAdmin, { data: membership }] = await Promise.all([
     isSuperAdmin(user.id),
+    supabase
+      .from("memberships")
+      .select("id, user_id, restaurant_id, role, is_active")
+      .eq("user_id", user.id)
+      .eq("restaurant_id", restaurant.id)
+      .eq("is_active", true)
+      .maybeSingle(),
   ]);
-
-  if (!restaurant) {
-    return { user, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
-  }
-
-  // 2. Fetch membership record
-  const { data: membership } = await supabase
-    .from("memberships")
-    .select("id, user_id, restaurant_id, role, is_active")
-    .eq("user_id", user.id)
-    .eq("restaurant_id", restaurant.id)
-    .eq("is_active", true)
-    .maybeSingle();
 
   const impersonateCookie = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
   const isImpersonating = userIsSuperAdmin && impersonateCookie === restaurant.id;
@@ -278,6 +350,14 @@ export const getRestaurantAuthContext = cache(async (restaurantSlug: string) => 
   };
 });
 
+export interface RestaurantAuthContext {
+  user: User;
+  restaurant: RestaurantRecord;
+  membership: MembershipRecord | null;
+  isSuperAdmin: boolean;
+  isImpersonating: boolean;
+}
+
 /**
  * Route-level guard that enforces required roles for a restaurant page.
  * Redirects unauthenticated or unauthorized users safely.
@@ -285,7 +365,7 @@ export const getRestaurantAuthContext = cache(async (restaurantSlug: string) => 
 export async function requireRestaurantAccess(
   restaurantSlug: string,
   allowedRoles: Role[] = ["owner", "manager", "cashier", "waiter"]
-) {
+): Promise<RestaurantAuthContext> {
   const ctx = await getRestaurantAuthContext(restaurantSlug);
 
   if (!ctx.user) {
@@ -298,14 +378,26 @@ export async function requireRestaurantAccess(
 
   // Super-admin or verified support impersonation can access anything
   if (ctx.isSuperAdmin || ctx.isImpersonating) {
-    return ctx;
+    return {
+      user: ctx.user,
+      restaurant: ctx.restaurant,
+      membership: ctx.membership,
+      isSuperAdmin: ctx.isSuperAdmin,
+      isImpersonating: ctx.isImpersonating,
+    };
   }
 
   if (!ctx.membership || !allowedRoles.includes(ctx.membership.role)) {
     redirect(`/${restaurantSlug}/dashboard/unauthorized`);
   }
 
-  return ctx;
+  return {
+    user: ctx.user,
+    restaurant: ctx.restaurant,
+    membership: ctx.membership,
+    isSuperAdmin: ctx.isSuperAdmin,
+    isImpersonating: ctx.isImpersonating,
+  };
 }
 
 /**
@@ -340,7 +432,7 @@ export async function withRestaurantAuth<T>(
   }) => Promise<ActionResult<T>>
 ): Promise<ActionResult<T>> {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ verifyWithAuthServer: true });
     if (!user) {
       return { success: false, error: "Authentication required. Please sign in." };
     }
@@ -418,7 +510,7 @@ export async function withSuperAdminAuth<T>(
   handler: (ctx: { user: User; supabase: SupabaseClient }) => Promise<ActionResult<T>>
 ): Promise<ActionResult<T>> {
   try {
-    const user = await getCurrentUser();
+    const user = await getCurrentUser({ verifyWithAuthServer: true });
     if (!user) {
       return { success: false, error: "Authentication required. Please sign in." };
     }

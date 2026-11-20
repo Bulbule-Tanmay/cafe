@@ -120,6 +120,7 @@ export default async function RestaurantDashboardLayout({
                 <Link
                   key={item.label}
                   href={item.href}
+                  prefetch={true}
                   className="flex items-center justify-between px-3 py-2 rounded-[6px] text-ink hover:bg-bg transition-colors font-medium group"
                 >
                   <div className="flex items-center gap-2.5">
@@ -218,6 +219,7 @@ export default async function RestaurantDashboardLayout({
           <div className="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-surface border-t border-line flex items-center justify-around z-30 px-2">
             <Link
               href={`/${slug}/dashboard`}
+              prefetch={true}
               className="flex flex-col items-center justify-center text-xs font-medium text-primary py-1"
             >
               <Bell className="w-4 h-4" />
@@ -225,6 +227,7 @@ export default async function RestaurantDashboardLayout({
             </Link>
             <Link
               href={`/${slug}/dashboard/pos`}
+              prefetch={true}
               className="flex flex-col items-center justify-center text-xs font-medium text-muted hover:text-ink py-1"
             >
               <ShoppingBag className="w-4 h-4" />
@@ -232,6 +235,7 @@ export default async function RestaurantDashboardLayout({
             </Link>
             <Link
               href={`/${slug}/dashboard/tables`}
+              prefetch={true}
               className="flex flex-col items-center justify-center text-xs font-medium text-muted hover:text-ink py-1"
             >
               <LayoutGrid className="w-4 h-4" />
@@ -239,6 +243,7 @@ export default async function RestaurantDashboardLayout({
             </Link>
             <Link
               href={`/${slug}/dashboard/menu`}
+              prefetch={true}
               className="flex flex-col items-center justify-center text-xs font-medium text-muted hover:text-ink py-1"
             >
               <BookOpen className="w-4 h-4" />
@@ -246,6 +251,7 @@ export default async function RestaurantDashboardLayout({
             </Link>
             <Link
               href={`/${slug}/dashboard/billing`}
+              prefetch={true}
               className="flex flex-col items-center justify-center text-xs font-medium text-muted hover:text-ink py-1"
             >
               <Receipt className="w-4 h-4" />

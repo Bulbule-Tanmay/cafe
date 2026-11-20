@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { unstable_cache } from "next/cache";
 
 export interface MarketingAnalytics {
   activeSubscribers: number;
@@ -51,7 +52,7 @@ export interface MarketingData {
   analytics: MarketingAnalytics;
 }
 
-export async function getMarketingData(restaurantId: string): Promise<MarketingData> {
+async function fetchMarketingData(restaurantId: string): Promise<MarketingData> {
   const supabase = createAdminClient();
 
   // Run queries concurrently
@@ -183,7 +184,22 @@ export async function getMarketingData(restaurantId: string): Promise<MarketingD
   };
 }
 
-export async function getActiveRestaurantOffers(restaurantId: string) {
+export async function getMarketingData(restaurantId: string): Promise<MarketingData> {
+  try {
+    return await unstable_cache(
+      () => fetchMarketingData(restaurantId),
+      [`marketing-data-${restaurantId}`],
+      {
+        tags: [`marketing-${restaurantId}`],
+        revalidate: 60,
+      }
+    )();
+  } catch {
+    return await fetchMarketingData(restaurantId);
+  }
+}
+
+async function fetchActiveRestaurantOffers(restaurantId: string) {
   const supabase = createAdminClient();
   const nowIso = new Date().toISOString();
 
@@ -197,4 +213,19 @@ export async function getActiveRestaurantOffers(restaurantId: string) {
   return (offers || []).filter((o) => {
     return Boolean(o);
   });
+}
+
+export async function getActiveRestaurantOffers(restaurantId: string) {
+  try {
+    return await unstable_cache(
+      () => fetchActiveRestaurantOffers(restaurantId),
+      [`active-offers-${restaurantId}`],
+      {
+        tags: [`coupons-${restaurantId}`, `marketing-${restaurantId}`],
+        revalidate: 60,
+      }
+    )();
+  } catch {
+    return await fetchActiveRestaurantOffers(restaurantId);
+  }
 }

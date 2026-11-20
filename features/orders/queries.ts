@@ -57,12 +57,37 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
   const { data: orders, error } = await supabase
     .from("orders")
     .select(`
-      *,
+      id,
+      restaurant_id,
+      table_id,
+      order_no,
+      source,
+      status,
+      customer_name,
+      customer_phone,
+      note,
+      subtotal,
+      tax_total,
+      discount_total,
+      round_off,
+      grand_total,
+      payment_status,
+      bill_number,
+      created_at,
       dining_tables (
         label
       ),
       order_items (
-        *
+        id,
+        order_id,
+        menu_item_id,
+        name_snapshot,
+        price_snapshot,
+        qty,
+        modifiers_snapshot,
+        item_note,
+        status,
+        created_at
       )
     `)
     .eq("restaurant_id", restaurantId)
@@ -106,12 +131,37 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
   const { data: order, error } = await supabase
     .from("orders")
     .select(`
-      *,
+      id,
+      restaurant_id,
+      table_id,
+      order_no,
+      source,
+      status,
+      customer_name,
+      customer_phone,
+      note,
+      subtotal,
+      tax_total,
+      discount_total,
+      round_off,
+      grand_total,
+      payment_status,
+      bill_number,
+      created_at,
       dining_tables (
         label
       ),
       order_items (
-        *
+        id,
+        order_id,
+        menu_item_id,
+        name_snapshot,
+        price_snapshot,
+        qty,
+        modifiers_snapshot,
+        item_note,
+        status,
+        created_at
       )
     `)
     .eq("id", orderId)

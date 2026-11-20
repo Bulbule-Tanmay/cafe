@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   verifyRazorpayWebhookSignature,
@@ -111,6 +112,8 @@ export async function POST(request: NextRequest) {
             })
             .eq("id", subscription.restaurant_id);
 
+          revalidateTag(`restaurant-${subscription.restaurant_id}`, { expire: 0 });
+
           // Calculate GST breakdown
           const amountPaid = paymentEntity?.amount
             ? paymentEntity.amount / 100
@@ -192,6 +195,8 @@ export async function POST(request: NextRequest) {
             .from("restaurants")
             .update({ plan_status: "past_due" })
             .eq("id", sub.restaurant_id);
+
+          revalidateTag(`restaurant-${sub.restaurant_id}`, { expire: 0 });
         }
       }
     } else if (eventType === "subscription.cancelled" || eventType === "subscription.completed") {
@@ -223,6 +228,8 @@ export async function POST(request: NextRequest) {
               .from("restaurants")
               .update({ plan_status: "expired" })
               .eq("id", sub.restaurant_id);
+
+            revalidateTag(`restaurant-${sub.restaurant_id}`, { expire: 0 });
           }
         }
       }

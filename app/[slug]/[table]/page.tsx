@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getCachedRestaurantBySlug } from "@/lib/auth";
+import { getRestaurantTables } from "@/features/tables/queries";
 import { getRestaurantMenu } from "@/features/menu/queries";
 import { getOrderById } from "@/features/orders/queries";
 import { CustomerOrderingView } from "@/features/orders/components/customer-ordering-view";
@@ -16,18 +17,10 @@ export default async function CustomerTableOrderPage({
   const { slug, table: tableSlug } = await params;
   const { orderId } = await searchParams;
 
-  const supabase = createAdminClient();
+  // 1. Fetch Restaurant from memory Data Cache
+  const restaurant = await getCachedRestaurantBySlug(slug);
 
-  // 1. Fetch Restaurant
-  const { data: restaurant, error: restError } = await supabase
-    .from("restaurants")
-    .select(
-      "id, name, slug, phone, logo_url, upi_id, gst_enabled, gst_rate, prices_include_gst, plan_status"
-    )
-    .eq("slug", slug)
-    .maybeSingle();
-
-  if (restError || !restaurant) {
+  if (!restaurant) {
     return notFound();
   }
 
@@ -50,25 +43,19 @@ export default async function CustomerTableOrderPage({
     );
   }
 
-  // 3. Parallelize Table, Menu, and optional Order Status fetching
+  // 3. Parallelize Table, Menu, and optional Order Status fetching (all cached)
   const cleanTableSlug = tableSlug.toLowerCase().trim();
-  const [
-    { data: table, error: tableError },
-    menuData,
-    existingOrder,
-  ] = await Promise.all([
-    supabase
-      .from("dining_tables")
-      .select("id, label, slug, section, is_active, deleted_at")
-      .eq("restaurant_id", restaurant.id)
-      .eq("slug", cleanTableSlug)
-      .is("deleted_at", null)
-      .maybeSingle(),
+  const [tables, menuData, existingOrder] = await Promise.all([
+    getRestaurantTables(restaurant.id),
     getRestaurantMenu(restaurant.id),
     orderId ? getOrderById(orderId) : Promise.resolve(null),
   ]);
 
-  if (tableError || !table || !table.is_active) {
+  const table = tables.find(
+    (t) => t.slug.toLowerCase() === cleanTableSlug && t.is_active && !t.deleted_at
+  );
+
+  if (!table) {
     return (
       <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#E7DFD3] text-center space-y-4 shadow-sm">
@@ -98,7 +85,7 @@ export default async function CustomerTableOrderPage({
           gst_enabled: restaurant.gst_enabled,
           gst_rate: Number(restaurant.gst_rate),
           prices_include_gst: restaurant.prices_include_gst,
-          phone: restaurant.phone,
+          phone: restaurant.phone ?? null,
         }}
         table={{
           id: table.id,
@@ -118,11 +105,11 @@ export default async function CustomerTableOrderPage({
         id: restaurant.id,
         name: restaurant.name,
         slug: restaurant.slug,
-        logo_url: restaurant.logo_url,
+        logo_url: restaurant.logo_url ?? null,
         gst_enabled: restaurant.gst_enabled,
         gst_rate: Number(restaurant.gst_rate),
         prices_include_gst: restaurant.prices_include_gst,
-        upi_id: restaurant.upi_id,
+        upi_id: restaurant.upi_id ?? null,
       }}
       table={{
         id: table.id,

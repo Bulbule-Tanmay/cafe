@@ -63,6 +63,8 @@ export async function updateProfileSettingsAction(
     revalidatePath(`/${restaurantSlug}`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -111,6 +113,8 @@ export async function updateBillingTaxSettingsAction(
     revalidatePath(`/${restaurantSlug}/dashboard/billing`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -155,6 +159,8 @@ export async function updatePaymentSettingsAction(
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -201,6 +207,8 @@ export async function updateReceiptSettingsAction(
     revalidatePath(`/${restaurantSlug}/dashboard/settings`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -247,6 +255,8 @@ export async function updateOperationsSettingsAction(
     revalidatePath(`/${restaurantSlug}`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }

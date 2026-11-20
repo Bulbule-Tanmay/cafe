@@ -26,37 +26,45 @@ export default async function DashboardLiveOrdersPage({
 
   const supabase = await createClient();
 
-  // 2. Query all data concurrently
-  const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes, subscribersRes] =
-    await Promise.all([
-      getLiveOrders(restaurant.id),
-      getPendingWaiterCalls(restaurant.id),
-      supabase
-        .from("categories")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurant.id),
-      supabase
-        .from("menu_items")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurant.id),
-      supabase
-        .from("dining_tables")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurant.id),
-      supabase
-        .from("push_subscriptions")
-        .select("id", { count: "exact", head: true })
-        .eq("restaurant_id", restaurant.id)
-        .eq("is_active", true),
+  // 2. Query live orders, waiter calls, and onboarding counts concurrently
+  const [liveOrders, pendingWaiterCalls, onboardingCountsRes] = await Promise.all([
+    getLiveOrders(restaurant.id),
+    getPendingWaiterCalls(restaurant.id),
+    supabase.rpc("get_restaurant_onboarding_counts", { p_restaurant_id: restaurant.id }),
+  ]);
+
+  let counts = {
+    categories_count: 0,
+    items_count: 0,
+    tables_count: 0,
+    subscribers_count: 0,
+  };
+
+  if (!onboardingCountsRes.error && onboardingCountsRes.data && typeof onboardingCountsRes.data === "object") {
+    counts = onboardingCountsRes.data as typeof counts;
+  } else {
+    // Fallback to parallel count queries if RPC is unavailable
+    const [catRes, itemRes, tabRes, subRes] = await Promise.all([
+      supabase.from("categories").select("id", { count: "exact", head: true }).eq("restaurant_id", restaurant.id),
+      supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("restaurant_id", restaurant.id),
+      supabase.from("dining_tables").select("id", { count: "exact", head: true }).eq("restaurant_id", restaurant.id).is("deleted_at", null),
+      supabase.from("push_subscriptions").select("id", { count: "exact", head: true }).eq("restaurant_id", restaurant.id).eq("is_active", true),
     ]);
+    counts = {
+      categories_count: catRes.count || 0,
+      items_count: itemRes.count || 0,
+      tables_count: tabRes.count || 0,
+      subscribers_count: subRes.count || 0,
+    };
+  }
 
   const onboardingStatus = {
     hasProfile: Boolean(restaurant.phone && restaurant.address),
     hasPayments: Boolean(restaurant.upi_id || restaurant.gstin),
-    hasMenu: Boolean((categoriesRes.count || 0) > 0 && (itemsRes.count || 0) > 0),
-    hasTables: Boolean((tablesRes.count || 0) > 0),
+    hasMenu: Boolean((counts.categories_count || 0) > 0 && (counts.items_count || 0) > 0),
+    hasTables: Boolean((counts.tables_count || 0) > 0),
     hasSubscription: restaurant.plan_status === "active",
-    hasSubscribers: Boolean((subscribersRes.count || 0) >= 25),
+    hasSubscribers: Boolean((counts.subscribers_count || 0) >= 25),
   };
 
   return (

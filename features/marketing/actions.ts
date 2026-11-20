@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -523,6 +523,8 @@ export async function createCouponAction(
     }
 
     revalidatePath(`/${slug}/dashboard/marketing`);
+    revalidateTag(`coupons-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`marketing-${restaurant.id}`, { expire: 0 });
     return { success: true, data: { id: newCoupon.id } };
   });
 }
@@ -544,6 +546,8 @@ export async function toggleCouponAction(
     }
 
     revalidatePath(`/${slug}/dashboard/marketing`);
+    revalidateTag(`coupons-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`marketing-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
@@ -564,6 +568,8 @@ export async function deleteCouponAction(
     }
 
     revalidatePath(`/${slug}/dashboard/marketing`);
+    revalidateTag(`coupons-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`marketing-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }
