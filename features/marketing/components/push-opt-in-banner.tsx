@@ -10,7 +10,7 @@ interface PushOptInBannerProps {
   customerPhone?: string | null;
 }
 
-function urlBase64ToUint8Array(base64String: string) {
+export function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
@@ -32,7 +32,57 @@ export function PushOptInBanner({
   const [subscribed, setSubscribed] = useState(false);
 
   useEffect(() => {
-    // 1. Check if user already dismissed or already subscribed
+    // 1. Check browser push notification support
+    if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator)) {
+      return;
+    }
+
+    const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+    if (!vapidKey) {
+      return;
+    }
+
+    // 2. Auto-heal: If permission already granted, ensure subscription is registered with active VAPID key
+    if (Notification.permission === "granted") {
+      const storedKey = localStorage.getItem(`push_vapid_key_${slug}`);
+      if (storedKey !== vapidKey) {
+        navigator.serviceWorker.register("/sw.js").then(async (reg) => {
+          await navigator.serviceWorker.ready;
+          try {
+            const existingSub = await reg.pushManager.getSubscription();
+            if (existingSub) {
+              await existingSub.unsubscribe();
+            }
+            const subscription = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidKey),
+            });
+            const jsonSub = subscription.toJSON();
+            if (jsonSub.endpoint && jsonSub.keys?.p256dh && jsonSub.keys?.auth) {
+              await subscribePushAction(slug, {
+                endpoint: jsonSub.endpoint,
+                p256dh: jsonSub.keys.p256dh,
+                auth: jsonSub.keys.auth,
+                customer_phone: customerPhone || null,
+                marketing_consent: true,
+                user_agent: navigator.userAgent,
+              });
+              localStorage.setItem(`push_vapid_key_${slug}`, vapidKey);
+              localStorage.setItem(`push_subscribed_${slug}`, "true");
+            }
+          } catch (err) {
+            console.error("Auto push subscription sync failed:", err);
+          }
+        });
+      }
+      return;
+    }
+
+    if (Notification.permission === "denied") {
+      return;
+    }
+
+    // 3. Check if user already dismissed or already subscribed
     const dismissedUntil = localStorage.getItem(`push_dismissed_${slug}`);
     if (dismissedUntil && Number(dismissedUntil) > Date.now()) {
       return;
@@ -43,7 +93,7 @@ export function PushOptInBanner({
       return;
     }
 
-    // 2. Detect iOS Safari outside standalone PWA
+    // 4. Detect iOS Safari outside standalone PWA
     const userAgent = window.navigator.userAgent.toLowerCase();
     const isIOS = /iphone|ipad|ipod/.test(userAgent);
     const isStandalone =
@@ -58,19 +108,10 @@ export function PushOptInBanner({
       return () => clearTimeout(iosTimer);
     }
 
-    // 3. Check browser push notification support
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-      return;
-    }
-
-    if (Notification.permission === "denied" || Notification.permission === "granted") {
-      return;
-    }
-
     // Show soft prompt after a slight delay
     const timer = setTimeout(() => setVisible(true), 1500);
     return () => clearTimeout(timer);
-  }, [slug]);
+  }, [slug, customerPhone]);
 
   const handleDismiss = () => {
     setVisible(false);
@@ -89,13 +130,23 @@ export function PushOptInBanner({
         return;
       }
 
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!vapidKey) {
+        console.error("Push notifications cannot be enabled: NEXT_PUBLIC_VAPID_PUBLIC_KEY is not defined.");
+        setVisible(false);
+        setIsSubscribing(false);
+        return;
+      }
+
       // Register or get service worker
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
-      const vapidKey =
-        process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ||
-        "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+      // Cleanly unsubscribe any previous key to avoid key mismatch exceptions
+      const existingSub = await reg.pushManager.getSubscription();
+      if (existingSub) {
+        await existingSub.unsubscribe();
+      }
 
       const subscription = await reg.pushManager.subscribe({
         userVisibleOnly: true,
@@ -116,6 +167,7 @@ export function PushOptInBanner({
         user_agent: navigator.userAgent,
       });
 
+      localStorage.setItem(`push_vapid_key_${slug}`, vapidKey);
       localStorage.setItem(`push_subscribed_${slug}`, "true");
       setSubscribed(true);
       setTimeout(() => setVisible(false), 3000);

@@ -23,7 +23,9 @@ import {
   toggleCouponAction,
   deleteCouponAction,
   sendTestNotificationAction,
+  subscribePushAction,
 } from "../actions";
+import { urlBase64ToUint8Array } from "./push-opt-in-banner";
 import type { MarketingData } from "../queries";
 
 interface MarketingDashboardProps {
@@ -37,8 +39,68 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
   const [isCouponDialogOpen, setIsCouponDialogOpen] = useState(false);
   const [testSending, setTestSending] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [deviceSubscribing, setDeviceSubscribing] = useState(false);
 
   const { analytics, campaigns, coupons } = data;
+
+  const handleSubscribeThisDevice = async () => {
+    setDeviceSubscribing(true);
+    setTestResult(null);
+    try {
+      if (typeof window === "undefined" || !("Notification" in window) || !("serviceWorker" in navigator)) {
+        throw new Error("Push notifications are not supported on this browser.");
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        throw new Error("Notification permission was denied. Please allow notifications in your browser address bar.");
+      }
+
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!vapidKey) {
+        throw new Error("VAPID public key is not configured in environment.");
+      }
+
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+
+      const existingSub = await reg.pushManager.getSubscription();
+      if (existingSub) {
+        await existingSub.unsubscribe();
+      }
+
+      const subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
+
+      const jsonSub = subscription.toJSON();
+      if (!jsonSub.endpoint || !jsonSub.keys?.p256dh || !jsonSub.keys?.auth) {
+        throw new Error("Browser returned an incomplete push subscription.");
+      }
+
+      const res = await subscribePushAction(slug, {
+        endpoint: jsonSub.endpoint,
+        p256dh: jsonSub.keys.p256dh,
+        auth: jsonSub.keys.auth,
+        customer_phone: null,
+        marketing_consent: true,
+        user_agent: navigator.userAgent,
+      });
+
+      if (!res.success) {
+        throw new Error(res.error || "Failed to record subscription.");
+      }
+
+      localStorage.setItem(`push_vapid_key_${slug}`, vapidKey);
+      localStorage.setItem(`push_subscribed_${slug}`, "true");
+      setTestResult("This device has been registered! Click 'Test Push Notification' to send a test.");
+    } catch (err) {
+      setTestResult(`Error: ${err instanceof Error ? err.message : "Failed to register this device."}`);
+    } finally {
+      setDeviceSubscribing(false);
+    }
+  };
 
   const handleSendTestPush = async () => {
     setTestSending(true);
@@ -58,7 +120,7 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
       setTestResult(err instanceof Error ? err.message : "Failed to send test");
     } finally {
       setTestSending(false);
-      setTimeout(() => setTestResult(null), 5000);
+      setTimeout(() => setTestResult(null), 8000);
     }
   };
 
@@ -89,12 +151,24 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
           <Button
             size="sm"
             variant="outline"
+            onClick={handleSubscribeThisDevice}
+            disabled={deviceSubscribing}
+            className="flex items-center gap-1.5"
+            title="Subscribe this device to test push notifications"
+          >
+            <Bell className="w-3.5 h-3.5 text-primary" />
+            <span>{deviceSubscribing ? "Registering..." : "Enable on this device"}</span>
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
             onClick={handleSendTestPush}
             disabled={testSending || analytics.activeSubscribers === 0}
             className="flex items-center gap-1.5"
-            title={analytics.activeSubscribers === 0 ? "Opt in as a subscriber first" : "Send test notification"}
+            title={analytics.activeSubscribers === 0 ? "Enable on this device or opt in on customer page first" : "Send test notification"}
           >
-            <Bell className="w-3.5 h-3.5 text-primary" />
+            <Send className="w-3.5 h-3.5 text-primary" />
             <span>{testSending ? "Sending..." : "Test Push Notification"}</span>
           </Button>
 

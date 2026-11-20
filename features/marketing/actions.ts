@@ -303,6 +303,8 @@ export async function sendTestNotificationAction(
       url: `/${slug}`,
     });
 
+    revalidatePath(`/${slug}/dashboard/marketing`);
+
     if (!result.success) {
       return { success: false, error: result.error || "Failed to deliver test notification." };
     }

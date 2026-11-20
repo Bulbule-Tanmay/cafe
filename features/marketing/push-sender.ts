@@ -20,27 +20,39 @@ export interface PushSubscriptionRecord {
 
 let vapidConfigured = false;
 
-function ensureVapidConfigured() {
-  if (vapidConfigured) return;
+function ensureVapidConfigured(): boolean {
+  if (vapidConfigured) return true;
   const publicKey = process.env.VAPID_PUBLIC_KEY || process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT || "mailto:admin@cryemic.in";
 
   if (publicKey && privateKey) {
-    webpush.setVapidDetails(subject, publicKey, privateKey);
-    vapidConfigured = true;
+    try {
+      webpush.setVapidDetails(subject, publicKey, privateKey);
+      vapidConfigured = true;
+      return true;
+    } catch (e) {
+      console.error("Failed to initialize VAPID details:", e);
+      return false;
+    }
   }
+  return false;
 }
 
 /**
  * Sends a web push notification to a single subscriber.
- * Deactivates dead/unregistered endpoints (HTTP 404 or 410 Gone).
+ * Deactivates dead/unregistered endpoints (HTTP 404 or 410 Gone) or mismatched credentials (HTTP 401 or 403).
  */
 export async function sendPushToSubscription(
   subscription: PushSubscriptionRecord,
   payload: PushNotificationPayload
 ): Promise<{ success: boolean; statusCode?: number; error?: string }> {
-  ensureVapidConfigured();
+  if (!ensureVapidConfigured()) {
+    return {
+      success: false,
+      error: "Web Push is not configured: VAPID keys are missing from environment variables.",
+    };
+  }
 
   const pushSubscription = {
     endpoint: subscription.endpoint,
@@ -64,8 +76,13 @@ export async function sendPushToSubscription(
 
     return { success: true, statusCode: res.statusCode };
   } catch (err: unknown) {
-    const statusCode = (err as { statusCode?: number })?.statusCode;
-    const errorMsg = err instanceof Error ? err.message : "Push delivery error";
+    const pushErr = err as {
+      statusCode?: number;
+      body?: string;
+      message?: string;
+    };
+    const statusCode = pushErr?.statusCode;
+    let errorMsg = pushErr?.message || "Push delivery error";
 
     // HTTP 404 Not Found or 410 Gone indicates expired / unsubscribed push endpoint
     if (statusCode === 404 || statusCode === 410) {
@@ -73,6 +90,18 @@ export async function sendPushToSubscription(
         .from("push_subscriptions")
         .update({ is_active: false })
         .eq("id", subscription.id);
+      errorMsg = "Subscriber endpoint is expired or unsubscribed. Deactivated.";
+    } else if (statusCode === 401 || statusCode === 403) {
+      // VAPID authentication error or key mismatch with subscription
+      await supabase
+        .from("push_subscriptions")
+        .update({ is_active: false })
+        .eq("id", subscription.id);
+      errorMsg =
+        pushErr.body?.trim() ||
+        "Push credentials mismatch (device was registered with an outdated key). Deactivated.";
+    } else if (pushErr?.body) {
+      errorMsg = `${pushErr.message}: ${pushErr.body.trim()}`;
     }
 
     return { success: false, statusCode, error: errorMsg };

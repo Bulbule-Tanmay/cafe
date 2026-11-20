@@ -31,7 +31,7 @@ create index if not exists idx_call_waiter_restaurant_status
 
 -- menu_item_modifier_groups: fast join for menu queries
 create index if not exists idx_menu_item_mod_groups_item
-  on public.menu_item_modifier_groups (menu_item_id);
+  on public.menu_item_modifier_groups (item_id);
 
 create index if not exists idx_menu_item_mod_groups_group
   on public.menu_item_modifier_groups (group_id);
