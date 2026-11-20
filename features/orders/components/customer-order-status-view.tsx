@@ -4,7 +4,11 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
-import { callWaiterAction, linkOrderCustomerPhoneAction } from "../actions";
+import {
+  callWaiterAction,
+  linkOrderCustomerPhoneAction,
+  getLiveCustomerOrderStatusAction,
+} from "../actions";
 import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import { OrderRecord, OrderStatus } from "../types";
 import {
@@ -71,12 +75,32 @@ export function CustomerOrderStatusView({
     }
   };
 
-  // Subscribe to real-time status updates from Supabase
+  const [prevInitialOrder, setPrevInitialOrder] = useState(initialOrder);
+  if (initialOrder !== prevInitialOrder) {
+    setPrevInitialOrder(initialOrder);
+    setOrder(initialOrder);
+  }
+
+  // 1. Realtime Subscriptions (Broadcast channel from staff + Postgres WAL replication)
   useEffect(() => {
     const supabase = createClient();
 
-    const channel = supabase
-      .channel(`public:orders:id=eq.${order.id}`)
+    // Broadcast channel for instant (<10ms) status updates directly from staff actions
+    const broadcastChannel = supabase
+      .channel(`order-${order.id}`)
+      .on(
+        "broadcast",
+        { event: "status_updated" },
+        (msg: { payload?: { status?: OrderStatus; note?: string } }) => {
+          if (msg.payload?.status) {
+            setOrder((prev) => ({
+              ...prev,
+              status: msg.payload?.status ?? prev.status,
+              note: msg.payload?.note ?? prev.note,
+            }));
+          }
+        }
+      )
       .on(
         "postgres_changes",
         {
@@ -103,9 +127,64 @@ export function CustomerOrderStatusView({
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      supabase.removeChannel(broadcastChannel);
     };
   }, [order.id]);
+
+  // 3. Heartbeat Polling: Guarantees updates across mobile lock screen, tab sleep & firewalls
+  useEffect(() => {
+    const isTerminal = order.status === "completed" || order.status === "cancelled";
+    if (isTerminal) return;
+
+    let isMounted = true;
+
+    const checkLatestStatus = async () => {
+      try {
+        const res = await getLiveCustomerOrderStatusAction(restaurant.slug, order.id);
+        if (isMounted && res.success && res.data) {
+          const incoming = res.data;
+          setOrder((prev) => {
+            if (
+              prev.status !== incoming.status ||
+              prev.payment_status !== incoming.payment_status ||
+              prev.grand_total !== incoming.grand_total ||
+              prev.accepted_at !== incoming.accepted_at ||
+              prev.completed_at !== incoming.completed_at ||
+              prev.note !== incoming.note
+            ) {
+              return {
+                ...prev,
+                ...incoming,
+              };
+            }
+            return prev;
+          });
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+    };
+
+    // Fast 3-second heartbeat polling while active
+    const pollTimer = setInterval(checkLatestStatus, 3000);
+
+    // Immediate re-fetch when customer unlocks phone or switches back to tab
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void checkLatestStatus();
+      }
+    };
+
+    window.addEventListener("focus", handleVisibilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      isMounted = false;
+      clearInterval(pollTimer);
+      window.removeEventListener("focus", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [order.id, order.status, restaurant.slug]);
 
   const handleCallWaiter = async (type: "call_waiter" | "request_bill") => {
     setCallingWaiter(true);

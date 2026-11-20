@@ -23,6 +23,7 @@ import { Category, MenuItem, ModifierGroup } from "@/features/menu/types";
 import { CartItem, CartModifier } from "../types";
 import { placeOrderAction, callWaiterAction } from "../actions";
 import { validateAndApplyCouponAction } from "@/features/marketing/actions";
+import { createClient } from "@/lib/supabase/client";
 
 const ModifierSheet = dynamic(
   () => import("./modifier-sheet").then((mod) => mod.ModifierSheet),
@@ -349,6 +350,24 @@ export function CustomerOrderingView({
       } catch {
         // Ignore
       }
+
+      // Fast-path broadcast new order notification to staff dashboard
+      try {
+        const supabase = createClient();
+        const liveChannel = supabase.channel(`live-orders-${restaurant.id}`);
+        liveChannel.subscribe((status: string) => {
+          if (status === "SUBSCRIBED") {
+            liveChannel.send({
+              type: "broadcast",
+              event: "new_order",
+              payload: { orderId: res.data?.orderId, orderNo: res.data?.orderNo },
+            });
+          }
+        });
+      } catch {
+        // Non-blocking fallback
+      }
+
       // Redirect to live order tracking view
       router.push(`/${restaurant.slug}/${table.slug}?orderId=${res.data.orderId}`);
     } else {

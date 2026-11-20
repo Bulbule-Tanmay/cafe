@@ -18,6 +18,7 @@ const PUBLIC_ACTION_ALLOWLIST = new Set([
   "unsubscribePushAction",
   "linkOrderCustomerPhoneAction",
   "validateAndApplyCouponAction",
+  "getLiveCustomerOrderStatusAction",
   // Public authentication actions
   "loginAction",
   "logoutAction",

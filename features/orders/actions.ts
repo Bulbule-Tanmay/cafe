@@ -15,6 +15,8 @@ import {
   type UpdateOrderStatusInput,
   type CallWaiterInput,
 } from "./validations";
+import { getLiveOrders, getPendingWaiterCalls, getOrderById } from "./queries";
+import type { OrderRecord, CallWaiterTicket } from "./types";
 
 /**
  * Places a customer QR order with server-side validation, money calculation,
@@ -479,3 +481,55 @@ export async function linkOrderCustomerPhoneAction(
 
   return { success: true, data: { success: true } };
 }
+
+/**
+ * Safely fetches live order status for diner tracking view without requiring manual reload.
+ * Verifies that the requested orderId belongs to the restaurant slug.
+ */
+export async function getLiveCustomerOrderStatusAction(
+  restaurantSlug: string,
+  orderId: string
+): Promise<ActionResult<OrderRecord>> {
+  if (!restaurantSlug || !orderId) {
+    return { success: false, error: "Missing restaurant or order identifier." };
+  }
+
+  const supabase = createAdminClient();
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", restaurantSlug)
+    .maybeSingle();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  const order = await getOrderById(orderId);
+  if (!order || order.restaurant_id !== restaurant.id) {
+    return { success: false, error: "Order not found." };
+  }
+
+  return { success: true, data: order };
+}
+
+/**
+ * Staff action: Fetches fresh active orders and waiter tickets for live board synchronization.
+ * Role required: owner, manager, cashier, waiter
+ */
+export async function getLiveOrdersAction(
+  restaurantSlug: string
+): Promise<ActionResult<{ orders: OrderRecord[]; waiterCalls: CallWaiterTicket[] }>> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier", "waiter"],
+    async ({ restaurant }) => {
+      const [orders, waiterCalls] = await Promise.all([
+        getLiveOrders(restaurant.id),
+        getPendingWaiterCalls(restaurant.id),
+      ]);
+      return { success: true, data: { orders, waiterCalls } };
+    }
+  );
+}
+

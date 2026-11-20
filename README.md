@@ -93,6 +93,7 @@ Apply migrations in sequence in your Supabase SQL editor:
 9. `supabase/migrations/00009_performance_indexes.sql`
 10. `supabase/migrations/00010_push_marketing_enhancements.sql`
 11. `supabase/migrations/00011_performance_aggregations.sql`
+12. `supabase/migrations/00012_realtime_replica_identity.sql`
 
 ### 4. Seed Demo Café
 ```bash

@@ -5,7 +5,11 @@ import Link from "next/link";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/client";
 import { soundEffects } from "../utils/sound-effects";
-import { updateOrderStatusAction, resolveWaiterCallAction } from "../actions";
+import {
+  updateOrderStatusAction,
+  resolveWaiterCallAction,
+  getLiveOrdersAction,
+} from "../actions";
 import { OrderRecord, OrderStatus, CallWaiterTicket } from "../types";
 import {
   Bell,
@@ -70,13 +74,74 @@ export function LiveOrdersBoard({
     soundEffects.enabled = soundEnabled;
   }, [soundEnabled]);
 
-  // Realtime Supabase channel
+  // Sync state if initial props change
+  const [prevInitialOrders, setPrevInitialOrders] = useState(initialOrders);
+  if (initialOrders !== prevInitialOrders) {
+    setPrevInitialOrders(initialOrders);
+    setOrders(initialOrders);
+  }
+
+  const [prevInitialWaiterCalls, setPrevInitialWaiterCalls] = useState(initialWaiterCalls);
+  if (initialWaiterCalls !== prevInitialWaiterCalls) {
+    setPrevInitialWaiterCalls(initialWaiterCalls);
+    setWaiterCalls(initialWaiterCalls);
+  }
+
+  // Authoritative server fetch to guarantee 100% accurate order reconciliation
+  const syncLatestOrders = useCallback(
+    async (playSoundOnNew = true) => {
+      try {
+        const res = await getLiveOrdersAction(restaurant.slug);
+        if (res.success && res.data) {
+          const incomingOrders = res.data.orders;
+          const incomingWaiters = res.data.waiterCalls;
+
+          setOrders((prev) => {
+            if (playSoundOnNew) {
+              const prevIds = new Set(prev.map((o) => o.id));
+              const hasNewPending = incomingOrders.some(
+                (o) => !prevIds.has(o.id) && (o.status === "pending" || o.status === "preparing")
+              );
+              if (hasNewPending) {
+                soundEffects.playNewOrderChime();
+              }
+            }
+            return incomingOrders;
+          });
+
+          setWaiterCalls((prev) => {
+            if (playSoundOnNew) {
+              const prevWaiters = new Set(prev.map((w) => w.id));
+              const hasNewCall = incomingWaiters.some(
+                (w) => !prevWaiters.has(w.id) && w.status === "pending"
+              );
+              if (hasNewCall) {
+                soundEffects.playNewOrderChime();
+              }
+            }
+            return incomingWaiters;
+          });
+        }
+      } catch {
+        // Non-blocking fallback
+      }
+    },
+    [restaurant.slug]
+  );
+
+  // Realtime Supabase channels (Broadcast + Postgres changes)
   useEffect(() => {
     const supabase = createClient();
 
-    // Channel for orders
+    // Channel for orders: broadcast from diners & staff + Postgres WAL stream
     const ordersChannel = supabase
       .channel(`live-orders-${restaurant.id}`)
+      .on("broadcast", { event: "new_order" }, () => {
+        void syncLatestOrders(true);
+      })
+      .on("broadcast", { event: "order_updated" }, () => {
+        void syncLatestOrders(false);
+      })
       .on(
         "postgres_changes",
         {
@@ -87,67 +152,12 @@ export function LiveOrdersBoard({
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          void (async () => {
-            if (payload.eventType === "INSERT") {
-              const newOrder = payload.new as { id: string };
-              // Fetch items and table label for complete display
-              const { data: fullOrder } = await supabase
-                .from("orders")
-                .select(`
-                  *,
-                  dining_tables ( label ),
-                  order_items ( * )
-                `)
-                .eq("id", newOrder.id)
-                .single();
-
-              if (fullOrder) {
-                const formatted: OrderRecord = {
-                  ...fullOrder,
-                  subtotal: Number(fullOrder.subtotal),
-                  tax_total: Number(fullOrder.tax_total),
-                  discount_total: Number(fullOrder.discount_total),
-                  round_off: Number(fullOrder.round_off),
-                  grand_total: Number(fullOrder.grand_total),
-                  table_label: fullOrder.dining_tables?.label || "Takeaway",
-                  items: (fullOrder.order_items || []).map((i: Record<string, unknown> & { price_snapshot: number | string }) => ({
-                    ...i,
-                    price_snapshot: Number(i.price_snapshot),
-                  })) as OrderRecord["items"],
-                };
-
-                setOrders((prev) => [formatted, ...prev.filter((o) => o.id !== formatted.id)]);
-                // Play new order chime
-                soundEffects.playNewOrderChime();
-              }
-            } else if (payload.eventType === "UPDATE") {
-              const updated = payload.new as Record<string, unknown> & { id: string };
-              setOrders((prev) =>
-                prev.map((o) => {
-                  if (o.id === updated.id) {
-                    return {
-                      ...o,
-                      ...updated,
-                      subtotal: Number(updated.subtotal ?? o.subtotal),
-                      tax_total: Number(updated.tax_total ?? o.tax_total),
-                      discount_total: Number(updated.discount_total ?? o.discount_total),
-                      round_off: Number(updated.round_off ?? o.round_off),
-                      grand_total: Number(updated.grand_total ?? o.grand_total),
-                    };
-                  }
-                  return o;
-                })
-              );
-            } else if (payload.eventType === "DELETE") {
-              const deleted = payload.old as { id: string };
-              setOrders((prev) => prev.filter((o) => o.id !== deleted.id));
-            }
-          })();
+          void syncLatestOrders(payload.eventType === "INSERT");
         }
       )
       .subscribe();
 
-    // Channel for waiter calls
+    // Channel for waiter assistance calls
     const waiterChannel = supabase
       .channel(`waiter-calls-${restaurant.id}`)
       .on(
@@ -160,35 +170,7 @@ export function LiveOrdersBoard({
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          void (async () => {
-            if (payload.eventType === "INSERT") {
-              const inserted = payload.new as { id: string };
-              const { data: ticket } = await supabase
-                .from("call_waiter_requests")
-                .select("*, dining_tables(label)")
-                .eq("id", inserted.id)
-                .single();
-
-              if (ticket && ticket.status === "pending") {
-                const formatted: CallWaiterTicket = {
-                  id: ticket.id,
-                  restaurant_id: ticket.restaurant_id,
-                  table_id: ticket.table_id,
-                  type: ticket.type,
-                  status: ticket.status,
-                  created_at: ticket.created_at,
-                  table_label: ticket.dining_tables?.label || "Table",
-                };
-                setWaiterCalls((prev) => [formatted, ...prev.filter((w) => w.id !== formatted.id)]);
-                soundEffects.playNewOrderChime();
-              }
-            } else if (payload.eventType === "UPDATE") {
-              const updated = payload.new as { id: string; status?: string };
-              if (updated.status !== "pending") {
-                setWaiterCalls((prev) => prev.filter((w) => w.id !== updated.id));
-              }
-            }
-          })();
+          void syncLatestOrders(payload.eventType === "INSERT");
         }
       )
       .subscribe();
@@ -197,7 +179,29 @@ export function LiveOrdersBoard({
       supabase.removeChannel(ordersChannel);
       supabase.removeChannel(waiterChannel);
     };
-  }, [restaurant.id]);
+  }, [restaurant.id, syncLatestOrders]);
+
+  // Fast 4-second heartbeat polling reconciler: guarantees updates even if socket disconnects
+  useEffect(() => {
+    const pollInterval = setInterval(() => {
+      void syncLatestOrders(true);
+    }, 4000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void syncLatestOrders(true);
+      }
+    };
+
+    window.addEventListener("focus", handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      clearInterval(pollInterval);
+      window.removeEventListener("focus", handleVisibility);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [syncLatestOrders]);
 
   // Handle status update
   const handleUpdateStatus = async (
@@ -213,6 +217,23 @@ export function LiveOrdersBoard({
     );
 
     soundEffects.playAcknowledgeBeep();
+
+    // Instantly broadcast to customer's open screen via WebSocket (<10ms)
+    try {
+      const supabase = createClient();
+      const customerChannel = supabase.channel(`order-${orderId}`);
+      customerChannel.subscribe((status: string) => {
+        if (status === "SUBSCRIBED") {
+          customerChannel.send({
+            type: "broadcast",
+            event: "status_updated",
+            payload: { status: newStatus, note: reason ? `Rejected: ${reason}` : undefined },
+          });
+        }
+      });
+    } catch {
+      // Non-blocking fallback
+    }
 
     await updateOrderStatusAction(restaurant.slug, {
       order_id: orderId,
@@ -315,9 +336,15 @@ export function LiveOrdersBoard({
             <Utensils className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-[#1F1A17] font-display">
-              Kitchen & Live Orders
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-[#1F1A17] font-display">
+                Kitchen & Live Orders
+              </h2>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Live Sync
+              </span>
+            </div>
             <p className="text-xs text-[#6F655C]">
               {orders.length} active order{orders.length !== 1 ? "s" : ""} on floor
             </p>
@@ -325,6 +352,16 @@ export function LiveOrdersBoard({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Refresh Button */}
+          <button
+            onClick={() => void syncLatestOrders(false)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17] hover:border-[#1F1A17] transition shadow-2xs"
+            title="Instant Refresh"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+
           {/* Audio Chime Toggle */}
           <button
             onClick={() => {
