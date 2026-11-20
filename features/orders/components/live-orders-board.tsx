@@ -52,7 +52,6 @@ export function LiveOrdersBoard({
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
   const [waiterCalls, setWaiterCalls] = useState<CallWaiterTicket[]>(initialWaiterCalls);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [processingOrders, setProcessingOrders] = useState<Record<string, OrderStatus>>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // In-flight optimistic updates map to prevent polling / RSC revalidation from reverting before server confirms
@@ -246,11 +245,10 @@ export function LiveOrdersBoard({
     newStatus: OrderStatus,
     reason?: string
   ) => {
-    // Record processing status & in-flight optimistic override
-    setProcessingOrders((prev) => ({ ...prev, [orderId]: newStatus }));
+    // Record in-flight optimistic override so background polling does not revert
     pendingUpdatesRef.current.set(orderId, { status: newStatus, timestamp: Date.now() });
 
-    // Optimistic UI update
+    // Optimistic UI update - card moves immediately with 0ms delay
     setOrders((prev) =>
       prev
         .map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
@@ -303,12 +301,6 @@ export function LiveOrdersBoard({
       setErrorMessage(msg);
       setTimeout(() => setErrorMessage(null), 5000);
       void syncLatestOrders(false);
-    } finally {
-      setProcessingOrders((prev) => {
-        const next = { ...prev };
-        delete next[orderId];
-        return next;
-      });
     }
   };
 
@@ -515,8 +507,6 @@ export function LiveOrdersBoard({
                   onDirectReady={() => handleUpdateStatus(order.id, "ready")}
                   onDirectServed={() => handleUpdateStatus(order.id, "served")}
                   onReject={() => setRejectingOrderId(order.id)}
-                  isProcessing={Boolean(processingOrders[order.id])}
-                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -551,8 +541,6 @@ export function LiveOrdersBoard({
                   formatElapsed={formatElapsed}
                   onMarkReady={() => handleUpdateStatus(order.id, "ready")}
                   onDirectServed={() => handleUpdateStatus(order.id, "served")}
-                  isProcessing={Boolean(processingOrders[order.id])}
-                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -586,8 +574,6 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onMarkServed={() => handleUpdateStatus(order.id, "served")}
-                  isProcessing={Boolean(processingOrders[order.id])}
-                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -622,8 +608,6 @@ export function LiveOrdersBoard({
                   formatElapsed={formatElapsed}
                   onComplete={() => handleUpdateStatus(order.id, "completed")}
                   restaurantSlug={restaurant.slug}
-                  isProcessing={Boolean(processingOrders[order.id])}
-                  processingStatus={processingOrders[order.id] || null}
                 />
               ))
             )}
@@ -722,8 +706,6 @@ interface OrderCardProps {
   onDirectServed?: () => void;
   onComplete?: () => void;
   restaurantSlug?: string;
-  isProcessing?: boolean;
-  processingStatus?: OrderStatus | null;
 }
 
 function OrderCard({
@@ -737,8 +719,6 @@ function OrderCard({
   onDirectServed,
   onComplete,
   restaurantSlug,
-  isProcessing,
-  processingStatus,
 }: OrderCardProps) {
   const elapsedText = formatElapsed(order.created_at);
 
@@ -832,20 +812,15 @@ function OrderCard({
                 <button
                   type="button"
                   onClick={onReject}
-                  disabled={isProcessing}
-                  className="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition disabled:opacity-50"
+                  className="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition active:scale-95 cursor-pointer"
                 >
                   Reject
                 </button>
                 <button
                   type="button"
                   onClick={onAccept}
-                  disabled={isProcessing}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs active:scale-95 cursor-pointer"
                 >
-                  {isProcessing && processingStatus === "preparing" && (
-                    <RefreshCw className="w-3 h-3 animate-spin" />
-                  )}
                   Accept
                 </button>
               </>
@@ -856,12 +831,8 @@ function OrderCard({
               <button
                 type="button"
                 onClick={onMarkReady}
-                disabled={isProcessing}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs active:scale-95 cursor-pointer"
               >
-                {isProcessing && processingStatus === "ready" && (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                )}
                 Mark Ready
               </button>
             )}
@@ -871,12 +842,8 @@ function OrderCard({
               <button
                 type="button"
                 onClick={onMarkServed}
-                disabled={isProcessing}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs active:scale-95 cursor-pointer"
               >
-                {isProcessing && processingStatus === "served" && (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                )}
                 Mark Served
               </button>
             )}
@@ -886,19 +853,15 @@ function OrderCard({
               <div className="flex items-center gap-1">
                 <Link
                   href={`/${restaurantSlug}/dashboard/pos?table=${order.table_id || ""}`}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] text-[11px] font-bold hover:bg-white transition"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] text-[11px] font-bold hover:bg-white transition active:scale-95"
                 >
                   POS Bill
                 </Link>
                 <button
                   type="button"
                   onClick={onComplete}
-                  disabled={isProcessing}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition active:scale-95 cursor-pointer"
                 >
-                  {isProcessing && processingStatus === "completed" && (
-                    <RefreshCw className="w-3 h-3 animate-spin" />
-                  )}
                   Complete
                 </button>
               </div>
@@ -916,15 +879,10 @@ function OrderCard({
               <button
                 type="button"
                 onClick={onDirectReady}
-                disabled={isProcessing}
-                className="flex-1 inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200 transition shadow-2xs disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold border border-blue-200 transition shadow-2xs active:scale-95 cursor-pointer"
                 title="Skip kitchen preparation, mark directly as ready to serve"
               >
-                {isProcessing && processingStatus === "ready" ? (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3 h-3 text-blue-600" />
-                )}
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                 Direct Ready
               </button>
             )}
@@ -932,15 +890,10 @@ function OrderCard({
               <button
                 type="button"
                 onClick={onDirectServed}
-                disabled={isProcessing}
-                className="flex-1 inline-flex items-center justify-center gap-1 py-1 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition shadow-2xs disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold border border-emerald-200 transition shadow-2xs active:scale-95 cursor-pointer"
                 title="Skip intermediate steps, mark directly as served"
               >
-                {isProcessing && processingStatus === "served" ? (
-                  <RefreshCw className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Check className="w-3 h-3 text-emerald-600" />
-                )}
+                <Check className="w-3.5 h-3.5 text-emerald-600" />
                 Direct Served
               </button>
             )}
