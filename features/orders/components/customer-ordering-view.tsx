@@ -27,6 +27,7 @@ import { Category, MenuItem, ModifierGroup } from "@/features/menu/types";
 import { CartItem, CartModifier } from "../types";
 import { placeOrderAction, callWaiterAction } from "../actions";
 import { validateAndApplyCouponAction } from "@/features/marketing/actions";
+import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 
 interface CustomerOrderingViewProps {
   restaurant: {
@@ -964,6 +965,13 @@ export function CustomerOrderingView({
             </div>
           </div>
         )}
+
+        {/* Push Notification Opt-in Modal (Platform USP) */}
+        <PushOptInBanner
+          slug={restaurant.slug}
+          restaurantName={restaurant.name}
+          customerPhone={customerPhone.trim() || null}
+        />
       </div>
     </div>
   );
