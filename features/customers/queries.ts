@@ -2,29 +2,18 @@ import { createClient } from "@/lib/supabase/server";
 import { CustomerRecord } from "./types";
 
 /**
- * Fetches customers for a restaurant, ordered by most recent visit.
- * Role check: Owner or Manager
+ * Fetches customers for a restaurant by ID, ordered by most recent visit.
  */
 export async function getRestaurantCustomers(
-  restaurantSlug: string,
+  restaurantId: string,
   search?: string
 ): Promise<CustomerRecord[]> {
   const supabase = await createClient();
 
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("id")
-    .eq("slug", restaurantSlug)
-    .single();
-
-  if (!restaurant) {
-    return [];
-  }
-
   let query = supabase
     .from("customers")
     .select("*")
-    .eq("restaurant_id", restaurant.id)
+    .eq("restaurant_id", restaurantId)
     .order("last_visit", { ascending: false })
     .limit(500);
 

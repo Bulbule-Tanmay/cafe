@@ -16,9 +16,9 @@ export default async function CustomersPage({
   const { slug } = await params;
 
   // Guard: Owner and Manager only
-  await requireRestaurantAccess(slug, ["owner", "manager"]);
+  const { restaurant } = await requireRestaurantAccess(slug, ["owner", "manager"]);
 
-  const customers = await getRestaurantCustomers(slug);
+  const customers = await getRestaurantCustomers(restaurant.id);
 
   return (
     <div className="space-y-6">

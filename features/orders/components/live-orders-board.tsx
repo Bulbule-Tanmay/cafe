@@ -85,7 +85,8 @@ export function LiveOrdersBoard({
           table: "orders",
           filter: `restaurant_id=eq.${restaurant.id}`,
         },
-        (payload) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (payload: any) => {
           void (async () => {
             if (payload.eventType === "INSERT") {
               const newOrder = payload.new as { id: string };
@@ -157,7 +158,8 @@ export function LiveOrdersBoard({
           table: "call_waiter_requests",
           filter: `restaurant_id=eq.${restaurant.id}`,
         },
-        (payload) => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (payload: any) => {
           void (async () => {
             if (payload.eventType === "INSERT") {
               const inserted = payload.new as { id: string };

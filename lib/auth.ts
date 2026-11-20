@@ -208,60 +208,63 @@ export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
  * Cached per request so the layout and page share one result.
  */
 export const getRestaurantAuthContext = cache(async (restaurantSlug: string) => {
-  const user = await getCurrentUser();
+  const [user, cookieStore] = await Promise.all([
+    getCurrentUser(),
+    cookies(),
+  ]);
+
   if (!user) {
     return { user: null, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
   }
 
   const supabase = await createClient();
 
-  // 1. Fetch restaurant with only needed columns
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select(`
-      id,
-      name,
-      slug,
-      phone,
-      address,
-      city,
-      state,
-      pincode,
-      gstin,
-      gst_enabled,
-      gst_rate,
-      prices_include_gst,
-      upi_id,
-      logo_url,
-      cover_url,
-      receipt_header,
-      receipt_footer,
-      plan_status,
-      trial_ends_at,
-      active_until,
-      order_acceptance_mode,
-      created_at,
-      updated_at
-    `)
-    .eq("slug", restaurantSlug)
-    .maybeSingle();
+  // 1. Fetch restaurant and check super-admin in parallel
+  const [{ data: restaurant }, userIsSuperAdmin] = await Promise.all([
+    supabase
+      .from("restaurants")
+      .select(`
+        id,
+        name,
+        slug,
+        phone,
+        address,
+        city,
+        state,
+        pincode,
+        gstin,
+        gst_enabled,
+        gst_rate,
+        prices_include_gst,
+        upi_id,
+        logo_url,
+        cover_url,
+        receipt_header,
+        receipt_footer,
+        plan_status,
+        trial_ends_at,
+        active_until,
+        order_acceptance_mode,
+        created_at,
+        updated_at
+      `)
+      .eq("slug", restaurantSlug)
+      .maybeSingle(),
+    isSuperAdmin(user.id),
+  ]);
 
   if (!restaurant) {
     return { user, membership: null, restaurant: null, isSuperAdmin: false, isImpersonating: false };
   }
 
-  // 2. Run isSuperAdmin, membership query, and cookies in parallel with Promise.all
-  const [userIsSuperAdmin, { data: membership }, cookieStore] = await Promise.all([
-    isSuperAdmin(user.id),
-    supabase
-      .from("memberships")
-      .select("id, user_id, restaurant_id, role, is_active")
-      .eq("user_id", user.id)
-      .eq("restaurant_id", restaurant.id)
-      .eq("is_active", true)
-      .maybeSingle(),
-    cookies(),
-  ]);
+  // 2. Fetch membership record
+  const { data: membership } = await supabase
+    .from("memberships")
+    .select("id, user_id, restaurant_id, role, is_active")
+    .eq("user_id", user.id)
+    .eq("restaurant_id", restaurant.id)
+    .eq("is_active", true)
+    .maybeSingle();
 
   const impersonateCookie = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
   const isImpersonating = userIsSuperAdmin && impersonateCookie === restaurant.id;
@@ -344,19 +347,21 @@ export async function withRestaurantAuth<T>(
 
     const supabase = await createClient();
 
-    // Resolve restaurant strictly by slug
-    const { data: restaurant, error: restError } = await supabase
-      .from("restaurants")
-      .select("*")
-      .eq("slug", slug)
-      .maybeSingle();
+    // Parallelize restaurant lookup and super-admin check
+    const [{ data: restaurant, error: restError }, userIsSuperAdmin] = await Promise.all([
+      supabase
+        .from("restaurants")
+        .select("*")
+        .eq("slug", slug)
+        .maybeSingle(),
+      isSuperAdmin(user.id),
+    ]);
 
     if (restError || !restaurant) {
       return { success: false, error: "Restaurant not found." };
     }
 
     // Verify super-admin and impersonation
-    const userIsSuperAdmin = await isSuperAdmin(user.id);
     const cookieStore = await cookies();
     const impersonatedId = cookieStore.get(APP_CONFIG.impersonationCookieName)?.value;
     const isImpersonating = userIsSuperAdmin && impersonatedId === restaurant.id;

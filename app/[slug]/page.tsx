@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRestaurantMenu } from "@/features/menu/queries";
 import { formatINR } from "@/lib/money";
@@ -17,19 +18,43 @@ import {
   QrCode,
 } from "lucide-react";
 
+/**
+ * Cached per-request fetcher sharing data between generateMetadata and page render.
+ */
+const getCachedPublicRestaurant = cache(async (slug: string) => {
+  const supabase = createAdminClient();
+  const { data: restaurant, error } = await supabase
+    .from("restaurants")
+    .select(`
+      id,
+      name,
+      slug,
+      phone,
+      address,
+      city,
+      state,
+      pincode,
+      gstin,
+      cuisine,
+      opening_hours,
+      receipt_header
+    `)
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error || !restaurant) {
+    return null;
+  }
+  return restaurant;
+});
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = createAdminClient();
-
-  const { data: restaurant } = await supabase
-    .from("restaurants")
-    .select("name, city, address, cuisine")
-    .eq("slug", slug)
-    .maybeSingle();
+  const restaurant = await getCachedPublicRestaurant(slug);
 
   if (!restaurant) {
     return {
@@ -62,29 +87,11 @@ export default async function PublicRestaurantMenuPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const supabase = createAdminClient();
 
-  // 1. Fetch restaurant
-  const { data: restaurant, error } = await supabase
-    .from("restaurants")
-    .select(`
-      id,
-      name,
-      slug,
-      phone,
-      address,
-      city,
-      state,
-      pincode,
-      gstin,
-      cuisine,
-      opening_hours,
-      receipt_header
-    `)
-    .eq("slug", slug)
-    .maybeSingle();
+  // 1. Fetch restaurant (cached with generateMetadata)
+  const restaurant = await getCachedPublicRestaurant(slug);
 
-  if (error || !restaurant) {
+  if (!restaurant) {
     return notFound();
   }
 

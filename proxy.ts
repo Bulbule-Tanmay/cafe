@@ -3,6 +3,16 @@ import { type NextRequest, NextResponse } from "next/server";
 import { validateReturnUrl } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // Skip auth entirely for public pages that never need session refresh
+  const isProtectedPath =
+    pathname.startsWith("/admin") || pathname.includes("/dashboard");
+
+  if (!isProtectedPath) {
+    return NextResponse.next();
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -56,13 +66,7 @@ export async function proxy(request: NextRequest) {
     hasValidAuth = Boolean(sessionData?.session?.user);
   }
 
-  const pathname = request.nextUrl.pathname;
-
-  // Determine if target path requires authentication
-  const isProtectedPath =
-    pathname.startsWith("/admin") || pathname.includes("/dashboard");
-
-  if (isProtectedPath && !hasValidAuth) {
+  if (!hasValidAuth) {
     const loginUrl = new URL("/login", request.url);
     const returnUrl = validateReturnUrl(pathname + request.nextUrl.search);
     if (returnUrl) {

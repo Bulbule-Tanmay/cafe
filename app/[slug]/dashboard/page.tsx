@@ -26,7 +26,7 @@ export default async function DashboardLiveOrdersPage({
 
   const supabase = await createClient();
 
-  // 2. Query live orders and pending waiter calls
+  // 2. Query all data concurrently
   const [liveOrders, pendingWaiterCalls, categoriesRes, itemsRes, tablesRes] =
     await Promise.all([
       getLiveOrders(restaurant.id),

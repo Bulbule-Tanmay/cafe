@@ -31,15 +31,29 @@ export async function getRestaurantStaffMembers(
     return [];
   }
 
-  // Resolve user emails from auth
+  // Resolve user emails only for the specific user IDs we need (not all users)
   const admin = createAdminClient();
-  const { data: usersList } = await admin.auth.admin.listUsers();
-  const userMap = new Map(usersList?.users?.map((u) => [u.id, u.email || ""]) || []);
+  const userIds = memberships.map((m) => m.user_id);
+  const emailMap = new Map<string, string>();
+
+  // Fetch each user individually - much faster than listUsers() for small teams
+  await Promise.all(
+    userIds.map(async (uid) => {
+      try {
+        const { data } = await admin.auth.admin.getUserById(uid);
+        if (data?.user?.email) {
+          emailMap.set(uid, data.user.email);
+        }
+      } catch {
+        // skip
+      }
+    })
+  );
 
   return memberships.map((m) => ({
     id: m.id,
     user_id: m.user_id,
-    email: userMap.get(m.user_id) || "staff@cryemic.in",
+    email: emailMap.get(m.user_id) || "staff@cryemic.in",
     role: m.role as Role,
     is_active: m.is_active,
     created_at: m.created_at,

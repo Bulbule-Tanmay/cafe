@@ -103,14 +103,22 @@ export async function getSalesReportData(
   const supabase = createAdminClient();
   const startDate = getIstStartOfRange(range);
 
-  // 1. Fetch completed and paid orders within range with pagination
+  // 1. Count total orders, then fetch all pages in parallel
   const PAGE_SIZE = 1000;
-  let allOrders: DbReportOrder[] = [];
-  let from = 0;
-  let hasMore = true;
 
-  while (hasMore) {
-    const { data, error } = await supabase
+  const { count: totalCount } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true })
+    .eq("restaurant_id", restaurantId)
+    .in("payment_status", ["paid"])
+    .gte("created_at", startDate);
+
+  const total = totalCount ?? 0;
+  const pageCount = Math.ceil(total / PAGE_SIZE);
+
+  const pagePromises = Array.from({ length: pageCount }, (_, i) => {
+    const from = i * PAGE_SIZE;
+    return supabase
       .from("orders")
       .select(`
         id,
@@ -136,17 +144,17 @@ export async function getSalesReportData(
       .gte("created_at", startDate)
       .order("created_at", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
+  });
 
-    if (error || !data) {
+  const pageResults = await Promise.all(pagePromises);
+  const allOrders: DbReportOrder[] = [];
+  for (const { data, error } of pageResults) {
+    if (error) {
       console.error("Error fetching report orders:", error);
-      break;
+      continue;
     }
-
-    allOrders = allOrders.concat(data as unknown as DbReportOrder[]);
-    if (data.length < PAGE_SIZE) {
-      hasMore = false;
-    } else {
-      from += PAGE_SIZE;
+    if (data) {
+      allOrders.push(...(data as unknown as DbReportOrder[]));
     }
   }
 

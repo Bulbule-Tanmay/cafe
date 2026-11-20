@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    serverMinification: true,
+    optimizePackageImports: ["lucide-react"],
+  },
+  compress: true,
 };
 
 export default nextConfig;

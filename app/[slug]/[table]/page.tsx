@@ -50,15 +50,23 @@ export default async function CustomerTableOrderPage({
     );
   }
 
-  // 3. Fetch Dining Table
+  // 3. Parallelize Table, Menu, and optional Order Status fetching
   const cleanTableSlug = tableSlug.toLowerCase().trim();
-  const { data: table, error: tableError } = await supabase
-    .from("dining_tables")
-    .select("id, label, slug, section, is_active, deleted_at")
-    .eq("restaurant_id", restaurant.id)
-    .eq("slug", cleanTableSlug)
-    .is("deleted_at", null)
-    .maybeSingle();
+  const [
+    { data: table, error: tableError },
+    menuData,
+    existingOrder,
+  ] = await Promise.all([
+    supabase
+      .from("dining_tables")
+      .select("id, label, slug, section, is_active, deleted_at")
+      .eq("restaurant_id", restaurant.id)
+      .eq("slug", cleanTableSlug)
+      .is("deleted_at", null)
+      .maybeSingle(),
+    getRestaurantMenu(restaurant.id),
+    orderId ? getOrderById(orderId) : Promise.resolve(null),
+  ]);
 
   if (tableError || !table || !table.is_active) {
     return (
@@ -78,35 +86,31 @@ export default async function CustomerTableOrderPage({
     );
   }
 
-  // 4. If orderId is in search params, check if user is viewing their active order status
-  if (orderId) {
-    const existingOrder = await getOrderById(orderId);
-    if (existingOrder && existingOrder.restaurant_id === restaurant.id) {
-      return (
-        <CustomerOrderStatusView
-          restaurant={{
-            id: restaurant.id,
-            name: restaurant.name,
-            slug: restaurant.slug,
-            currency: "INR",
-            gst_enabled: restaurant.gst_enabled,
-            gst_rate: Number(restaurant.gst_rate),
-            prices_include_gst: restaurant.prices_include_gst,
-            phone: restaurant.phone,
-          }}
-          table={{
-            id: table.id,
-            label: table.label,
-            slug: table.slug,
-          }}
-          initialOrder={existingOrder}
-        />
-      );
-    }
+  // 4. If orderId was provided and valid, show order tracking view
+  if (existingOrder && existingOrder.restaurant_id === restaurant.id) {
+    return (
+      <CustomerOrderStatusView
+        restaurant={{
+          id: restaurant.id,
+          name: restaurant.name,
+          slug: restaurant.slug,
+          currency: "INR",
+          gst_enabled: restaurant.gst_enabled,
+          gst_rate: Number(restaurant.gst_rate),
+          prices_include_gst: restaurant.prices_include_gst,
+          phone: restaurant.phone,
+        }}
+        table={{
+          id: table.id,
+          label: table.label,
+          slug: table.slug,
+        }}
+        initialOrder={existingOrder}
+      />
+    );
   }
 
   // 5. Normal Menu & Ordering View
-  const menuData = await getRestaurantMenu(restaurant.id);
 
   return (
     <CustomerOrderingView
