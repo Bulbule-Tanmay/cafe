@@ -92,7 +92,7 @@ export function ContactForm() {
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
+            placeholder="+91 98XXX XXXXX"
             className="w-full px-3 py-2 text-xs rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] focus:outline-none focus:ring-1 focus:ring-[#B8402A]"
           />
         </div>
@@ -106,7 +106,7 @@ export function ContactForm() {
             required
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            placeholder="e.g. Pune, Mumbai, Pune"
+            placeholder="e.g. Pune, Mumbai, Bengaluru"
             className="w-full px-3 py-2 text-xs rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] focus:outline-none focus:ring-1 focus:ring-[#B8402A]"
           />
         </div>

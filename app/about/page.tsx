@@ -99,7 +99,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-sm text-[#6F655C]">
-            Last updated: November 21, 2026 · Authored by Satyajit, Founder &amp; Architect
+            Last updated: November 21, 2026 · Authored by Tanmay Bulbule, Founder
           </p>
         </section>
 
@@ -177,21 +177,37 @@ export default function AboutPage() {
 
           <div className="space-y-4 text-xs text-[#554D47] leading-relaxed">
             <p>
-              Cryemic is built and engineered in Pune by <strong>Satyajit</strong>, a senior full-stack engineer and coffee enthusiast passionate about local food culture and high-performance web systems.
+              Cryemic is built and run in Pune by <strong>{APP_CONFIG.founder.name}</strong>, a software engineer building tools for independent Indian cafés.
             </p>
             <p>
               Every line of code — from the millisecond-latency order state machine to the tolerant AI bulk menu digitization wizard — is designed to solve real-world countertop friction during peak morning and weekend rushes.
             </p>
             <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] text-xs text-[#6F655C]">
-              <em>Note for User Verification:</em> Additional corporate registration details, GSTIN, and co-founder bios will be updated upon finalization of regulatory filings. [{/* VERIFY: Founder corporate legal filings */}]
+              Cryemic is an independent product and is not yet a registered company. Company registration and GST details will be published here once they are in place.
             </div>
           </div>
 
           <div className="pt-4 border-t border-[#E7DFD3] flex flex-wrap items-center gap-6 text-xs text-[#6F655C]">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-[#B8402A]" />
-              <span>Indiranagar, Pune, India</span>
+              <span>Pune, Maharashtra, India</span>
             </span>
+            <a
+              href={APP_CONFIG.founder.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-semibold"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={APP_CONFIG.founder.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-semibold"
+            >
+              GitHub
+            </a>
             <a
               href={`mailto:${APP_CONFIG.supportEmail}`}
               className="flex items-center gap-1.5 text-primary hover:underline font-semibold"
@@ -229,7 +245,7 @@ export default function AboutPage() {
       {/* Footer */}
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

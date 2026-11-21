@@ -124,7 +124,7 @@ export default function WhatsAppPushCalculatorPage() {
             Understanding WhatsApp Marketing Unit Economics in India
           </h2>
           <p>
-            When an Indian café sends marketing broadcasts through the official WhatsApp Business Platform, charges are billed per 24-hour conversation window initiated by a marketing template. According to Meta&apos;s official India rate card (last verified: November 2026), each marketing conversation is priced at approximately ₹0.78 to ₹0.88, with third-party software providers (BSPs) adding markup fees of ₹0.05 to ₹0.15 per message.
+            When an Indian café sends marketing broadcasts through the official WhatsApp Business Platform, charges are billed per message sent using a marketing template (Meta replaced conversation-based pricing with per-message pricing on July 1, 2025). The calculator uses an approximate figure; Meta revises India rates from time to time, so confirm the current rate on Meta&apos;s rate card. Third-party software providers (BSPs) may add their own markup per message.
           </p>
           <p>
             For a growing café with 5,000 opt-in customer numbers broadcasting twice a week (8 campaigns monthly), the bill totals 40,000 message deliveries, equivalent to <strong>₹32,000 to ₹38,000 per month</strong> in marketing fees alone.
@@ -175,7 +175,7 @@ export default function WhatsAppPushCalculatorPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

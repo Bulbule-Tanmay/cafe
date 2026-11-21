@@ -75,7 +75,7 @@ export function SignupForm() {
           type="text"
           value={restaurantName}
           onChange={(e) => setRestaurantName(e.target.value)}
-          placeholder="e.g. Blue Tokai Roasters"
+          placeholder="e.g. Brew & Bean Roasters"
           required
           disabled={isLoading}
         />

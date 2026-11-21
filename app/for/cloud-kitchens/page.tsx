@@ -207,7 +207,7 @@ export default function ForCloudKitchensPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

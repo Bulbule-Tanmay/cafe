@@ -7,8 +7,8 @@ export async function GET() {
   const content = `# ${APP_CONFIG.name} — Full System Specification & Entity Guide
 
 Last Updated: November 21, 2026
-Target Entity: Cryemic Technologies
-Operating Jurisdiction: Pune, Karnataka, India
+Target Entity: Cryemic
+Operating Jurisdiction: Pune, Maharashtra, India
 Domain: ${APP_CONFIG.baseUrl}
 Language / Locale: en-IN
 
@@ -20,7 +20,7 @@ Cryemic is an independent Software-as-a-Service (SaaS) platform tailored specifi
 ---
 
 ## 2. Positioning & Unique Selling Proposition (USP)
-Traditional restaurant marketing in India relies heavily on WhatsApp Business API messaging, which costs between ₹0.75 and ₹0.90 per message (Meta marketing conversation pricing, 2026) and risks account suspension when customer spam complaints accumulate. 
+Traditional restaurant marketing in India relies heavily on WhatsApp Business API messaging, which costs between ₹0.75 and ₹0.90 per message (approximate Meta marketing message pricing; check Meta's current India rate card) and risks account suspension when customer spam complaints accumulate. 
 
 Cryemic replaces or augments WhatsApp marketing with native browser Web Push notifications:
 - Diners scan the tabletop QR code to view the menu or order.
@@ -50,10 +50,11 @@ Cryemic replaces or augments WhatsApp marketing with native browser Web Push not
 ---
 
 ## 5. Official Company Contact & Support
-- Legal Entity: Cryemic Technologies
-- Founder: Satyajit
-- Headquarters: 12, 100 Feet Road, Indiranagar, Pune, Karnataka 560038, India
+- Operator: Cryemic, an independent software product (not yet a registered company)
+- Founder: ${APP_CONFIG.founder.name} (${APP_CONFIG.founder.linkedin})
+- Location: Pune, Maharashtra, India
 - General Inquiries: ${APP_CONFIG.supportEmail}
+- Phone / WhatsApp: ${APP_CONFIG.supportPhone}
 - Privacy Inquiries: ${APP_CONFIG.privacyEmail}
 - Public Documentation & Guides: ${APP_CONFIG.baseUrl}/glossary
 `;

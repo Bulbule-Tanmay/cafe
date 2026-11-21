@@ -109,7 +109,7 @@ export default function KdsVsThermalKotArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -181,7 +181,7 @@ export default function KdsVsThermalKotArticle() {
               The Financial Calculation: Paper Rolls vs. Screen Investment
             </h2>
             <p>
-              High-volume cafés routinely consume 4 to 6 rolls of BPA-free 80mm thermal paper per day between the kitchen, barista station, and billing counter. At an average wholesale cost of ₹35 to ₹50 per roll, an active café spends <strong>₹4,000 to ₹7,500 every month purely on consumable paper</strong> (last verified: November 2026; {/* VERIFY: Indian thermal paper roll wholesale pricing */}).
+              As an illustration, a busy café that uses 4 to 6 rolls of 80mm thermal paper a day across the kitchen, barista station, and billing counter, at ₹35 to ₹50 per roll, would spend roughly <strong>₹4,000 to ₹9,000 every month on paper alone</strong>. Roll usage and prices vary, so plug in your own numbers.
             </p>
             <p>
               A single refurbished Android tablet running Cryemic&apos;s <Link href="/features/kds" className="text-[#B8402A] underline font-medium">Kitchen Display System</Link> costs approximately ₹6,000 as a one-time hardware purchase, paying for itself entirely within 45 to 60 days while eliminating paper waste permanently.

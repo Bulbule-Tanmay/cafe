@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, Bell, Send, ArrowRight } from "lucide-react";
 
 const TEMPLATES = [
@@ -19,9 +19,24 @@ const TEMPLATES = [
 ];
 
 export function InteractiveLandingDemo() {
-  const [cafeName, setCafeName] = useState("Blue Tokai / Cafe Mocha");
+  const [cafeName, setCafeName] = useState("Cafe Mocha");
   const [title, setTitle] = useState("🌧️ Rainy Afternoon Treat");
   const [message, setMessage] = useState("Free handmade cookie with any pour-over order before 6 PM today! Tap to view menu.");
+  // Real local date/time, set after mount so server and client markup match.
+  const [now, setNow] = useState<{ date: string; time: string } | null>(null);
+
+  useEffect(() => {
+    const tick = () => {
+      const d = new Date();
+      setNow({
+        date: d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }),
+        time: d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
+      });
+    };
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="w-full bg-surface border border-line rounded-[20px] p-6 sm:p-8 shadow-sm">
@@ -108,8 +123,8 @@ export function InteractiveLandingDemo() {
 
             {/* Lock Screen Clock */}
             <div className="text-center space-y-1 mb-8">
-              <p className="text-[10px] text-white/60 font-medium tracking-wide">Friday, 20 November</p>
-              <p className="font-display text-4xl font-light tracking-tight text-white/95">16:42</p>
+              <p className="text-[10px] text-white/60 font-medium tracking-wide">{now?.date ?? "\u00a0"}</p>
+              <p className="font-display text-4xl font-light tracking-tight text-white/95">{now?.time ?? "--:--"}</p>
             </div>
 
             {/* Lock Screen Notification Card */}

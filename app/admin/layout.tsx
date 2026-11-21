@@ -6,6 +6,10 @@ import { requireSuperAdminAccess } from "@/lib/auth";
 import { logoutAction } from "@/features/auth/actions";
 import { APP_CONFIG } from "@/lib/config";
 
+// Admin pages read live data with the Supabase service-role key, so they must
+// render per request and never be prerendered at build time.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   robots: {
     index: false,

@@ -17,15 +17,20 @@ export interface SchemaNode {
 }
 
 /**
- * Builds the canonical Organization entity for Cryemic Technologies.
+ * Builds the canonical Organization entity for Cryemic.
+ * Cryemic is not a registered legal entity yet, so no legalName is declared.
  */
 export function buildOrganizationSchema(): SchemaNode {
   return {
     "@type": "Organization",
     "@id": SCHEMA_IDS.organization,
-    name: "Cryemic Technologies",
-    legalName: "Cryemic Technologies",
+    name: "Cryemic",
     url: APP_CONFIG.baseUrl,
+    founder: {
+      "@type": "Person",
+      name: APP_CONFIG.founder.name,
+      sameAs: [APP_CONFIG.founder.linkedin, APP_CONFIG.founder.github],
+    },
     logo: {
       "@type": "ImageObject",
       url: `${APP_CONFIG.baseUrl}/icons/icon-512.png`,
@@ -36,23 +41,21 @@ export function buildOrganizationSchema(): SchemaNode {
     email: APP_CONFIG.supportEmail,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "12, 100 Feet Road, Indiranagar",
-      addressLocality: "Pune",
-      addressRegion: "Karnataka",
-      postalCode: "560038",
+      addressLocality: APP_CONFIG.city,
+      addressRegion: APP_CONFIG.region,
       addressCountry: "IN",
     },
     contactPoint: [
       {
         "@type": "ContactPoint",
-        telephone: "+91 98765 43210",
+        telephone: APP_CONFIG.supportPhone,
+        email: APP_CONFIG.supportEmail,
         contactType: "customer support",
         areaServed: "IN",
-        availableLanguage: ["en", "hi", "kn"],
+        availableLanguage: ["en", "hi"],
       },
     ],
-    // Placeholders for verified business profiles (flagged in TODO)
-    sameAs: [],
+    sameAs: [APP_CONFIG.founder.linkedin, APP_CONFIG.founder.github],
   };
 }
 
@@ -174,7 +177,7 @@ export function buildBlogPostingSchema({
   url,
   datePublished,
   dateModified,
-  authorName = "Satyajit",
+  authorName = APP_CONFIG.founder.name,
   authorUrl = `${APP_CONFIG.baseUrl}/about`,
   image = `${APP_CONFIG.baseUrl}/og-image.png`,
 }: {

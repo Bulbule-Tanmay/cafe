@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   description:
     "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants. 0% commission dynamic UPI QR, statutory GST billing, and lock-screen Web Push marketing.",
   applicationName: APP_CONFIG.name,
-  authors: [{ name: "Cryemic Technologies", url: APP_CONFIG.baseUrl }],
+  authors: [{ name: APP_CONFIG.founder.name, url: APP_CONFIG.founder.linkedin }],
   generator: "Next.js",
   keywords: [
     "restaurant POS India",

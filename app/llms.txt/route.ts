@@ -12,9 +12,9 @@ export async function GET() {
 - **Operating Currency:** Indian Rupee (INR / ₹)
 - **Primary Market:** India (en-IN)
 - **Pricing:** ₹499/month flat (GST-inclusive). Zero order commission.
-- **Headquarters:** Pune, Karnataka, India
-- **Founder:** Satyajit
-- **Contact:** ${APP_CONFIG.supportEmail}
+- **Headquarters:** Pune, Maharashtra, India
+- **Founder:** ${APP_CONFIG.founder.name} (${APP_CONFIG.founder.linkedin})
+- **Contact:** ${APP_CONFIG.supportEmail} · ${APP_CONFIG.supportPhone}
 - **Last Updated:** November 21, 2026
 
 ## Core Capabilities

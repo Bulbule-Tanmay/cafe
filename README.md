@@ -124,3 +124,13 @@ Build production bundle:
 ```bash
 pnpm build
 ```
+
+---
+
+## Author & Contact
+
+Built and maintained in Pune, India by **Tanmay Bulbule** ([LinkedIn](https://www.linkedin.com/in/tanmaybulbule/) · [GitHub](https://github.com/Bulbule-Tanmay)).
+
+- Support: support@cryemic.in · +91 75886 44771
+- Cryemic is an independent product and is not yet a registered company.
+- Brand, founder and contact details live in one place: `lib/config.ts` (`APP_CONFIG`).

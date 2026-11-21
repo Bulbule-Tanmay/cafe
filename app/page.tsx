@@ -315,7 +315,7 @@ export default function HomePage() {
                       <Bell className="w-2.5 h-2.5" />
                     </div>
                     <span className="text-[10px] font-bold text-ink uppercase tracking-wider">
-                      Blue Tokai / Cafe Mocha
+                      Cafe Mocha (demo)
                     </span>
                   </div>
                   <span className="text-[9px] text-[#6F655C] font-semibold">now</span>
@@ -403,7 +403,7 @@ export default function HomePage() {
               Web Push vs. WhatsApp vs. SMS vs. Email for Indian Cafés
             </h2>
             <p className="text-xs text-[#6F655C]">
-              Factual operational comparison. Last verified: November 2026.
+              Operational comparison based on public vendor documentation. Rates change, so confirm current pricing with each vendor.
             </p>
           </div>
 
@@ -466,7 +466,7 @@ export default function HomePage() {
           </div>
 
           <p className="text-[11px] text-[#6F655C] text-center">
-            Sources: Meta Business Help Center (WhatsApp Conversation-Based Pricing India 2026), Apple Developer Web Push Documentation, TRAI TCCCPR Regulations. Last verified: November 2026.
+            Sources: Meta Business Help Center (WhatsApp Business pricing for India), Apple Developer Web Push documentation, TRAI TCCCPR regulations. Pricing and rules change, so confirm current figures with each source.
           </p>
         </div>
       </section>
@@ -536,14 +536,14 @@ export default function HomePage() {
           <div className="bg-white border border-[#E7DFD3] rounded-3xl p-8 sm:p-10 space-y-4 shadow-xs">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-full bg-[#B8402A] text-white flex items-center justify-center font-display font-bold text-lg">
-                S
+                T
               </div>
               <div>
                 <h3 className="font-display font-bold text-base text-[#1F1A17]">
-                  A Direct Note from Satyajit, Founder &amp; Architect
+                  A Direct Note from {APP_CONFIG.founder.name}, Founder
                 </h3>
                 <p className="text-xs text-[#6F655C]">
-                  Independent Software Built in Bengaluru, India
+                  Independent Software Built in Pune, India
                 </p>
               </div>
             </div>
@@ -562,7 +562,20 @@ export default function HomePage() {
                 ✉ {APP_CONFIG.supportEmail}
               </a>
               <span className="text-muted">·</span>
-              <span className="text-[#6F655C]">Based in Bengaluru, India</span>
+              <a href={`tel:${APP_CONFIG.supportPhoneHref}`} className="hover:underline">
+                📞 {APP_CONFIG.supportPhone}
+              </a>
+              <span className="text-muted">·</span>
+              <a
+                href={APP_CONFIG.founder.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                LinkedIn
+              </a>
+              <span className="text-muted">·</span>
+              <span className="text-[#6F655C]">Based in Pune, India</span>
             </div>
           </div>
 
@@ -589,7 +602,7 @@ export default function HomePage() {
             <div className="flex items-baseline justify-between border-b border-[#E7DFD3] pb-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#B8402A]">
-                  Cryemic All-Access Plan
+                  Cryemic Starter Plan
                 </span>
                 <div className="flex items-baseline gap-2 mt-1">
                   <span className="font-display text-5xl font-black tabular-nums text-ink">
@@ -758,7 +771,7 @@ export default function HomePage() {
               </div>
               <span>{APP_CONFIG.name} Technologies</span>
             </div>
-            <p>© 2026 Cryemic Technologies. Made with care in Bengaluru, India.</p>
+            <p>© 2026 Cryemic. Made in Pune, India.</p>
           </div>
         </div>
       </footer>

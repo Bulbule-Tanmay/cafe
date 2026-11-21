@@ -40,7 +40,7 @@ const ARTICLE_FAQS = [
   {
     question: "How does interactive QR ordering increase average order value (AOV)?",
     answer:
-      "Interactive web menus present contextual upsells at the exact moment of selection—such as offering oat milk alternatives (+₹45), single-origin espresso upgrades (+₹35), or side fries (+₹90)—which lift ticket size by 15% to 22% compared to static printed or PDF menus.",
+      "Interactive web menus present contextual upsells at the exact moment of selection—such as offering oat milk alternatives (+₹45), single-origin espresso upgrades (+₹35), or side fries (+₹90)—which can help raise the average ticket size compared to static printed or PDF menus.",
   },
   {
     question: "Do diners need to download an app to use Cryemic's interactive menu?",
@@ -109,7 +109,7 @@ export default function PdfVsInteractiveQrArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -122,7 +122,7 @@ export default function PdfVsInteractiveQrArticle() {
               <span>Article TL;DR</span>
             </div>
             <p className="text-[#554D47] leading-relaxed">
-              Serving a Google Drive or cloud storage PDF menu via table QR codes damages the guest dining journey through heavy file downloads (often 8MB+), awkward horizontal zooming, and zero real-time inventory synchronization. High-performing modern cafés replace static PDFs with lightning-fast interactive web menus, capturing an immediate <strong>15% to 22% increase in average ticket size</strong> via automated modifier prompts (milks, syrups, sides) while freeing floor staff from manual order entry.
+              Serving a Google Drive or cloud storage PDF menu via table QR codes damages the guest dining journey through heavy file downloads (often 8MB+), awkward horizontal zooming, and zero real-time inventory synchronization. High-performing modern cafés replace static PDFs with lightning-fast interactive web menus, giving every guest an easy chance to <strong>add extras and raise the average ticket size</strong> via automated modifier prompts (milks, syrups, sides) while freeing floor staff from manual order entry.
             </p>
           </div>
         </header>
@@ -180,7 +180,7 @@ export default function PdfVsInteractiveQrArticle() {
               The difference between reading a menu and interacting with a digital cart lies in cognitive psychology. In a traditional service model, waitstaff often forget or feel awkward suggesting add-ons during a hectic rush. When a customer orders an iced latte, the server rarely remembers to ask: <em>&quot;Would you like to swap for house-made almond milk (+₹45) or add an extra espresso shot (+₹35)?&quot;</em>
             </p>
             <p>
-              In an interactive digital menu, modifier options are systematically displayed at the precise micro-moment the guest taps an item. Because choices are presented visually with clear pricing, between 28% and 34% of diners actively select premium upgrades. Across hundreds of table orders per week, these micro-upsells compound into substantial top-line gains ({/* VERIFY: aggregate restaurant modifier attachment benchmarks */}; last verified: November 2026).
+              In an interactive digital menu, modifier options are systematically displayed at the precise micro-moment the guest taps an item. Because choices are presented visually with clear pricing, many diners will pick a premium upgrade when it is offered. Across hundreds of table orders per week, these small upsells add up. Track your own modifier attachment rate in your reports to see the real effect for your café.
             </p>
           </section>
 

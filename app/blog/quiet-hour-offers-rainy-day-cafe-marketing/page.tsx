@@ -16,7 +16,7 @@ import { APP_CONFIG } from "@/lib/config";
 export const metadata: Metadata = {
   title: "Monsoon & Quiet Hour Offers: Turning Slumps into Packed Tables | Cryemic",
   description:
-    "How independent Bengaluru and Mumbai coffee shops use weather-triggered lock-screen push alerts while strictly respecting TRAI and DPDP 10 PM to 8 AM IST marketing quiet hours.",
+    "How independent Bengaluru and Mumbai coffee shops use weather-triggered lock-screen push alerts while respecting default 10 PM to 8 AM IST quiet hours.",
   alternates: {
     canonical: "/blog/quiet-hour-offers-rainy-day-cafe-marketing",
   },
@@ -35,7 +35,7 @@ const ARTICLE_FAQS = [
   {
     question: "What are the statutory marketing quiet hours in India?",
     answer:
-      "Under TRAI commercial communication regulations and prevailing consumer protection norms in India, promotional messages must not be sent between 10:00 PM and 8:00 AM Indian Standard Time (IST). Sending marketing communications during these hours risks regulatory penalties and severe consumer backlash.",
+      "TRAI limits promotional calls and SMS in India to 9:00 AM to 9:00 PM IST. Web Push is not a telecom message, so that rule does not directly apply, but Cryemic enforces default Quiet Hours of 10:00 PM to 8:00 AM IST so diners are not disturbed at night.",
   },
   {
     question: "Why are rainy day push alerts so effective for neighborhood cafés?",
@@ -109,7 +109,7 @@ export default function QuietHourOffersArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -162,7 +162,7 @@ export default function QuietHourOffersArticle() {
               Respecting Indian Regulatory Quiet Hours (10 PM to 8 AM IST)
             </h2>
             <p>
-              High-growth marketing must never cross into invasive harassment. In India, TRAI regulations and digital consumer protection standards mandate that commercial marketing communications remain strictly silenced between <strong>10:00 PM and 8:00 AM IST</strong> (last verified: November 2026; {/* VERIFY: TRAI DND regulations & quiet hours */}).
+              High-growth marketing must never cross into invasive harassment. TRAI limits promotional calls and SMS to <strong>9:00 AM to 9:00 PM IST</strong>. Web Push is not a telecom message, so that rule does not directly cover it, but Cryemic applies default Quiet Hours of <strong>10:00 PM to 8:00 AM IST</strong> as a courtesy so diners are never woken by an offer.
             </p>
             <p>
               Waking a customer at 10:45 PM with a push notification promoting tomorrow morning&apos;s breakfast combo is the single fastest way to provoke an immediate unsubscribe or notification block. In Cryemic, marketing broadcast tools are built with an automatic quiet-hour guard: promotional dispatches scheduled or triggered after 10 PM IST are systematically queued for delivery after 8:30 AM the following morning.

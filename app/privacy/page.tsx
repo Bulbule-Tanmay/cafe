@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">1. Introduction</h2>
             <p className="text-[#6F655C]">
-              Cryemic Technologies (&quot;Cryemic&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates the Cryemic restaurant point-of-sale and QR table ordering web application. We are committed to safeguarding the privacy and digital personal data of both restaurant partners (&quot;Tenants&quot;) and café patrons (&quot;Diners&quot;).
+              Cryemic (&quot;Cryemic&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;), an independent software product run by Tanmay Bulbule in Pune, India, operates the Cryemic restaurant point-of-sale and QR table ordering web application. We are committed to safeguarding the privacy and digital personal data of both restaurant partners (&quot;Tenants&quot;) and café patrons (&quot;Diners&quot;).
             </p>
           </section>
 
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6">
         <div className="max-w-4xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

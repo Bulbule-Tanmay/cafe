@@ -31,7 +31,7 @@ insert into public.restaurants (
   'cafe-mocha',
   '+91 98765 43210',
   '12, 100 Feet Road, Indiranagar',
-  'Pune',
+  'Bengaluru',
   'Karnataka',
   '560038',
   '29AAAAA0000A1Z5',
