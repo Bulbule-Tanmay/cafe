@@ -1,6 +1,8 @@
 import { CategorySchema, MenuItemSchema, ModifierGroupSchema } from "../features/menu/validations";
 import { TableSchema } from "../features/tables/validations";
 import { generateTableQRCodeDataUrl } from "../features/tables/utils/qr-generator";
+import { THEMES, ORDER_STEPS } from "../features/tables/utils/table-card-canvas";
+import type { TableCardTheme } from "../features/tables/utils/table-card-canvas";
 
 function assert(condition: boolean, msg: string) {
   if (!condition) {
@@ -76,6 +78,26 @@ async function runTests() {
   // 5. QR Code generation test
   const qrDataUrl = await generateTableQRCodeDataUrl("https://cryemic.in/cafe-mocha/table-1");
   assert(qrDataUrl.startsWith("data:image/png;base64,"), "QR DataURL format check");
+
+  // 6. Branded Table QR Standee Card Generator Integrity
+  const themeKeys: TableCardTheme[] = ["terracotta", "linen", "midnight"];
+  assert(themeKeys.length === 3, "Three primary standee themes defined");
+  for (const key of themeKeys) {
+    const theme = THEMES[key];
+    assert(!!theme, `Theme ${key} exists`);
+    assert(typeof theme.name === "string" && theme.name.length > 0, `${key} has a display name`);
+    assert(typeof theme.bgSolid === "string" && theme.bgSolid.startsWith("#"), `${key} has valid solid hex background`);
+    assert(typeof theme.textColor === "string", `${key} has textColor`);
+    assert(typeof theme.cardBg === "string", `${key} has cardBg`);
+    assert(typeof theme.tableBadgeBg === "string", `${key} has tableBadgeBg`);
+    assert(typeof theme.accent === "string", `${key} has accent color`);
+    assert(typeof theme.outerBorder === "string", `${key} has outerBorder`);
+  }
+
+  assert(ORDER_STEPS.length === 3, "Exactly 3 diner ordering steps defined");
+  assert(ORDER_STEPS[0].num === "1" && ORDER_STEPS[0].title === "SCAN QR", "Step 1 is Scan QR");
+  assert(ORDER_STEPS[1].num === "2" && ORDER_STEPS[1].title === "PICK ITEMS", "Step 2 is Pick Items");
+  assert(ORDER_STEPS[2].num === "3" && ORDER_STEPS[2].title === "ORDER & PAY", "Step 3 is Order & Pay");
 
   console.log("✓ All Phase 3 Menu & Tables validation tests passed successfully!");
 }

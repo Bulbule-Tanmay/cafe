@@ -31,6 +31,7 @@ export default async function QrPage({
   return (
     <TablesManager
       restaurantId={restaurant.id}
+      restaurantName={restaurant.name}
       slug={slug}
       tables={tablesWithQR}
       baseUrl={baseUrl}
