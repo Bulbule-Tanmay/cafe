@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getCachedRestaurantBySlug } from "@/lib/auth";
 import { getRestaurantTables } from "@/features/tables/queries";
 import { getRestaurantMenu } from "@/features/menu/queries";
@@ -6,6 +7,16 @@ import { getOrderById } from "@/features/orders/queries";
 import { CustomerOrderingView } from "@/features/orders/components/customer-ordering-view";
 import { CustomerOrderStatusView } from "@/features/orders/components/customer-order-status-view";
 import { UtensilsCrossed, AlertTriangle } from "lucide-react";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: "Table QR Ordering | Cryemic",
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 export default async function CustomerTableOrderPage({
   params,

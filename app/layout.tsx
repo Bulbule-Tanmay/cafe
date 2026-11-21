@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { APP_CONFIG } from "@/lib/config";
+import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -15,10 +16,76 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#B8402A",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
+
 export const metadata: Metadata = {
-  title: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
-  description: "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants.",
   metadataBase: new URL(APP_CONFIG.baseUrl),
+  title: {
+    default: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
+    template: `%s | ${APP_CONFIG.name}`,
+  },
+  description:
+    "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants. 0% commission dynamic UPI QR, statutory GST billing, and lock-screen Web Push marketing.",
+  applicationName: APP_CONFIG.name,
+  authors: [{ name: "Cryemic Technologies", url: APP_CONFIG.baseUrl }],
+  generator: "Next.js",
+  keywords: [
+    "restaurant POS India",
+    "cafe QR ordering",
+    "QR code menu India",
+    "restaurant GST billing software",
+    "dynamic UPI QR billing",
+    "web push marketing for cafes",
+    "WhatsApp marketing alternative",
+    "kitchen display system KDS",
+    "thermal receipt billing",
+  ],
+  alternates: {
+    canonical: "./",
+  },
+  openGraph: {
+    title: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
+    description:
+      "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants. 0% commission UPI QR and lock-screen Web Push marketing.",
+    url: APP_CONFIG.baseUrl,
+    siteName: APP_CONFIG.name,
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
+    description:
+      "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants. ₹499/month flat.",
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION,
+    other: {
+      "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION || "",
+    },
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/icons/icon-192.png",
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
@@ -33,6 +100,7 @@ export default function RootLayout({
     >
       <body className="min-h-full bg-bg text-ink font-sans flex flex-col">
         {children}
+        <AnalyticsProvider />
       </body>
     </html>
   );

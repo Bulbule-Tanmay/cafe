@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import {
   Bell,
   UtensilsCrossed,
@@ -24,6 +25,13 @@ import { requireRestaurantAccess, getRestaurantEntitlement } from "@/lib/auth";
 import { ImpersonationBanner } from "@/features/admin/components/impersonation-banner";
 import { logoutAction } from "@/features/auth/actions";
 import { APP_CONFIG } from "@/lib/config";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function RestaurantDashboardLayout({
   children,

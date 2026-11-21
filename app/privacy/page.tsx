@@ -4,8 +4,24 @@ import { UtensilsCrossed, ArrowLeft } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `Privacy Policy — ${APP_CONFIG.name}`,
-  description: "Privacy Policy for Cryemic SaaS POS and QR ordering platform in India.",
+  title: "Privacy Policy",
+  description: "Privacy Policy for Cryemic SaaS POS and QR ordering platform in India, compliant with the Digital Personal Data Protection (DPDP) Act, 2023.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: `Privacy Policy | ${APP_CONFIG.name}`,
+    description: "Read Cryemic's privacy policy and data governance practices under the DPDP Act 2023.",
+    url: `${APP_CONFIG.baseUrl}/privacy`,
+    siteName: APP_CONFIG.name,
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: `Privacy Policy | ${APP_CONFIG.name}`,
+    description: "Read Cryemic's privacy policy and data governance practices under the DPDP Act 2023.",
+  },
 };
 
 export default function PrivacyPage() {

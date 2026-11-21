@@ -4,18 +4,39 @@ import { validateReturnUrl } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
 
-  // Skip auth entirely for public pages that never need session refresh
+  // 1. Host & domain canonical enforcement (301 redirect legacy vercel and www domains)
+  const lowerHost = host.toLowerCase().split(":")[0];
+  if (lowerHost === "cafe-gray-ten.vercel.app" || lowerHost === "www.cryemic.in") {
+    const targetUrl = new URL(`https://cryemic.in${pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(targetUrl, 301);
+  }
+
+  // 2. Identify private / protected / auth paths requiring noindex & session checks
   const isProtectedPath =
     pathname.startsWith("/admin") || pathname.includes("/dashboard");
 
+  const isNoIndexPath =
+    isProtectedPath ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/signup") ||
+    pathname.includes("/bill/") ||
+    pathname.includes("/offers");
+
+  // Skip auth entirely for public pages that never need session refresh
   if (!isProtectedPath) {
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (isNoIndexPath) {
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return response;
   }
 
   let supabaseResponse = NextResponse.next({
     request,
   });
+  supabaseResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
 
   const supabaseUrl =
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -40,6 +61,7 @@ export async function proxy(request: NextRequest) {
         supabaseResponse = NextResponse.next({
           request,
         });
+        supabaseResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
         cookiesToSet.forEach(({ name, value, options }) => {
           supabaseResponse.cookies.set(name, value, options);
           cookiesToSetBuffer.push({ name, value, options });
@@ -74,6 +96,7 @@ export async function proxy(request: NextRequest) {
     }
 
     const redirectResponse = NextResponse.redirect(loginUrl);
+    redirectResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
     // Preserve any cookie headers (such as auth token clean-ups)
     cookiesToSetBuffer.forEach(({ name, value, options }) => {
       redirectResponse.cookies.set(name, value, options);

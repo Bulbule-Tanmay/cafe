@@ -38,7 +38,7 @@ async function runTests() {
     address: {
       "@type": "PostalAddress",
       streetAddress: "12, 100 Feet Road, Indiranagar",
-      addressLocality: "Bengaluru",
+      addressLocality: "Pune",
       addressRegion: "Karnataka",
       postalCode: "560038",
       addressCountry: "IN",

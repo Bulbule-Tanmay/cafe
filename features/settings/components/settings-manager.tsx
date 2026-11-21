@@ -200,11 +200,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             setActiveTab("profile");
             clearMessages();
           }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${
-            activeTab === "profile"
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "profile"
               ? "bg-primary text-white"
               : "bg-surface hover:bg-bg text-muted border border-line"
-          }`}
+            }`}
         >
           <Store className="w-4 h-4" />
           <span>Profile & Location</span>
@@ -215,11 +214,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             setActiveTab("tax");
             clearMessages();
           }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${
-            activeTab === "tax"
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "tax"
               ? "bg-primary text-white"
               : "bg-surface hover:bg-bg text-muted border border-line"
-          }`}
+            }`}
         >
           <Percent className="w-4 h-4" />
           <span>GST & Taxes</span>
@@ -230,11 +228,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             setActiveTab("payments");
             clearMessages();
           }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${
-            activeTab === "payments"
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "payments"
               ? "bg-primary text-white"
               : "bg-surface hover:bg-bg text-muted border border-line"
-          }`}
+            }`}
         >
           <CreditCard className="w-4 h-4" />
           <span>UPI Payments</span>
@@ -245,11 +242,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             setActiveTab("receipts");
             clearMessages();
           }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${
-            activeTab === "receipts"
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "receipts"
               ? "bg-primary text-white"
               : "bg-surface hover:bg-bg text-muted border border-line"
-          }`}
+            }`}
         >
           <Receipt className="w-4 h-4" />
           <span>Receipts & Discounts</span>
@@ -260,11 +256,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             setActiveTab("operations");
             clearMessages();
           }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${
-            activeTab === "operations"
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "operations"
               ? "bg-primary text-white"
               : "bg-surface hover:bg-bg text-muted border border-line"
-          }`}
+            }`}
         >
           <Clock className="w-4 h-4" />
           <span>Store Operations</span>
@@ -331,7 +326,7 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Bengaluru"
+                    placeholder="Pune"
                     disabled={saving}
                   />
                 </div>
@@ -642,11 +637,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
                   <div
                     onClick={() => setOrderMode("manual")}
-                    className={`p-3 rounded-[8px] border cursor-pointer transition-colors ${
-                      orderMode === "manual"
+                    className={`p-3 rounded-[8px] border cursor-pointer transition-colors ${orderMode === "manual"
                         ? "border-primary bg-primary/5 text-ink"
                         : "border-line bg-surface text-muted"
-                    }`}
+                      }`}
                   >
                     <span className="font-bold text-xs block">Manual Acceptance</span>
                     <span className="text-[11px] block mt-0.5">
@@ -656,11 +650,10 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
 
                   <div
                     onClick={() => setOrderMode("auto")}
-                    className={`p-3 rounded-[8px] border cursor-pointer transition-colors ${
-                      orderMode === "auto"
+                    className={`p-3 rounded-[8px] border cursor-pointer transition-colors ${orderMode === "auto"
                         ? "border-primary bg-primary/5 text-ink"
                         : "border-line bg-surface text-muted"
-                    }`}
+                      }`}
                   >
                     <span className="font-bold text-xs block">Auto Acceptance</span>
                     <span className="text-[11px] block mt-0.5">

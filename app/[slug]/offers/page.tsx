@@ -25,6 +25,10 @@ export async function generateMetadata({
   return {
     title: `VIP Offers & Discounts — ${restaurant.name} | Cryemic`,
     description: `Get exclusive discounts, secret menus, and weekend offers directly from ${restaurant.name}.`,
+    robots: {
+      index: false,
+      follow: false,
+    },
   };
 }
 

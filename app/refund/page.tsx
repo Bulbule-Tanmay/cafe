@@ -4,8 +4,24 @@ import { UtensilsCrossed, ArrowLeft, ShieldAlert } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `Cancellation & Refund Policy — ${APP_CONFIG.name}`,
-  description: "Subscription cancellation, renewal terms, and refund policy for Cryemic SaaS.",
+  title: "Cancellation & Refund Policy",
+  description: "Subscription cancellation terms, renewal schedules, and refund policy for Cryemic restaurant SaaS.",
+  alternates: {
+    canonical: "/refund",
+  },
+  openGraph: {
+    title: `Cancellation & Refund Policy | ${APP_CONFIG.name}`,
+    description: "Subscription cancellation terms, renewal schedules, and refund policy for Cryemic SaaS.",
+    url: `${APP_CONFIG.baseUrl}/refund`,
+    siteName: APP_CONFIG.name,
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: `Cancellation & Refund Policy | ${APP_CONFIG.name}`,
+    description: "Subscription cancellation terms, renewal schedules, and refund policy for Cryemic SaaS.",
+  },
 };
 
 export default function RefundPolicyPage() {

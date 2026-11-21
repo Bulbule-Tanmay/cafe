@@ -1,8 +1,18 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { UtensilsCrossed } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { APP_CONFIG } from "@/lib/config";
+
+export const metadata: Metadata = {
+  title: "Staff Login",
+  description: "Sign in to your restaurant station, POS terminal, and kitchen display.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function LoginPage({
   searchParams,
@@ -12,10 +22,11 @@ export default async function LoginPage({
   const { returnUrl, error } = await searchParams;
 
   return (
-    <div className="min-h-screen bg-bg flex flex-col justify-center items-center p-4">
+    <main className="min-h-screen bg-bg flex flex-col justify-center items-center p-4">
+      <h1 className="sr-only">Sign In to Cryemic Restaurant Station</h1>
       <div className="w-full max-w-md space-y-6">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
+        <header className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-[10px] bg-primary flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
@@ -25,9 +36,9 @@ export default async function LoginPage({
             </span>
           </Link>
           <p className="text-xs text-muted">
-            Staff & Administration Portal
+            Staff &amp; Administration Portal
           </p>
-        </div>
+        </header>
 
         {/* Login Form Card */}
         <Card className="shadow-xs">
@@ -43,7 +54,7 @@ export default async function LoginPage({
         </Card>
 
         {/* Support note */}
-        <div className="text-center space-y-2 text-xs text-muted">
+        <footer className="text-center space-y-2 text-xs text-muted">
           <p>
             New restaurant partner?{" "}
             <Link href="/signup" className="text-primary font-medium hover:underline">
@@ -56,8 +67,8 @@ export default async function LoginPage({
               {APP_CONFIG.supportEmail}
             </a>
           </p>
-        </div>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 }

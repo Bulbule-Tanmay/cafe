@@ -96,11 +96,11 @@ export function LiveOrdersBoard({
   const [customRejectReason, setCustomRejectReason] = useState("");
 
   // Elapsed time state to force re-render every 30 seconds for timers
-  const [, setTimerTick] = useState(0);
+  const [currentTime, setCurrentTime] = useState(() => (typeof Date !== "undefined" ? Date.now() : 0));
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTimerTick((t) => t + 1);
+      setCurrentTime(Date.now());
     }, 30000);
     return () => clearInterval(timer);
   }, []);
@@ -111,17 +111,17 @@ export function LiveOrdersBoard({
   }, [soundEnabled]);
 
   // Sync state if initial props change
-  const [prevInitialOrders, setPrevInitialOrders] = useState(initialOrders);
-  if (initialOrders !== prevInitialOrders) {
-    setPrevInitialOrders(initialOrders);
-    setOrders(reconcileOrders(initialOrders));
-  }
+  useEffect(() => {
+    queueMicrotask(() => {
+      setOrders(reconcileOrders(initialOrders));
+    });
+  }, [initialOrders, reconcileOrders]);
 
-  const [prevInitialWaiterCalls, setPrevInitialWaiterCalls] = useState(initialWaiterCalls);
-  if (initialWaiterCalls !== prevInitialWaiterCalls) {
-    setPrevInitialWaiterCalls(initialWaiterCalls);
-    setWaiterCalls(initialWaiterCalls);
-  }
+  useEffect(() => {
+    queueMicrotask(() => {
+      setWaiterCalls(initialWaiterCalls);
+    });
+  }, [initialWaiterCalls]);
 
   // Authoritative server fetch to guarantee 100% accurate order reconciliation
   const syncLatestOrders = useCallback(
@@ -246,6 +246,7 @@ export function LiveOrdersBoard({
     reason?: string
   ) => {
     // Record in-flight optimistic override so background polling does not revert
+    // eslint-disable-next-line react-hooks/purity
     pendingUpdatesRef.current.set(orderId, { status: newStatus, timestamp: Date.now() });
 
     // Optimistic UI update - card moves immediately with 0ms delay
@@ -323,7 +324,7 @@ export function LiveOrdersBoard({
 
   // Calculate elapsed time formatted
   const formatElapsed = (createdAt: string) => {
-    const elapsedMs = Date.now() - new Date(createdAt).getTime();
+    const elapsedMs = currentTime - new Date(createdAt).getTime();
     const elapsedMinutes = Math.floor(elapsedMs / (1000 * 60));
     if (elapsedMinutes < 1) return "Just now";
     if (elapsedMinutes === 1) return "1m ago";

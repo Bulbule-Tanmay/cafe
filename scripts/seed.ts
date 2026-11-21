@@ -23,7 +23,7 @@ async function main() {
         slug: "cafe-mocha",
         phone: "+91 98765 43210",
         address: "12, 100 Feet Road, Indiranagar",
-        city: "Bengaluru",
+        city: "Pune",
         state: "Karnataka",
         pincode: "560038",
         gstin: "29AAAAA0000A1Z5",

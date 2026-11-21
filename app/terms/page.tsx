@@ -4,8 +4,24 @@ import { UtensilsCrossed, ArrowLeft } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: `Terms of Service — ${APP_CONFIG.name}`,
-  description: "Terms of Service for Cryemic Restaurant POS & QR Ordering platform.",
+  title: "Terms of Service",
+  description: "Terms of Service for Cryemic Restaurant POS & QR Ordering platform. Governed under the laws of India.",
+  alternates: {
+    canonical: "/terms",
+  },
+  openGraph: {
+    title: `Terms of Service | ${APP_CONFIG.name}`,
+    description: "Terms of Service for Cryemic Restaurant POS & QR Ordering platform in India.",
+    url: `${APP_CONFIG.baseUrl}/terms`,
+    siteName: APP_CONFIG.name,
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: `Terms of Service | ${APP_CONFIG.name}`,
+    description: "Terms of Service for Cryemic Restaurant POS & QR Ordering platform in India.",
+  },
 };
 
 export default function TermsPage() {
@@ -80,7 +96,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">5. Jurisdiction</h2>
             <p className="text-[#6F655C]">
-              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to Cryemic shall be subject to the exclusive jurisdiction of the competent courts in Bengaluru, Karnataka, India.
+              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to Cryemic shall be subject to the exclusive jurisdiction of the competent courts in Pune, Karnataka, India.
             </p>
           </section>
         </div>

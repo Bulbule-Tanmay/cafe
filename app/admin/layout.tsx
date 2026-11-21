@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { UtensilsCrossed, Building2, CreditCard, BarChart3, LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { requireSuperAdminAccess } from "@/lib/auth";
 import { logoutAction } from "@/features/auth/actions";
 import { APP_CONFIG } from "@/lib/config";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function AdminLayout({
   children,

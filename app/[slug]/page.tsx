@@ -64,19 +64,42 @@ export async function generateMetadata({
 
   const cuisines = (restaurant.cuisine || []).join(", ");
   const location = [restaurant.address, restaurant.city].filter(Boolean).join(", ");
+  const isDemoMocha = slug.toLowerCase() === "cafe-mocha";
 
   return {
     title: `${restaurant.name} — Full Menu & Prices | ${APP_CONFIG.name}`,
     description: `${restaurant.name} in ${location || "India"}. ${
       cuisines ? `Featuring ${cuisines}. ` : ""
     }View our authentic food, drinks, and bakery menu with transparent prices.`,
+    alternates: {
+      canonical: `/${slug}`,
+    },
+    robots: isDemoMocha
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+        },
     openGraph: {
       title: `${restaurant.name} — Menu & Location`,
-      description: `Browse the digital menu for ${restaurant.name} online.`,
+      description: `Browse the digital menu for ${restaurant.name} online with prices.`,
       url: getMenuUrl(slug),
       siteName: APP_CONFIG.name,
       locale: "en_IN",
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${restaurant.name} — Full Menu & Prices`,
+      description: `Browse authentic dishes, drinks, and bakery items from ${restaurant.name}.`,
     },
   };
 }

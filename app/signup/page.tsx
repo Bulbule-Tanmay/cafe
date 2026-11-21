@@ -1,20 +1,26 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { UtensilsCrossed } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { SignupForm } from "@/features/auth/components/signup-form";
 import { APP_CONFIG } from "@/lib/config";
 
-export const metadata = {
-  title: `Register Your Restaurant — ${APP_CONFIG.name}`,
+export const metadata: Metadata = {
+  title: "Register Your Restaurant",
   description: "Create your restaurant account, configure tables and QR codes, and start serving diners.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function SignupPage() {
   return (
-    <div className="min-h-screen bg-bg flex flex-col justify-center items-center p-4 py-12">
+    <main className="min-h-screen bg-bg flex flex-col justify-center items-center p-4 py-12">
+      <h1 className="sr-only">Register Your Restaurant on Cryemic</h1>
       <div className="w-full max-w-lg space-y-6">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
+        <header className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-[10px] bg-primary flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
@@ -24,9 +30,9 @@ export default function SignupPage() {
             </span>
           </Link>
           <p className="text-xs text-muted">
-            Independent Restaurant POS & QR Table Ordering
+            Independent Restaurant POS &amp; QR Table Ordering
           </p>
-        </div>
+        </header>
 
         {/* Signup Form Card */}
         <Card className="shadow-xs">
@@ -42,7 +48,7 @@ export default function SignupPage() {
         </Card>
 
         {/* Footer Links */}
-        <div className="text-center space-y-2 text-xs text-muted">
+        <footer className="text-center space-y-2 text-xs text-muted">
           <p>
             Already have an active account?{" "}
             <Link href="/login" className="text-primary font-medium hover:underline">
@@ -55,8 +61,8 @@ export default function SignupPage() {
             {" "}and{" "}
             <Link href="/privacy" className="hover:underline text-ink">Privacy Policy</Link>.
           </p>
-        </div>
+        </footer>
       </div>
-    </div>
+    </main>
   );
 }

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { signupAction } from "@/features/auth/actions";
 import { slugify } from "@/lib/slug";
 import { APP_CONFIG } from "@/lib/config";
+import { trackEvent } from "@/lib/analytics";
 
 export function SignupForm() {
   const [restaurantName, setRestaurantName] = useState("");
@@ -33,6 +34,7 @@ export function SignupForm() {
     }
 
     setIsLoading(true);
+    trackEvent("signup_form_submitted", { slug: previewSlug });
     const result = await signupAction({
       restaurantName,
       email,
@@ -43,8 +45,11 @@ export function SignupForm() {
     if (!result.success) {
       setIsLoading(false);
       setError(result.error || "Failed to register restaurant.");
+      trackEvent("signup_form_failed", { error: result.error });
       return;
     }
+
+    trackEvent("signup_form_success", { slug: previewSlug });
 
     // Redirect to newly provisioned dashboard
     if (result.data?.returnUrl) {

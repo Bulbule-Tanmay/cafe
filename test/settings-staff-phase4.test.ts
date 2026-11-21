@@ -70,7 +70,7 @@ const validUpi = PaymentSettingsSchema.safeParse({
 assert(validUpi.success === true, "Valid UPI payment schema passes");
 
 // PIN code tests
-assert(PINCODE_REGEX.test("560038"), "Valid Bengaluru PIN code passes");
+assert(PINCODE_REGEX.test("560038"), "Valid Pune PIN code passes");
 assert(!PINCODE_REGEX.test("56003"), "5-digit PIN is rejected");
 assert(!PINCODE_REGEX.test("060038"), "PIN starting with 0 is rejected");
 assert(!PINCODE_REGEX.test("5600389"), "7-digit PIN is rejected");
