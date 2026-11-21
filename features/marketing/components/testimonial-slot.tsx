@@ -1,5 +1,6 @@
 import { MessageSquarePlus, Coffee } from "lucide-react";
 import Link from "next/link";
+import { APP_CONFIG } from "@/lib/config";
 
 export function TestimonialSlot() {
   return (
@@ -21,7 +22,7 @@ export function TestimonialSlot() {
       </div>
       <div className="pt-1">
         <Link
-          href="mailto:satyajit@cryemic.in?subject=Founding%20Caf%C3%A9%20Inquiry"
+          href={`mailto:${APP_CONFIG.supportEmail}?subject=Founding%20Caf%C3%A9%20Inquiry`}
           className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
         >
           Join as a Founding Café Partner →

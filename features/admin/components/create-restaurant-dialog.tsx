@@ -118,7 +118,7 @@ export function CreateRestaurantDialog() {
                   required
                   value={name}
                   onChange={handleNameChange}
-                  placeholder="e.g. Blue Tokai Coffee"
+                  placeholder="e.g. Brew & Bean Coffee"
                 />
               </div>
 

@@ -108,7 +108,7 @@ export default function CryemicVsAggregatorsPage() {
             Cryemic 0% Commission POS vs. Food Delivery Aggregators
           </h1>
           <p className="text-sm text-[#6F655C]">
-            Last verified: November 2026 · Public F&amp;B Industry Data
+            Commission rates vary by platform and contract, so confirm current figures with each aggregator.
           </p>
 
           <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
@@ -129,7 +129,7 @@ export default function CryemicVsAggregatorsPage() {
           </h2>
           <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
             <p className="text-xs font-semibold text-[#1F1A17] leading-relaxed">
-              <strong>Direct Answer:</strong> Restaurant profit margins in India typically hover between 10% and 18%. Surrendering 22% in platform commissions turns profitable food sales into net operational losses. Direct table QR ordering preserves the entire gross margin.
+              <strong>Direct Answer:</strong> Aggregator commissions are often a large share of each order. For a café with thin margins, that commission can wipe out the profit on a sale. Direct table QR ordering preserves the entire gross margin.
             </p>
           </div>
         </section>
@@ -216,7 +216,7 @@ export default function CryemicVsAggregatorsPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

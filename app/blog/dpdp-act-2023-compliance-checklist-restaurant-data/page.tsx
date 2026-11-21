@@ -109,7 +109,7 @@ export default function DpdpComplianceArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -133,7 +133,7 @@ export default function DpdpComplianceArticle() {
               What does the DPDP Act 2023 require from food &amp; beverage operators?
             </h2>
             <p>
-              Passed by the Parliament of India, the Digital Personal Data Protection Act, 2023 (last verified: November 2026; {/* VERIFY: DPDP statutory enforcement rules & notification dates */}) establishes strict obligations for any commercial enterprise handling digital personal data. Under the Act, any business that collects customer details—such as names, phone numbers, email addresses, or dietary histories—is categorized as a <strong>Data Fiduciary</strong>.
+              Passed by the Parliament of India, the Digital Personal Data Protection Act, 2023 (check the official MeitY notifications for the current rules and enforcement dates) establishes strict obligations for any commercial enterprise handling digital personal data. Under the Act, any business that collects customer details—such as names, phone numbers, email addresses, or dietary histories—is categorized as a <strong>Data Fiduciary</strong>.
             </p>
             <p>
               In recent years, it became common practice for Indian casual dining chains to demand a guest&apos;s 10-digit mobile number before presenting a digital menu or processing a cash bill. Under Section 6 of the DPDP Act, consent must be free, specific, informed, unconditional, and unambiguous with clear affirmative action. Conditioning service on the surrender of personal data when that data is not strictly required to deliver the service constitutes an explicit breach.

@@ -104,7 +104,7 @@ export default function CostOfWhatsAppArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -128,7 +128,7 @@ export default function CostOfWhatsAppArticle() {
               How much does WhatsApp Business API actually cost for a restaurant in India?
             </h2>
             <p>
-              In conversation with café owners across Bengaluru, Mumbai, and Delhi, the most common marketing question is whether WhatsApp broadcasts justify their soaring invoices. Under Meta&apos;s current conversation-based pricing model (last verified: November 2026; {/* VERIFY: Meta conversation rates quarterly update */}), messages initiated by a business using a promotional template fall under the &apos;Marketing&apos; category.
+              A common question for cafés is whether WhatsApp broadcasts justify their invoices. Since July 1, 2025, Meta charges per message instead of per conversation, and a message a business sends using a promotional template is billed in the &apos;Marketing&apos; category. Meta changed India&apos;s marketing rate in January 2026, so always confirm the current figure on Meta&apos;s rate card.
             </p>
             <p>
               In India, a marketing conversation costs approximately ₹0.78. When you add the SaaS or Business Solution Provider (BSP) platform fee — charged by vendors such as Wati, Interakt, or AiSensy — the real out-of-pocket cost hovers between <strong>₹0.85 and ₹0.95 per successfully delivered message</strong>.
@@ -232,7 +232,7 @@ export default function CostOfWhatsAppArticle() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

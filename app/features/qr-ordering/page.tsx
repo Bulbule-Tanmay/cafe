@@ -137,7 +137,7 @@ export default function QrOrderingFeaturePage() {
               <strong>Direct Answer:</strong> Table QR ordering removes the physical bottleneck of waitstaff delivering paper menus and returning to take notes. Diners order immediately upon being seated, orders route directly to the Kitchen Display System (KDS), and servers focus on food delivery.
             </p>
             <p className="text-xs text-[#554D47] leading-relaxed">
-              Studies across Indian urban cafés in Bengaluru and Mumbai reveal that waiting for a paper menu and billing accounts for 15 to 25 minutes of table dwell time. With Cryemic, diners browse on arrival and settle their bills with one tap, freeing tables for waiting guests.
+              Waiting for a paper menu and for the bill adds avoidable minutes to every table&apos;s dwell time. With Cryemic, diners browse on arrival and settle their bills with one tap, freeing tables for waiting guests.
             </p>
           </div>
         </section>
@@ -237,7 +237,7 @@ export default function QrOrderingFeaturePage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

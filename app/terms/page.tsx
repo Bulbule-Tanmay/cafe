@@ -96,7 +96,7 @@ export default function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-sm font-bold text-[#1F1A17]">5. Jurisdiction</h2>
             <p className="text-[#6F655C]">
-              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to Cryemic shall be subject to the exclusive jurisdiction of the competent courts in Pune, Karnataka, India.
+              These terms are governed by the laws of India. Any legal dispute or proceeding arising out of or related to Cryemic shall be subject to the exclusive jurisdiction of the competent courts in Pune, Maharashtra, India.
             </p>
           </section>
         </div>
@@ -104,7 +104,7 @@ export default function TermsPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6">
         <div className="max-w-4xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

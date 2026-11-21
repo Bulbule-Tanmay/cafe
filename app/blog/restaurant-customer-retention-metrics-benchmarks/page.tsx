@@ -35,12 +35,12 @@ const ARTICLE_FAQS = [
   {
     question: "What is an average 30-day customer retention rate for an Indian café?",
     answer:
-      "Specialty coffee shops in metro areas like Bengaluru and Mumbai typically see a 30-day repeat customer rate between 22% and 35%. Top-tier neighborhood coffee houses with active customer engagement channels reach 45% to 52%.",
+      "There is no single verified industry figure for Indian cafés, so measure your own. Count the unique diners who return within 30 days of their first visit, then compare month over month as you add an engagement channel such as Web Push.",
   },
   {
     question: "What click-through rate (CTR) can cafés expect from browser Web Push?",
     answer:
-      "Because Web Push notifications appear directly on mobile lock screens without being buried in email spam or WhatsApp promotional folders, cafés observe high engagement rates: 12% to 18% CTR on targeted afternoon and weekend offers.",
+      "Web Push notifications appear directly on mobile lock screens, so they are not buried in email spam or WhatsApp promotional folders. Cryemic reports clicks, orders, and revenue for each campaign so you can see your own click-through rate.",
   },
   {
     question: "How do you calculate Diner Lifetime Value (LTV)?",
@@ -109,7 +109,7 @@ export default function RetentionBenchmarksArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -133,7 +133,7 @@ export default function RetentionBenchmarksArticle() {
               The leaky bucket: Why Indian cafés struggle with retention
             </h2>
             <p>
-              In hot culinary micro-markets like Bengaluru&apos;s Koramangala or Mumbai&apos;s Bandra West, independent cafés open with high buzz, influencer tastings, and strong launch footfall. Yet within 12 months, over 60% of new F&amp;B concepts face critical cash crunches.
+              In hot culinary micro-markets like Bengaluru&apos;s Koramangala or Mumbai&apos;s Bandra West, independent cafés open with high buzz, influencer tastings, and strong launch footfall. Yet once the launch buzz fades, many new F&amp;B concepts struggle with tight cash flow.
             </p>
             <p>
               The primary culprit is not product quality or interior design; it is the &quot;leaky bucket&quot; operational model. Operators rely on third-party aggregators who withhold diner contact details, preventing the café from ever building a direct relationship. When a guest walks out the door, the café has zero mechanism to invite them back without paying for expensive Meta ads or paying 28% delivery commissions.
@@ -142,16 +142,16 @@ export default function RetentionBenchmarksArticle() {
 
           <section className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
-              Core Retention Benchmarks for Indian Cafés (2026)
+              Core Retention Metrics to Track
             </h2>
             <p>
-              Based on observational operational data across independent urban cafés (last verified: November 2026; {/* VERIFY: Indian specialty coffee association retention metrics */}), healthy café economics reflect these target benchmarks:
+              We do not have verified industry benchmarks for Indian cafés, so we have left numbers out. These are the four metrics worth measuring from day one, so you can set your own baseline:
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
                 <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">30-Day Repeat Visit Rate</span>
-                <div className="text-2xl font-black text-[#1F1A17]">28% – 45%</div>
+                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
                 <p className="text-xs text-[#554D47]">
                   Percentage of unique diners who return to order within 30 days of their initial visit.
                 </p>
@@ -159,15 +159,15 @@ export default function RetentionBenchmarksArticle() {
 
               <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
                 <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Table Dwell Time</span>
-                <div className="text-2xl font-black text-[#1F1A17]">42 – 65 mins</div>
+                <div className="text-2xl font-black text-[#1F1A17]">Measure it</div>
                 <p className="text-xs text-[#554D47]">
-                  Average duration from seating to bill clearance. Shorter dwell times during peak brunch allow 1.5x more table turns.
+                  Average duration from seating to bill clearance. Shorter dwell times during peak hours allow more table turns.
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
                 <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Web Push Opt-in Rate</span>
-                <div className="text-2xl font-black text-[#1F1A17]">35% – 50%</div>
+                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
                 <p className="text-xs text-[#554D47]">
                   Percentage of diners viewing the table QR menu who agree to receive lock-screen push updates.
                 </p>
@@ -175,7 +175,7 @@ export default function RetentionBenchmarksArticle() {
 
               <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
                 <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Push Campaign CTR</span>
-                <div className="text-2xl font-black text-[#1F1A17]">12% – 18%</div>
+                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
                 <p className="text-xs text-[#554D47]">
                   Click-through engagement on well-timed, weather-relevant afternoon and weekend offers.
                 </p>

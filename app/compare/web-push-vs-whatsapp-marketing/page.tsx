@@ -108,7 +108,7 @@ export default function WebPushVsWhatsAppPage() {
             Web Push vs. WhatsApp Marketing for Indian Cafés
           </h1>
           <p className="text-sm text-[#6F655C]">
-            Last verified: November 2026 · Sources: Meta Business Rate Cards &amp; W3C Push Standards
+            Sources: Meta Business rate cards &amp; W3C Push standards. Rates change, so confirm current figures.
           </p>
 
           <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
@@ -231,7 +231,7 @@ export default function WebPushVsWhatsAppPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

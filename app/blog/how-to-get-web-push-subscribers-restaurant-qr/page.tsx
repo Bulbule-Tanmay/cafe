@@ -35,7 +35,7 @@ const FAQS = [
   {
     question: "What is the average conversion rate of diner QR menu visitors to push subscribers?",
     answer:
-      "When using a polite, value-driven soft opt-in dialog (e.g. 'Get secret menu treats and rainy day coffee discounts'), independent cafés typically achieve a 22% to 35% subscriber opt-in rate from table QR scans.",
+      "When using a polite, value-driven soft opt-in dialog (e.g. 'Get secret menu treats and rainy day coffee discounts'), a share of diners who scan your table QR will opt in. Track your own opt-in rate in the dashboard to learn what works for your café.",
   },
   {
     question: "How do table tent cards incentivize diners to subscribe?",
@@ -104,7 +104,7 @@ export default function PushSubscribersArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -214,7 +214,7 @@ export default function PushSubscribersArticle() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

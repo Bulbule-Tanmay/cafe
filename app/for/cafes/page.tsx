@@ -108,7 +108,7 @@ export default function ForCafesPage() {
             The Growth Operating System for Independent Indian Cafés
           </h1>
           <p className="text-sm text-[#6F655C]">
-            Last updated: November 21, 2026 · Built in Bengaluru for Coffee Creators
+            Last updated: November 21, 2026 · Built in Pune for Coffee Creators
           </p>
 
           <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
@@ -229,7 +229,7 @@ export default function ForCafesPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>

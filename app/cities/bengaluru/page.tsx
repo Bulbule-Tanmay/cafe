@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Cryemic for Bengaluru Specialty Cafés & Roasters",
     description:
-      "Built in Indiranagar for Bengaluru's specialty coffee roasteries and artisan cafés.",
+      "Built for Bengaluru's specialty coffee roasteries and artisan cafés.",
     url: `${APP_CONFIG.baseUrl}/cities/bengaluru`,
     siteName: APP_CONFIG.name,
     locale: "en_IN",
@@ -35,7 +35,7 @@ const BENGALURU_FAQS = [
   {
     question: "Why is Web Push particularly effective in Bengaluru cafés?",
     answer:
-      "Bengaluru has the highest concentration of tech professionals and iOS mobile users in India (estimated >35% in tech hubs like Indiranagar and Koramangala). Diners readily save café menus to their Safari Home Screen and respond enthusiastically to lock-screen rainy afternoon coffee deals.",
+      "Bengaluru has a large base of tech-savvy diners, many of whom use iPhones. On iOS 16.4 and later, diners can add your café menu to their Home Screen and receive lock-screen offers, such as a rainy-afternoon coffee deal.",
   },
   {
     question: "How does Karnataka SGST apply to café dining bills?",
@@ -45,7 +45,7 @@ const BENGALURU_FAQS = [
   {
     question: "Can I see a live demonstration of a Bengaluru café menu?",
     answer:
-      "Yes. Our sample demo restaurant, Cafe Mocha (Indiranagar, Bengaluru), is live at /cafe-mocha with realistic artisanal coffee, sourdough sandwiches, and pastry pricing.",
+      "Yes. Our sample demo restaurant, Cafe Mocha (a fictional demo café), is live at /cafe-mocha with realistic artisanal coffee, sourdough sandwiches, and pastry pricing.",
   },
 ];
 
@@ -110,7 +110,7 @@ export default function BengaluruCityPage() {
             Specialty Café POS &amp; Table QR Ordering in Bengaluru
           </h1>
           <p className="text-sm text-[#6F655C]">
-            Last updated: November 21, 2026 · Engineered in Indiranagar, Bengaluru
+            Last updated: November 21, 2026 · Built in Pune, India
           </p>
 
           <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
@@ -152,7 +152,7 @@ export default function BengaluruCityPage() {
                 iOS Safari PWA Optimization
               </h3>
               <p className="text-xs text-[#554D47] leading-relaxed">
-                Over 35% of patrons in Indiranagar and Koramangala use iPhones. Cryemic natively guides diners to add menus to their Home Screen for native push notifications.
+                Many patrons in Indiranagar and Koramangala use iPhones. Cryemic natively guides diners to add menus to their Home Screen for native push notifications.
               </p>
             </div>
 
@@ -179,10 +179,10 @@ export default function BengaluruCityPage() {
             <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2 shadow-xs">
               <h3 className="font-bold text-sm text-[#1F1A17] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Local Indiranagar Support
+                Direct Founder Support
               </h3>
               <p className="text-xs text-[#554D47] leading-relaxed">
-                Our core engineering and onboarding team is based right here on 100 Feet Road, Indiranagar, providing direct WhatsApp and in-person café assistance.
+                Cryemic is built in Pune by its founder, who helps new cafés with setup directly over WhatsApp and email.
               </p>
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function BengaluruCityPage() {
 
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made with love in Bengaluru, India.
+          © 2026 Cryemic. Made in Pune, India.
         </div>
       </footer>
     </div>

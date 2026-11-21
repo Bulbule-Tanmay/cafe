@@ -109,7 +109,7 @@ export default function AvoidingWhatsAppBansArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -136,7 +136,7 @@ export default function AvoidingWhatsAppBansArticle() {
               When a business sends a message to a user on WhatsApp, Meta displays two prominent options at the top of the chat: <em>&quot;Block&quot;</em> and <em>&quot;Report Spam&quot;</em>. Unlike email, where users might simply ignore or archive a promotional message, smartphone users treat WhatsApp as an intimate personal channel reserved for family, friends, and coworkers.
             </p>
             <p>
-              An unexpected promotional pitch—especially during busy work hours—frequently triggers annoyance. If even 2% to 4% of recipients tap &quot;Report Spam&quot; within a 24-hour window, Meta&apos;s automated quality ranking engine immediately flags the business number (last verified: November 2026; {/* VERIFY: Meta WhatsApp Business Platform Quality Rating documentation */}).
+              An unexpected promotional pitch—especially during busy work hours—frequently triggers annoyance. When enough recipients tap &quot;Report Spam&quot; or block the number, Meta&apos;s automated quality rating can drop and the business number can be limited or restricted. Meta does not publish an exact threshold.
             </p>
           </section>
 

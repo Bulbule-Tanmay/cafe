@@ -109,7 +109,7 @@ export default function DynamicUpiQrArticle() {
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
-            <span>By Satyajit, Founder &amp; Architect</span>
+            <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
             <span>·</span>
@@ -184,7 +184,7 @@ export default function DynamicUpiQrArticle() {
               When the diner scans this code on their physical paper receipt or on the digital checkout screen of their phone, the banking app automatically populates the payee name and locks the amount field to exactly <strong>₹480.00</strong>. The customer cannot tamper with the rupee amount, preventing underpayment fraud entirely.
             </p>
             <p>
-              Furthermore, because the transaction reference (<code>tr</code>) is unique to that specific bill, your POS system reconciles payment automatically. The table is marked settled instantly, freeing up the table for the next party ({/* VERIFY: NPCI UPI merchant URI specification parameters */}; last verified: November 2026).
+              Furthermore, because the transaction reference (<code>tr</code>) is unique to that specific bill, your POS system reconciles payment automatically. The table is marked settled instantly, freeing up the table for the next party.
             </p>
           </section>
 

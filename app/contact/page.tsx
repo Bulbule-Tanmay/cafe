@@ -97,7 +97,7 @@ export default function ContactPage() {
                 Reach our team directly
               </h2>
               <p className="text-xs text-[#6F655C] mt-1">
-                We speak English, Hindi, and Kannada.
+                We speak English and Hindi.
               </p>
             </div>
 
@@ -108,10 +108,9 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold text-[#1F1A17] block">WhatsApp &amp; Phone</span>
-                  <span className="text-[#6F655C]">+91 98765 43210</span>
-                  <span className="text-[10px] text-emerald-700 block font-semibold">
-                    Mon - Sat: 9:00 AM – 8:00 PM IST
-                  </span>
+                  <a href={`tel:${APP_CONFIG.supportPhoneHref}`} className="text-[#6F655C] hover:text-[#B8402A] transition">
+                    {APP_CONFIG.supportPhone}
+                  </a>
                 </div>
               </div>
 
@@ -132,10 +131,8 @@ export default function ContactPage() {
                   <MapPin className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="font-bold text-[#1F1A17] block">Headquarters</span>
-                  <span className="text-[#6F655C]">
-                    12, 100 Feet Road, Indiranagar, Pune, Karnataka 560038
-                  </span>
+                  <span className="font-bold text-[#1F1A17] block">Location</span>
+                  <span className="text-[#6F655C]">Pune, Maharashtra, India</span>
                 </div>
               </div>
             </div>
@@ -161,7 +158,7 @@ export default function ContactPage() {
       {/* Footer */}
       <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
-          © 2026 Cryemic Technologies. Made in India.
+          © 2026 Cryemic. Made in India.
         </div>
       </footer>
     </div>
