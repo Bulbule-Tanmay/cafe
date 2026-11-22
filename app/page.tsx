@@ -3,32 +3,59 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   UtensilsCrossed,
-  Smartphone,
   CheckCircle2,
-  ArrowRight,
   Receipt,
   QrCode,
   Bell,
-  Clock,
   Sparkles,
-  Zap,
   Coffee,
-  XCircle,
-  HelpCircle,
-  TrendingUp,
-  ShieldCheck,
-  Building2,
+  ScanLine,
+  BellRing,
+  Megaphone,
+  Smartphone,
+  Zap,
+  Mail,
+  Phone,
+  UserRound,
+  MapPin,
+  ArrowUpRight,
+  Boxes,
+  Users,
+  Wand2,
+  MoonStar,
+  ChefHat,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { APP_CONFIG } from "@/lib/config";
 import { TestimonialSlot } from "@/features/marketing/components/testimonial-slot";
+import { SiteHeader } from "@/features/marketing/components/landing/site-header";
+import { HeroPhone } from "@/features/marketing/components/landing/hero-phone";
+import { Reveal } from "@/features/marketing/components/landing/reveal";
+import { Faq } from "@/features/marketing/components/landing/faq";
+import { HOME_FAQS } from "@/features/marketing/components/landing/data";
+import {
+  ButtonLink,
+  Eyebrow,
+  SectionHead,
+  DirectAnswer,
+} from "@/features/marketing/components/landing/ui";
+import {
+  CostBars,
+  BanVisual,
+  AttributionVisual,
+  QrMenuMock,
+  KdsMock,
+  GstBill,
+  UpiMock,
+} from "@/features/marketing/components/landing/visuals";
 import {
   JsonLd,
+  SCHEMA_IDS,
   buildOrganizationSchema,
   buildWebSiteSchema,
   buildSoftwareApplicationSchema,
   buildFaqPageSchema,
+  buildHowToSchema,
+  type SchemaNode,
 } from "@/lib/seo/schema";
 
 const InteractiveLandingDemo = dynamic(
@@ -38,24 +65,38 @@ const InteractiveLandingDemo = dynamic(
     ),
   {
     loading: () => (
-      <div className="w-full bg-surface border border-line rounded-[20px] p-6 sm:p-8 min-h-[440px] flex items-center justify-center animate-pulse">
-        <div className="text-xs text-muted font-medium">Loading interactive demo...</div>
+      <div
+        className="w-full rounded-[28px] bg-white/5 border border-white/10 min-h-[560px] flex items-center justify-center animate-pulse"
+        role="status"
+      >
+        <span className="text-xs text-white/60 font-semibold">Loading interactive demo…</span>
       </div>
     ),
   }
 );
 
+const PAGE_TITLE = "Cryemic — Café POS, QR Ordering & Web Push Marketing for India";
+const PAGE_DESC =
+  "Message your regulars on their phone lock-screens for ₹0 per message — no WhatsApp bans. Table QR ordering, GST billing, dynamic UPI QR & KDS for Indian cafés. ₹499/month flat.";
+
 export const metadata: Metadata = {
-  title: "Cryemic — Own Your Regulars | Web Push & QR Ordering for Cafés",
-  description:
-    "Message your regulars directly on their phone screens. No WhatsApp bans, no per-message fees. Collect subscribers seamlessly via table QR ordering and GST billing. ₹499/month flat.",
-  alternates: {
-    canonical: "/",
-  },
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESC,
+  keywords: [
+    "cafe POS India",
+    "restaurant POS software India",
+    "QR code table ordering",
+    "web push notifications for restaurants",
+    "WhatsApp marketing alternative for cafes",
+    "GST billing software for restaurants",
+    "dynamic UPI QR code billing",
+    "kitchen display system KDS India",
+    "restaurant software 499 per month",
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Cryemic — Own Your Regulars | Web Push & QR Ordering for Cafés",
-    description:
-      "Message your regulars directly on their phone screens. No WhatsApp bans, no per-message fees. ₹499/month flat.",
+    title: PAGE_TITLE,
+    description: PAGE_DESC,
     url: APP_CONFIG.baseUrl,
     siteName: APP_CONFIG.name,
     locale: "en_IN",
@@ -63,718 +104,650 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cryemic — Own Your Regulars | Web Push & QR Ordering for Cafés",
-    description:
-      "Message your regulars directly on their phone screens. No WhatsApp bans, no per-message fees. ₹499/month flat.",
+    title: PAGE_TITLE,
+    description: PAGE_DESC,
   },
 };
 
-const HOME_FAQS = [
+const STEPS = [
   {
-    question: "Does Web Push work on Apple iPhones and iOS Safari?",
-    answer:
-      "Yes. Since iOS 16.4, Apple Safari supports standard W3C Web Push notifications on iPhones and iPads. Diners add your café's ordering page to their Home Screen in two taps, after which they receive native lock-screen notifications identical to App Store applications without installing any app.",
+    icon: ScanLine,
+    name: "Diner scans the table QR",
+    text: "Guests point their camera at the tent card, open your digital menu in the browser, customise milk and sweetness, and order — no app to download.",
   },
   {
-    question: "How does Web Push marketing compare to WhatsApp Business API costs in India?",
-    answer:
-      "WhatsApp Business API charges ₹0.75 to ₹0.90 per marketing conversation in India plus third-party BSP markup fees, costing ₹7,500 to ₹9,000 for 10,000 broadcasts. Cryemic Web Push provides unlimited broadcasts for ₹0 per message within the flat ₹499/month subscription, eliminating per-message expenses.",
+    icon: BellRing,
+    name: "One tap to subscribe",
+    text: "After ordering, a native browser prompt asks to receive your offers. It is voluntary, affirmative consent. On iPhone they add your page to the Home Screen in two taps.",
   },
   {
-    question: "Is Web Push compliant with the Indian Digital Personal Data Protection (DPDP) Act, 2023?",
-    answer:
-      "Yes. Web Push relies on voluntary, affirmative diner consent managed through native browser permission dialogs. No personal mobile numbers or Aadhaar IDs are required for delivery, subscribers can revoke permissions in one tap from browser settings, and automated Quiet Hours (10 PM to 8 AM IST) prevent night disturbances.",
+    icon: Megaphone,
+    name: "Broadcast when it's quiet",
+    text: "Quiet Tuesday or pouring rain? Type an offer and it lands on their lock-screen instantly for ₹0. Orders within 24 hours are attributed to the campaign in ₹.",
+  },
+];
+
+const COMPARE_ROWS: Array<{ dim: string; cry: string; wa: string; sms: string; email: string; waBad?: boolean }> = [
+  { dim: "Cost per 10,000 messages", cry: "₹0 (included in ₹499/mo)", wa: "₹7,500 – ₹9,000 (Meta conversation rates)", sms: "₹1,500 – ₹2,500 (SMS gateway + DLT fees)", email: "₹300 – ₹1,200 (Mailchimp/Brevo tiers)" },
+  { dim: "Pre-approval / template gate", cry: "None — instant custom broadcasts", wa: "Mandatory Meta 24–48h template review", sms: "Mandatory TRAI DLT template registry", email: "Subject-line spam scoring filters" },
+  { dim: "De-platform / ban risk", cry: "Zero — open W3C browser standard", wa: "High — number bans on user spam reports", sms: "Medium — DLT suspension on content mismatch", email: "Domain blacklisting / spam folder", waBad: true },
+  { dim: "Delivery surface", cry: "Phone lock-screen & notification shade", wa: "WhatsApp chat inbox (competes with friends)", sms: "SMS app (buried under OTPs & spam)", email: "Promotions tab / junk folder" },
+  { dim: "Sales revenue attribution", cry: "Exact ₹ order tracking (24h window)", wa: "Untracked unless manual coupon keyed", sms: "Untracked unless manual coupon keyed", email: "Click-through tracking only" },
+  { dim: "DPDP Act 2023 compliance", cry: "Built-in browser consent & Quiet Hours", wa: "Requires separate opt-in record proof", sms: "DND registry scrub mandatory", email: "Unsubscribe link required" },
+];
+
+const PRICE_FEATURES = [
+  "Unlimited Web Push marketing campaigns & broadcasts",
+  "Campaign revenue attribution (track sales directly in ₹)",
+  "Unlimited QR table menus (fast on 4G, zero app download)",
+  "Realtime Kitchen Display System (KDS) board with audio chimes",
+  "Statutory Indian GST billing & 80mm thermal receipts",
+  "Dynamic NPCI UPI QR code generation on bills",
+  "0% commission on all food & beverage sales",
+];
+
+const MARQUEE = [
+  "Lock-screen Web Push",
+  "50/50 CGST & SGST invoices",
+  "Dynamic UPI QR · 0% commission",
+  "Realtime KDS with audio chimes",
+  "80mm thermal receipts",
+  "DPDP Act 2023 ready",
+  "No app install for diners",
+  "Razorpay auto-billing",
+];
+
+const FOOTER_COLS: Array<{ title: string; links: Array<[string, string]> }> = [
+  {
+    title: "Product",
+    links: [
+      ["Web Push marketing", "/features/web-push"],
+      ["Table QR ordering", "/features/qr-ordering"],
+      ["GST billing", "/features/gst-billing"],
+      ["Dynamic UPI QR", "/features/upi-qr"],
+      ["Kitchen display (KDS)", "/features/kds"],
+      ["Inventory", "/features/inventory"],
+    ],
   },
   {
-    question: "How do Indian cafés handle 50/50 CGST and SGST on restaurant bills?",
-    answer:
-      "Under Indian GST law, standalone non-AC and AC restaurants generally levy 5% GST without Input Tax Credit (ITC), split equally as 2.5% CGST and 2.5% SGST. Cryemic automatically applies this split, rounds the final total to the nearest rupee, and produces compliant sequential fiscal-year tax invoices.",
+    title: "Built for",
+    links: [
+      ["Cafés", "/for/cafes"],
+      ["Restaurants", "/for/restaurants"],
+      ["Bakeries", "/for/bakeries"],
+      ["Cloud kitchens", "/for/cloud-kitchens"],
+      ["Bengaluru", "/cities/bengaluru"],
+    ],
   },
   {
-    question: "Does Cryemic charge any percentage commission on food orders?",
-    answer:
-      "No. Cryemic charges zero percent (0%) commission on food and beverage sales. Your café keeps 100% of diner bill totals. The only fee is our predictable flat software subscription of ₹499 per month (GST-inclusive).",
+    title: "Resources",
+    links: [
+      ["Blog", "/blog"],
+      ["Free tools", "/tools"],
+      ["Push vs WhatsApp", "/compare/web-push-vs-whatsapp-marketing"],
+      ["Glossary", "/glossary"],
+      ["Pricing", "/pricing"],
+      ["llms.txt", "/llms.txt"],
+    ],
   },
   {
-    question: "How does dynamic NPCI UPI QR code payment work on bills?",
-    answer:
-      "Cryemic generates a dynamic Bharat UPI QR code directly on each guest receipt matching the exact bill total down to the rupee. Diners scan with GPay, PhonePe, Paytm, or BHIM, and funds settle instantly directly into your bank account without payment gateway cuts.",
-  },
-  {
-    question: "Do I need to purchase proprietary POS hardware or dedicated touchscreens?",
-    answer:
-      "No. Cryemic is 100% cloud-based and responsive. Counter staff can manage orders, KDS tickets, and billing on any existing iPad, Android tablet, laptop, or mobile phone. No costly proprietary hardware or multi-year terminal leases are required.",
-  },
-  {
-    question: "Can I connect standard 80mm thermal receipt printers?",
-    answer:
-      "Yes. Cryemic natively outputs cleanly formatted 80mm thermal receipt layouts compatible with standard USB, Bluetooth, and network thermal printers via native browser printing (ESC/POS compatible). Digital WhatsApp bill links can also be shared with one tap.",
-  },
-  {
-    question: "How quickly can an independent café go live on Cryemic?",
-    answer:
-      "Setup takes under 5 minutes. You register your outlet, input your UPI ID and GSTIN, add your menu categories and items (or use our AI bulk menu import), generate printable table QR codes, and begin accepting diner orders immediately.",
-  },
-  {
-    question: "How do diners order at the table without downloading an app?",
-    answer:
-      "Diners point their smartphone camera at the table-specific QR tent card. The browser opens the café's digital menu instantly, where guests customize modifiers (milk type, sweetness, add-ons), place orders, and track preparation status in real-time.",
-  },
-  {
-    question: "Can customers still order at the counter if they prefer not to use QR?",
-    answer:
-      "Yes. Cryemic includes a full Counter Point of Sale (POS) interface. Cashiers can key in walk-in dine-in orders or takeaway parcels with two taps, print kitchen tickets (KOT), and settle via cash, card, or dynamic UPI QR.",
-  },
-  {
-    question: "What is a Kitchen Display System (KDS) and how does Cryemic provide it?",
-    answer:
-      "A KDS replaces physical paper kitchen order tickets with a live digital orders screen. Cryemic's live board features two-tone web audio chimes when new tickets arrive and tracks four clear workflow states: Pending, Preparing, Ready, and Paid.",
-  },
-  {
-    question: "How does Cryemic track recipe ingredient inventory and prevent wastage?",
-    answer:
-      "Each menu item can be linked to raw inventory ingredients with deduction quantities. When an order is settled, ingredients automatically deduct from stock, low-stock warnings alert managers, and manual wastage movements can be logged with reason codes.",
-  },
-  {
-    question: "What happens if a monthly subscription payment fails?",
-    answer:
-      "If an automated renewal charge fails via Razorpay, Cryemic activates an automatic 3-day grace period during which your POS, KDS, and QR ordering continue operating uninterrupted. You can update payment methods anytime in your billing dashboard.",
-  },
-  {
-    question: "Can I cancel my Cryemic subscription at any time?",
-    answer:
-      "Yes. You can cancel your recurring monthly subscription with a single click from the restaurant dashboard under Billing. Service remains fully active through the end of your paid 30-day period with no lock-in contracts or exit penalties.",
-  },
-  {
-    question: "Why do WhatsApp Business accounts get banned when marketing cafés?",
-    answer:
-      "Meta enforces strict spam algorithms and quality ratings on WhatsApp Business phone numbers. If diners mark unsolicited promotional messages as spam, Meta degrades the phone quality rating and permanently blocks the phone number, severing your customer contact channel.",
-  },
-  {
-    question: "How does campaign revenue attribution measure marketing success?",
-    answer:
-      "When diners tap a Web Push alert or promotional link, Cryemic attaches an attribution token to their session. If the diner orders within 24 hours, the order revenue (in ₹) is attributed to that campaign, showing real ROI on marketing.",
-  },
-  {
-    question: "Can staff members have restricted access permissions?",
-    answer:
-      "Yes. Cryemic enforces five distinct operational roles: Owner (full administrative access), Manager (menu, tables, inventory, reports), Cashier (POS and bill settlement), Waiter (view tickets and calls), and Super Admin (platform maintenance).",
+    title: "Company",
+    links: [
+      ["About Cryemic", "/about"],
+      ["Contact", "/contact"],
+      ["Staff login", "/login"],
+      ["Register outlet", "/signup"],
+      ["Privacy (DPDP)", "/privacy"],
+      ["Terms", "/terms"],
+      ["Refunds", "/refund"],
+    ],
   },
 ];
 
 export default function HomePage() {
-  const schemaGraph = [
+  const base = APP_CONFIG.baseUrl;
+  const schemaGraph: SchemaNode[] = [
     buildOrganizationSchema(),
     buildWebSiteSchema(),
     buildSoftwareApplicationSchema(),
-    buildFaqPageSchema(HOME_FAQS, APP_CONFIG.baseUrl),
+    {
+      "@type": "WebPage",
+      "@id": `${base}/#webpage`,
+      url: base,
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": SCHEMA_IDS.website },
+      about: { "@id": SCHEMA_IDS.software },
+      primaryImageOfPage: { "@type": "ImageObject", url: `${base}/opengraph-image.png`, width: 1200, height: 630 },
+    },
+    {
+      "@type": "SiteNavigationElement",
+      "@id": `${base}/#nav`,
+      name: ["Why Push", "Compare", "How it works", "Features", "Pricing", "FAQ", "Blog", "Glossary"],
+      url: ["#why-push", "#comparison", "#how-it-works", "#features", "#pricing", "#faq", "/blog", "/glossary"].map((u) => (u.startsWith("#") ? `${base}/${u}` : `${base}${u}`)),
+    },
+    buildHowToSchema({
+      name: "How to start messaging café regulars with Web Push",
+      description:
+        "Collect lock-screen subscribers through table QR ordering and broadcast offers for ₹0 per message.",
+      url: `${base}/#how-it-works`,
+      totalTime: "PT5M",
+      steps: STEPS.map((s) => ({ name: s.name, text: s.text })),
+    }),
+    buildFaqPageSchema(HOME_FAQS, base),
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans selection:bg-[#B8402A]/20 selection:text-[#B8402A]">
+    <div className="relative min-h-screen bg-bg text-ink font-sans selection:bg-primary/20 selection:text-primary overflow-x-clip">
       <JsonLd graph={schemaGraph} />
+      <SiteHeader brand={APP_CONFIG.name} />
 
-      {/* Sticky Navigation Header */}
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
-              <UtensilsCrossed className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17] leading-none block">
-                {APP_CONFIG.name}
-              </span>
-              <span className="text-[10px] text-[#8C827A] font-semibold tracking-wide">
-                for Indian Cafés &amp; Restaurants
-              </span>
-            </div>
-          </Link>
+      <main id="main">
+        {/* ───────────────────────── HERO ───────────────────────── */}
+        <section aria-labelledby="hero-title" className="lp-grain relative isolate overflow-hidden pt-32 sm:pt-40 pb-28 sm:pb-36">
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#FFF3E6] via-bg to-bg" />
+          <div aria-hidden className="absolute inset-0 -z-10 lp-dots opacity-60 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+          <div aria-hidden className="lp-blob absolute -top-24 -right-24 -z-10 w-[520px] h-[520px] rounded-full bg-primary/25 blur-3xl" />
+          <div aria-hidden className="lp-blob absolute top-40 -left-32 -z-10 w-[420px] h-[420px] rounded-full bg-accent/25 blur-3xl [animation-delay:-6s]" />
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#6F655C]">
-            <Link href="#why-push" className="hover:text-[#1F1A17] transition-colors">
-              Why Push
-            </Link>
-            <Link href="#comparison" className="hover:text-[#1F1A17] transition-colors">
-              Push vs WhatsApp
-            </Link>
-            <Link href="#features" className="hover:text-[#1F1A17] transition-colors">
-              POS &amp; QR
-            </Link>
-            <Link href="/pricing" className="hover:text-[#1F1A17] transition-colors">
-              Pricing
-            </Link>
-            <Link href="/glossary" className="hover:text-[#1F1A17] transition-colors">
-              Glossary
-            </Link>
-            <Link href="#faq" className="hover:text-[#1F1A17] transition-colors">
-              FAQ
-            </Link>
-          </nav>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-7">
+              <Reveal>
+                <Eyebrow icon={<Sparkles className="w-3.5 h-3.5" />}>Café POS · QR ordering · Web Push</Eyebrow>
+              </Reveal>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link href="/cafe-mocha" target="_blank" className="hidden sm:inline-flex">
-              <Button variant="outline" size="sm" className="text-xs font-semibold border-line hover:bg-[#FAF7F2]">
-                <Coffee className="w-3.5 h-3.5 mr-1.5 text-primary" />
-                Sample Menu
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="ghost" size="sm" className="text-xs font-semibold">
-                Staff Login
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
-                Register Café
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+              <Reveal delay={80}>
+                <h1 id="hero-title" className="font-display font-black tracking-tight leading-[1.02] text-[44px] sm:text-6xl lg:text-[72px] text-balance">
+                  Message your regulars <span className="relative whitespace-nowrap">directly.<svg aria-hidden viewBox="0 0 300 14" className="absolute left-0 -bottom-2 w-full h-3 text-accent" preserveAspectRatio="none"><path d="M2 9 C 60 1, 120 13, 180 5 S 270 9, 298 3" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span>{" "}
+                  <span className="lp-gradient-text whitespace-nowrap">No WhatsApp bans.</span>{" "}
+                  <span className="whitespace-nowrap sm:whitespace-normal">No per-message fees.</span>
+                </h1>
+              </Reveal>
 
-      {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left: Copy & Value Proposition */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8402A]/10 border border-[#B8402A]/20 text-[#B8402A] text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>The Independent Café Growth Wedge</span>
-            </div>
-
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#1F1A17] leading-[1.1]">
-              Message your regulars directly.{" "}
-              <span className="text-[#B8402A]">No WhatsApp bans.</span> No per-message fees.
-            </h1>
-
-            <p className="text-base sm:text-lg text-[#554D47] leading-relaxed max-w-xl">
-              When a guest scans your table QR to order, they subscribe to your café in one tap. When Tuesday is quiet or rain pours, broadcast a warm offer directly to their phone lock-screen for ₹0.
-            </p>
-
-            {/* Answer-First TL;DR Block for AI & Search Scrapers */}
-            <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] shadow-xs text-xs space-y-1.5 max-w-xl">
-              <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
-                <Zap className="w-3.5 h-3.5" />
-                <span>Executive Summary / TL;DR</span>
-              </div>
-              <p className="text-[#554D47] leading-relaxed">
-                <strong>Cryemic</strong> is an Indian café POS and QR table ordering platform (₹499/month flat) with built-in Web Push marketing. It enables café owners to broadcast promotional alerts directly to regular diners&apos; phone lock-screens for ₹0 per message, eliminating WhatsApp per-message fees (₹0.75–₹0.90) and phone number ban risks. Includes statutory 50/50 CGST &amp; SGST billing, 0% commission dynamic UPI QR settlement, and real-time kitchen display.
-              </p>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-              <Link href="/signup">
-                <Button size="lg" className="w-full sm:w-auto h-12 px-6 font-bold text-sm bg-[#B8402A] hover:bg-[#A03520] text-white shadow-sm">
-                  Register Your Café (₹499/mo)
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-              <Link href="/cafe-mocha" target="_blank">
-                <Button variant="outline" size="lg" className="w-full sm:w-auto h-12 px-6 font-bold text-sm border-[#D5CABE] bg-white hover:bg-[#FAF7F2] text-ink">
-                  <Coffee className="w-4 h-4 mr-2 text-primary" />
-                  View Diner Menu (/cafe-mocha)
-                </Button>
-              </Link>
-            </div>
-
-            {/* Micro-trust indicators */}
-            <div className="pt-4 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-[#6F655C]">
-              <span className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                Zero hardware to buy
-              </span>
-              <span className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                No app install for diners
-              </span>
-              <span className="flex items-center gap-1.5 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                ₹499/mo flat · 0% order commission
-              </span>
-            </div>
-          </div>
-
-          {/* Right: Interactive Phone Preview */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-[320px] bg-[#121316] p-4 pt-6 pb-8 rounded-[40px] shadow-2xl border-4 border-[#25272E] text-white relative select-none">
-              <div className="w-24 h-4 bg-black rounded-full mx-auto mb-4 flex items-center justify-center">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#1F2024] ml-8" />
-              </div>
-
-              <div className="text-center space-y-1 mb-8">
-                <p className="text-[10px] text-white/60 font-medium tracking-wide">Lock-screen Web Push</p>
-                <p className="font-display text-4xl font-light tracking-tight text-white/95">Rainy Afternoon Deal</p>
-              </div>
-
-              <div className="bg-white/95 backdrop-blur-md rounded-[18px] p-3.5 text-ink shadow-xl border border-white/30 space-y-2">
-                <div className="flex items-center justify-between pb-1.5 border-b border-black/5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-4 h-4 rounded-[4px] bg-[#B8402A] flex items-center justify-center text-white">
-                      <Bell className="w-2.5 h-2.5" />
-                    </div>
-                    <span className="text-[10px] font-bold text-ink uppercase tracking-wider">
-                      Cafe Mocha (demo)
-                    </span>
-                  </div>
-                  <span className="text-[9px] text-[#6F655C] font-semibold">now</span>
-                </div>
-
-                <div className="space-y-1 pt-0.5">
-                  <p className="text-xs font-bold text-ink leading-tight">
-                    🌧️ Pouring outside? Hot Chocolate treat
-                  </p>
-                  <p className="text-[11px] text-[#554D47] leading-relaxed">
-                    Get a free warm Belgian brownie with any manual brew or latte today. Tap to claim before 7 PM!
-                  </p>
-                </div>
-
-                <div className="pt-1.5 border-t border-black/5 flex items-center justify-between text-[10px] text-[#B8402A] font-bold">
-                  <span>View offer &amp; menu</span>
-                  <ArrowRight className="w-3 h-3" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Answer-First Section: Why Web Push Over WhatsApp */}
-      <section id="why-push" className="border-t border-[#E7DFD3] bg-white py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="space-y-2">
-            <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
-              Answer-First Analysis
-            </Badge>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
-              Why should Indian cafés use Web Push notifications instead of WhatsApp marketing?
-            </h2>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] space-y-2">
-            <p className="text-sm font-semibold text-[#1F1A17] leading-relaxed">
-              <strong>Direct Answer:</strong> Web Push delivers promotional notifications directly to diner mobile lock-screens for ₹0 per message with zero risk of phone number bans. In contrast, WhatsApp Business API costs ₹0.75 to ₹0.90 per message in India and frequently suspends restaurant numbers when recipients mark broadcasts as spam.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            <div className="space-y-2 text-xs text-[#554D47]">
-              <h3 className="font-bold text-sm text-[#1F1A17] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Zero Per-Message Cost
-              </h3>
-              <p>
-                Sending 10,000 WhatsApp marketing messages costs between ₹7,500 and ₹9,000 every single campaign. With Cryemic, unlimited Web Push broadcasts are included in your flat ₹499/month fee.
-              </p>
-            </div>
-
-            <div className="space-y-2 text-xs text-[#554D47]">
-              <h3 className="font-bold text-sm text-[#1F1A17] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Immune to WhatsApp Bans
-              </h3>
-              <p>
-                Meta enforces strict spam and quality rating algorithms on WhatsApp Business accounts. If customers flag broadcasts, your official number is suspended. Web Push runs on open W3C browser protocols with zero deplatforming risk.
-              </p>
-            </div>
-
-            <div className="space-y-2 text-xs text-[#554D47]">
-              <h3 className="font-bold text-sm text-[#1F1A17] flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Real-Time ₹ Revenue Attribution
-              </h3>
-              <p>
-                Cryemic measures the exact rupee sales resulting from each broadcast. When diners tap an alert and order within 24 hours, the order is attributed to that campaign so you know your exact ROI.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Semantic Comparison Table: Web Push vs WhatsApp vs SMS vs Email */}
-      <section id="comparison" className="border-t border-[#E7DFD3] bg-[#FAF7F2] py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
-              Sourced Marketing Matrix
-            </Badge>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
-              Web Push vs. WhatsApp vs. SMS vs. Email for Indian Cafés
-            </h2>
-            <p className="text-xs text-[#6F655C]">
-              Operational comparison based on public vendor documentation. Rates change, so confirm current pricing with each vendor.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto bg-white rounded-2xl border border-[#E7DFD3] shadow-xs">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-[#E7DFD3] bg-[#FAF7F2]">
-                  <th className="p-3.5 font-bold text-[#1F1A17]">Dimension</th>
-                  <th className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">Cryemic Web Push</th>
-                  <th className="p-3.5 font-bold text-[#1F1A17]">WhatsApp Business API</th>
-                  <th className="p-3.5 font-bold text-[#1F1A17]">Promotional SMS</th>
-                  <th className="p-3.5 font-bold text-[#1F1A17]">Email Newsletters</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E7DFD3] text-[#554D47]">
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">Cost per 10,000 Messages</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">₹0 (Included in ₹499/mo)</td>
-                  <td className="p-3.5">₹7,500 – ₹9,000 (Meta conversation rates)</td>
-                  <td className="p-3.5">₹1,500 – ₹2,500 (SMS gateway + DLT fees)</td>
-                  <td className="p-3.5">₹300 – ₹1,200 (Mailchimp/Brevo tiers)</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">Pre-Approval / Template Gate</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">None (Instant custom broadcasts)</td>
-                  <td className="p-3.5">Mandatory Meta 24–48h template review</td>
-                  <td className="p-3.5">Mandatory TRAI DLT template registry</td>
-                  <td className="p-3.5">Subject line spam scoring filters</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">De-Platform / Ban Risk</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">Zero (Open W3C browser standard)</td>
-                  <td className="p-3.5 text-rose-700 font-semibold">High (Number bans on user spam reports)</td>
-                  <td className="p-3.5">Medium (DLT suspension on content mismatch)</td>
-                  <td className="p-3.5">Domain blacklisting / spam folder</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">Delivery Surface</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">Phone lock-screen &amp; notification shade</td>
-                  <td className="p-3.5">WhatsApp chat inbox (competes with friends)</td>
-                  <td className="p-3.5">SMS app (buried under OTPs &amp; spam)</td>
-                  <td className="p-3.5">Promotions tab / Junk folder</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">Sales Revenue Attribution</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">Exact ₹ order tracking (24h window)</td>
-                  <td className="p-3.5">Untracked unless manual coupon keyed</td>
-                  <td className="p-3.5">Untracked unless manual coupon keyed</td>
-                  <td className="p-3.5">Click-through tracking only</td>
-                </tr>
-                <tr>
-                  <td className="p-3.5 font-semibold text-[#1F1A17]">DPDP Act 2023 Compliance</td>
-                  <td className="p-3.5 font-bold text-[#B8402A] bg-[#B8402A]/5">Built-in browser consent &amp; Quiet Hours</td>
-                  <td className="p-3.5">Requires separate opt-in record proof</td>
-                  <td className="p-3.5">DND registry scrub mandatory</td>
-                  <td className="p-3.5">Unsubscribe link required</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p className="text-[11px] text-[#6F655C] text-center">
-            Sources: Meta Business Help Center (WhatsApp Business pricing for India), Apple Developer Web Push documentation, TRAI TCCCPR regulations. Pricing and rules change, so confirm current figures with each source.
-          </p>
-        </div>
-      </section>
-
-      {/* Interactive Demo Section */}
-      <section id="interactive-demo" className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-        <InteractiveLandingDemo />
-      </section>
-
-      {/* POS & QR Ordering Answer-First Overview */}
-      <section id="features" className="border-t border-[#E7DFD3] bg-white py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="space-y-2">
-            <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
-              Operations Engine
-            </Badge>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
-              How do table QR ordering, GST billing, and dynamic UPI work on Cryemic?
-            </h2>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] space-y-2">
-            <p className="text-sm font-semibold text-[#1F1A17] leading-relaxed">
-              <strong>Direct Answer:</strong> Diners scan tabletop QR codes to customize dishes and place orders with zero app installs. The kitchen receives tickets on a real-time KDS screen with audio chimes. Counter staff bill the order with statutory 50/50 CGST &amp; SGST breakdown and a dynamic UPI QR code that deposits money directly into the café&apos;s bank account with 0% commission.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-5 rounded-2xl border border-[#E7DFD3] bg-white space-y-2.5 shadow-xs">
-              <QrCode className="w-6 h-6 text-[#B8402A]" />
-              <h3 className="font-bold text-sm text-[#1F1A17]">Frictionless QR Menus</h3>
-              <p className="text-xs text-[#554D47] leading-relaxed">
-                Fast loading on 4G networks. Guests customize milk choices, sweetness, and toppings without downloading any application.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl border border-[#E7DFD3] bg-white space-y-2.5 shadow-xs">
-              <Bell className="w-6 h-6 text-[#B8402A]" />
-              <h3 className="font-bold text-sm text-[#1F1A17]">Real-Time KDS Board</h3>
-              <p className="text-xs text-[#554D47] leading-relaxed">
-                Two-tone audio chimes notify kitchen and baristas when orders arrive. 4-column kanban board tracks ticket progress.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl border border-[#E7DFD3] bg-white space-y-2.5 shadow-xs">
-              <Receipt className="w-6 h-6 text-[#B8402A]" />
-              <h3 className="font-bold text-sm text-[#1F1A17]">Statutory GST Billing</h3>
-              <p className="text-xs text-[#554D47] leading-relaxed">
-                50/50 CGST and SGST tax calculation, rupee round-off, fiscal-year sequential invoice numbering, and 80mm thermal receipts.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl border border-[#E7DFD3] bg-white space-y-2.5 shadow-xs">
-              <Smartphone className="w-6 h-6 text-[#B8402A]" />
-              <h3 className="font-bold text-sm text-[#1F1A17]">Dynamic UPI QR Codes</h3>
-              <p className="text-xs text-[#554D47] leading-relaxed">
-                Generated per order on receipts for exact bill totals. Diners scan with GPay, PhonePe, or Paytm for 0% commission settlement.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Founder Note & Anti-Fake Stance */}
-      <section className="border-t border-[#E7DFD3] bg-[#FAF7F2] py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="bg-white border border-[#E7DFD3] rounded-3xl p-8 sm:p-10 space-y-4 shadow-xs">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#B8402A] text-white flex items-center justify-center font-display font-bold text-lg">
-                T
-              </div>
-              <div>
-                <h3 className="font-display font-bold text-base text-[#1F1A17]">
-                  A Direct Note from {APP_CONFIG.founder.name}, Founder
-                </h3>
-                <p className="text-xs text-[#6F655C]">
-                  Independent Software Built in Pune, India
+              <Reveal delay={160}>
+                <p className="text-lg sm:text-xl text-[#554D47] leading-relaxed max-w-xl">
+                  A guest scans your table QR, orders, and subscribes in one tap. When Tuesday is quiet or rain pours, broadcast a warm offer straight to their lock-screen — for <strong className="text-ink">₹0</strong>.
                 </p>
-              </div>
-            </div>
+              </Reveal>
 
-            <div className="space-y-3 text-xs text-[#554D47] leading-relaxed">
-              <p>
-                Cryemic was built to give Indian cafés what big brands build custom apps for — an owned, private notification channel directly on diners&apos; phone screens. We don&apos;t have fake corporate logos or fabricated reviews to show you. We are launching with an exclusive founding cohort of independent cafés.
-              </p>
-              <p>
-                When you register, you get direct access to our engineering team for setup assistance. Your data is isolated in your own tenant database via PostgreSQL RLS, your consent flows follow strict Indian privacy norms under the DPDP Act 2023, and your subscription can be cancelled in 1 click at any time.
-              </p>
-            </div>
+              <Reveal delay={240} className="flex flex-col sm:flex-row gap-3">
+                <ButtonLink href="/signup" size="lg" arrow>Register your café · ₹499/mo</ButtonLink>
+                <ButtonLink href="/cafe-mocha" variant="outline" size="lg" external>
+                  <Coffee className="w-4 h-4 text-primary" /> See the diner menu
+                </ButtonLink>
+              </Reveal>
 
-            <div className="pt-2 flex flex-wrap items-center gap-4 text-xs font-semibold text-[#B8402A]">
-              <a href={`mailto:${APP_CONFIG.supportEmail}`} className="hover:underline">
-                ✉ {APP_CONFIG.supportEmail}
-              </a>
-              <span className="text-muted">·</span>
-              <a href={`tel:${APP_CONFIG.supportPhoneHref}`} className="hover:underline">
-                📞 {APP_CONFIG.supportPhone}
-              </a>
-              <span className="text-muted">·</span>
-              <a
-                href={APP_CONFIG.founder.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline"
-              >
-                LinkedIn
-              </a>
-              <span className="text-muted">·</span>
-              <span className="text-[#6F655C]">Based in Pune, India</span>
-            </div>
-          </div>
+              <Reveal delay={300}>
+                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold text-[#554D47]">
+                  {["Zero hardware to buy", "No app install for diners", "Cancel in 1 click"].map((t) => (
+                    <li key={t} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-success shrink-0" /> {t}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
 
-          <TestimonialSlot />
-        </div>
-      </section>
-
-      {/* Honest Pricing: Single ₹499 Plan */}
-      <section id="pricing" className="border-t border-[#E7DFD3] bg-white py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
-              Honest, Predictable Pricing
-            </Badge>
-            <h2 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight">
-              One simple price. No surprises.
-            </h2>
-            <p className="text-xs sm:text-sm text-[#554D47]">
-              No tiers. No per-message surcharges. No commission on food orders.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-3xl p-8 sm:p-10 border-2 border-[#B8402A] shadow-lg max-w-xl mx-auto space-y-6">
-            <div className="flex items-baseline justify-between border-b border-[#E7DFD3] pb-6">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#B8402A]">
-                  Cryemic Starter Plan
-                </span>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="font-display text-5xl font-black tabular-nums text-ink">
-                    ₹499
+              <Reveal delay={360}>
+                <aside aria-label="Executive summary" className="max-w-xl rounded-2xl border border-line bg-white/80 backdrop-blur p-4 sm:p-5 flex gap-3.5">
+                  <span className="mt-0.5 w-9 h-9 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                    <Zap className="w-4 h-4" />
                   </span>
-                  <span className="text-xs font-semibold text-muted">/ month (GST-inclusive)</span>
-                </div>
-              </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                0% Commission
-              </span>
+                  <div>
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">TL;DR</p>
+                    <p className="text-[13px] text-[#554D47] leading-relaxed mt-1">
+                      <strong className="text-ink">Cryemic</strong> is an Indian café POS and QR table-ordering platform (₹499/month flat) with built-in Web Push marketing. Broadcast to regulars&apos; lock-screens for ₹0 per message — no WhatsApp fees (₹0.75–₹0.90) or number-ban risk. Includes statutory 50/50 CGST &amp; SGST billing, 0% commission dynamic UPI QR and a real-time kitchen display.
+                    </p>
+                  </div>
+                </aside>
+              </Reveal>
             </div>
 
-            <div className="space-y-3 text-xs text-ink">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Unlimited Web Push marketing campaigns &amp; broadcasts</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Campaign revenue attribution (track sales directly in ₹)</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Unlimited QR table menus (fast on 4G, zero app download)</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Realtime Kitchen Display System (KDS) board with audio chimes</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Statutory Indian GST billing &amp; 80mm thermal receipts</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Dynamic NPCI UPI QR code generation on bills</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>0% commission on all food &amp; beverage sales</span>
-              </div>
-            </div>
-
-            <div className="pt-2 space-y-3">
-              <Link href="/signup" className="block">
-                <Button size="lg" className="w-full h-12 text-sm font-bold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
-                  Register Your Café (₹499/mo)
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-              <div className="flex items-center justify-center gap-4 text-[11px] text-muted">
-                <span>✓ Cancel anytime with 1 click</span>
-                <span>✓ GST invoice provided</span>
-                <span>✓ Instant self-serve activation</span>
-              </div>
+            <div className="lg:col-span-5 px-6 sm:px-0">
+              <HeroPhone />
             </div>
           </div>
+
+          {/* Stat band */}
+          <div className="absolute inset-x-0 bottom-0 translate-y-1/2 z-10 px-4 sm:px-6 hidden sm:block">
+            <StatBand />
+          </div>
+        </section>
+
+        <div className="sm:hidden px-4 -mt-10 relative z-10 pb-6">
+          <StatBand />
         </div>
-      </section>
 
-      {/* Expanded 18-Question FAQ Section */}
-      <section id="faq" className="border-t border-[#E7DFD3] bg-[#FAF7F2] py-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
-              Operator Knowledge Base
-            </Badge>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-xs sm:text-sm text-[#554D47]">
-              Factual, transparent answers for Indian café and restaurant operators.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {HOME_FAQS.map((faq, i) => (
-              <div key={i} className="p-6 rounded-2xl border border-[#E7DFD3] bg-white space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
-                  <span>{faq.question}</span>
-                </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
-                  {faq.answer}
-                </p>
-              </div>
+        {/* Marquee */}
+        <div aria-hidden className="lp-marquee mt-0 sm:mt-24 bg-ink text-white overflow-hidden border-y border-white/10">
+          <div className="lp-marquee-track flex items-center gap-10 py-4 whitespace-nowrap">
+            {[...MARQUEE, ...MARQUEE].map((m, i) => (
+              <span key={i} className="flex items-center gap-10 text-sm font-bold tracking-wide">
+                {m}
+                <span className="text-accent">✦</span>
+              </span>
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Final Call to Action */}
-      <section className="border-t border-[#E7DFD3] bg-white py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
-          <h2 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight">
-            Ready to turn one-time diners into regulars?
-          </h2>
-          <p className="text-sm sm:text-base text-[#554D47] max-w-xl mx-auto leading-relaxed">
-            Join the founding cohort of cafés taking back control of their customer communication. Go live with table QR menus and GST billing in under 5 minutes.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link href="/signup">
-              <Button size="lg" className="w-full sm:w-auto h-12 px-8 font-bold text-sm bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
-                Register Your Café Station
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <Link href="/cafe-mocha" target="_blank">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto h-12 px-6 font-bold text-sm border-line bg-white hover:bg-[#FAF7F2] text-ink">
-                Test Live Customer Menu (/cafe-mocha)
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </section>
+        {/* ───────────────────── WHY PUSH ───────────────────── */}
+        <section id="why-push" aria-labelledby="why-title" className="py-24 sm:py-32">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+            <Reveal>
+              <SectionHead id="why-title" eyebrow="Own your audience" eyebrowIcon={<Bell className="w-3.5 h-3.5" />} title={<>Why should Indian cafés use Web Push instead of WhatsApp marketing?</>} />
+            </Reveal>
+            <Reveal delay={80}>
+              <DirectAnswer>
+                Web Push delivers promotional notifications directly to diner mobile lock-screens for ₹0 per message with zero risk of phone number bans. In contrast, WhatsApp Business API costs ₹0.75 to ₹0.90 per message in India and frequently suspends restaurant numbers when recipients mark broadcasts as spam.
+              </DirectAnswer>
+            </Reveal>
 
-      {/* Footer with Semantic Internal Links */}
-      <footer className="border-t border-[#E7DFD3] bg-white py-12 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs text-[#6F655C]">
-            <div className="space-y-2">
-              <span className="font-bold text-[#1F1A17] block">Product</span>
-              <ul className="space-y-1.5">
-                <li><Link href="#why-push" className="hover:text-[#B8402A]">Web Push Marketing</Link></li>
-                <li><Link href="#features" className="hover:text-[#B8402A]">Table QR Ordering</Link></li>
-                <li><Link href="#features" className="hover:text-[#B8402A]">Indian GST Invoicing</Link></li>
-                <li><Link href="#features" className="hover:text-[#B8402A]">Dynamic UPI QR</Link></li>
-              </ul>
-            </div>
+            <div className="grid md:grid-cols-6 gap-5">
+              <Reveal className="md:col-span-4">
+                <article className="h-full rounded-[28px] bg-white border border-line p-7 sm:p-9 shadow-[0_1px_0_rgba(31,26,23,0.04)] grid sm:grid-cols-2 gap-8 items-center">
+                  <div className="space-y-3">
+                    <span className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center"><CheckCircle2 className="w-5 h-5" /></span>
+                    <h3 className="font-display text-2xl font-extrabold tracking-tight">Zero per-message cost</h3>
+                    <p className="text-sm text-[#554D47] leading-relaxed">
+                      Sending 10,000 WhatsApp marketing messages costs between ₹7,500 and ₹9,000 every single campaign. With Cryemic, unlimited Web Push broadcasts are included in your flat ₹499/month fee.
+                    </p>
+                    <Link href="/tools/whatsapp-vs-push-calculator" className="group inline-flex items-center gap-1 text-sm font-bold text-primary">
+                      Try the savings calculator <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </Link>
+                  </div>
+                  <CostBars />
+                </article>
+              </Reveal>
 
-            <div className="space-y-2">
-              <span className="font-bold text-[#1F1A17] block">Resources</span>
-              <ul className="space-y-1.5">
-                <li><Link href="/glossary" className="hover:text-[#B8402A]">Restaurant Tech Glossary</Link></li>
-                <li><Link href="/cafe-mocha" target="_blank" className="hover:text-[#B8402A]">Live Diner Demo Menu</Link></li>
-                <li><Link href="/pricing" className="hover:text-[#B8402A]">Pricing (₹499/mo)</Link></li>
-                <li><Link href="/llms.txt" className="hover:text-[#B8402A]">llms.txt (AI Index)</Link></li>
-              </ul>
-            </div>
+              <Reveal delay={100} className="md:col-span-2">
+                <article className="h-full rounded-[28px] bg-gradient-to-br from-[#FFF1E3] to-[#FBE3D6] border border-primary/15 p-7 space-y-4">
+                  <BanVisual />
+                  <h3 className="font-display text-xl font-extrabold tracking-tight">Immune to WhatsApp bans</h3>
+                  <p className="text-sm text-[#554D47] leading-relaxed">
+                    Meta enforces strict spam and quality-rating algorithms. If customers flag broadcasts, your official number is suspended. Web Push runs on open W3C browser protocols with zero deplatforming risk.
+                  </p>
+                </article>
+              </Reveal>
 
-            <div className="space-y-2">
-              <span className="font-bold text-[#1F1A17] block">Company</span>
-              <ul className="space-y-1.5">
-                <li><Link href="/about" className="hover:text-[#B8402A]">About Cryemic</Link></li>
-                <li><Link href="/contact" className="hover:text-[#B8402A]">Contact Support</Link></li>
-                <li><Link href="/login" className="hover:text-[#B8402A]">Staff Portal Login</Link></li>
-                <li><Link href="/signup" className="hover:text-[#B8402A]">Register Outlet</Link></li>
-              </ul>
-            </div>
-
-            <div className="space-y-2">
-              <span className="font-bold text-[#1F1A17] block">Legal</span>
-              <ul className="space-y-1.5">
-                <li><Link href="/privacy" className="hover:text-[#B8402A]">Privacy Policy (DPDP)</Link></li>
-                <li><Link href="/terms" className="hover:text-[#B8402A]">Terms of Service</Link></li>
-                <li><Link href="/refund" className="hover:text-[#B8402A]">Refund Policy</Link></li>
-              </ul>
+              <Reveal className="md:col-span-6">
+                <article className="rounded-[28px] bg-white border border-line p-7 sm:p-9 grid md:grid-cols-2 gap-8 items-center">
+                  <div className="space-y-3">
+                    <span className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center"><Megaphone className="w-5 h-5" /></span>
+                    <h3 className="font-display text-2xl font-extrabold tracking-tight">Real-time ₹ revenue attribution</h3>
+                    <p className="text-sm text-[#554D47] leading-relaxed max-w-md">
+                      Cryemic measures the exact rupee sales resulting from each broadcast. When diners tap an alert and order within 24 hours, the order is attributed to that campaign so you know your exact ROI.
+                    </p>
+                  </div>
+                  <AttributionVisual />
+                </article>
+              </Reveal>
             </div>
           </div>
+        </section>
 
-          <div className="pt-6 border-t border-[#E7DFD3] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6F655C]">
-            <div className="flex items-center gap-2.5 font-display font-bold text-[#1F1A17]">
-              <div className="w-7 h-7 rounded-[8px] bg-[#B8402A] flex items-center justify-center text-white">
-                <UtensilsCrossed className="w-4 h-4" />
+        {/* ───────────────────── COMPARISON ───────────────────── */}
+        <section id="comparison" aria-labelledby="compare-title" className="relative py-24 sm:py-32 bg-white border-y border-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+            <Reveal>
+              <SectionHead align="center" id="compare-title" eyebrow="Sourced marketing matrix" title="Web Push vs. WhatsApp vs. SMS vs. Email for Indian cafés">
+                Operational comparison based on public vendor documentation. Rates change, so confirm current pricing with each vendor.
+              </SectionHead>
+            </Reveal>
+
+            <Reveal delay={80}>
+              <div className="relative rounded-[28px] border border-line bg-bg shadow-[0_30px_70px_-40px_rgba(31,26,23,0.35)] overflow-hidden">
+                <div className="overflow-x-auto lp-hide-scroll" tabIndex={0} role="region" aria-label="Messaging channel comparison table, scrollable">
+                  <table className="w-full min-w-[860px] text-left text-[13px] border-separate border-spacing-0">
+                    <caption className="sr-only">Cost, approval, ban risk, delivery, attribution and DPDP compliance for Web Push, WhatsApp Business API, SMS and Email in India</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" className="sticky left-0 z-20 bg-bg p-4 pl-6 font-extrabold text-ink border-b border-line w-[190px]">Dimension</th>
+                        <th scope="col" className="p-4 font-extrabold text-white bg-primary border-b border-primary rounded-t-2xl">
+                          <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-accent" /> Cryemic Web Push</span>
+                        </th>
+                        <th scope="col" className="p-4 font-extrabold text-ink border-b border-line">WhatsApp Business API</th>
+                        <th scope="col" className="p-4 font-extrabold text-ink border-b border-line">Promotional SMS</th>
+                        <th scope="col" className="p-4 font-extrabold text-ink border-b border-line">Email newsletters</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-[#554D47]">
+                      {COMPARE_ROWS.map((r, i) => {
+                        const last = i === COMPARE_ROWS.length - 1;
+                        const b = last ? "" : "border-b border-line";
+                        return (
+                          <tr key={r.dim} className="hover:bg-white/70 transition-colors">
+                            <th scope="row" className={`sticky left-0 z-10 bg-bg p-4 pl-6 font-bold text-ink ${b}`}>{r.dim}</th>
+                            <td className={`p-4 font-bold text-primary bg-primary/[0.07] ${b} ${last ? "rounded-b-2xl" : ""}`}>
+                              <span className="flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-success" />{r.cry}</span>
+                            </td>
+                            <td className={`p-4 ${b} ${r.waBad ? "text-danger font-bold" : ""}`}>{r.wa}</td>
+                            <td className={`p-4 ${b}`}>{r.sms}</td>
+                            <td className={`p-4 ${b}`}>{r.email}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="sm:hidden text-center text-[11px] font-semibold text-muted py-2.5 border-t border-line">← Swipe to compare →</p>
               </div>
-              <span>{APP_CONFIG.name} Technologies</span>
+            </Reveal>
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p className="text-[12px] text-muted text-center sm:text-left max-w-xl">
+                Sources: Meta Business Help Center (WhatsApp Business pricing for India), Apple Developer Web Push documentation, TRAI TCCCPR regulations. Pricing and rules change, so confirm current figures with each source.
+              </p>
+              <Link href="/compare/web-push-vs-whatsapp-marketing" className="group inline-flex items-center gap-1.5 text-sm font-bold text-primary shrink-0">
+                Read the full comparison <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
             </div>
-            <p>© 2026 Cryemic. Made in Pune, India.</p>
+          </div>
+        </section>
+
+        {/* ───────────────────── HOW IT WORKS ───────────────────── */}
+        <section id="how-it-works" aria-labelledby="how-title" className="py-24 sm:py-32">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-14">
+            <Reveal>
+              <SectionHead align="center" id="how-title" eyebrow="Live in 5 minutes" eyebrowIcon={<Zap className="w-3.5 h-3.5" />} title="From a first-time guest to a regular — in three steps">
+                No new hardware, no app store. Register, print your table QR cards and you&apos;re collecting subscribers from the very next order.
+              </SectionHead>
+            </Reveal>
+
+            <ol className="relative grid md:grid-cols-3 gap-6">
+              <span aria-hidden className="hidden md:block absolute top-[52px] left-[16%] right-[16%] h-px border-t-2 border-dashed border-primary/30" />
+              {STEPS.map((s, i) => (
+                <Reveal as="li" key={s.name} delay={i * 110} className="relative">
+                  <div id={`step-${i + 1}`} className="h-full rounded-[28px] bg-white border border-line p-7 pt-9 text-center space-y-4 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-30px_rgba(184,64,42,0.45)] hover:border-primary/40 transition-all duration-300">
+                    <div className="relative mx-auto w-[72px] h-[72px] rounded-3xl bg-gradient-to-br from-primary-light to-primary text-white flex items-center justify-center shadow-[0_18px_36px_-14px_rgba(184,64,42,0.8)] -rotate-3">
+                      <s.icon className="w-8 h-8" />
+                      <span className="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-ink text-white text-xs font-black flex items-center justify-center ring-4 ring-white">{i + 1}</span>
+                    </div>
+                    <h3 className="font-display text-xl font-extrabold tracking-tight">{s.name}</h3>
+                    <p className="text-sm text-[#554D47] leading-relaxed">{s.text}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* ───────────────────── LIVE DEMO ───────────────────── */}
+        <section id="demo" aria-labelledby="demo-title" className="relative isolate overflow-hidden py-24 sm:py-32 bg-ink text-white">
+          <div aria-hidden className="absolute inset-0 -z-10 lp-dots-light [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+          <div aria-hidden className="absolute -top-40 left-1/2 -translate-x-1/2 -z-10 w-[900px] h-[500px] rounded-full bg-primary/30 blur-[120px]" />
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+            <Reveal>
+              <SectionHead dark align="center" id="demo-title" eyebrow="Interactive live preview" eyebrowIcon={<Sparkles className="w-3.5 h-3.5" />} title="Type an offer. See how your regulars receive it.">
+                No WhatsApp template approvals. No per-message fees. Your alert appears instantly on their lock-screen like a native app.
+              </SectionHead>
+            </Reveal>
+            <Reveal delay={100}>
+              <InteractiveLandingDemo />
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ───────────────────── FEATURES ───────────────────── */}
+        <section id="features" aria-labelledby="features-title" className="py-24 sm:py-32">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+            <Reveal>
+              <SectionHead id="features-title" eyebrow="Operations engine" eyebrowIcon={<UtensilsCrossed className="w-3.5 h-3.5" />} title="How do table QR ordering, GST billing and dynamic UPI work on Cryemic?" />
+            </Reveal>
+            <Reveal delay={80}>
+              <DirectAnswer>
+                Diners scan tabletop QR codes to customise dishes and place orders with zero app installs. The kitchen receives tickets on a real-time KDS screen with audio chimes. Counter staff bill the order with a statutory 50/50 CGST &amp; SGST breakdown and a dynamic UPI QR code that deposits money directly into the café&apos;s bank account with 0% commission.
+              </DirectAnswer>
+            </Reveal>
+
+            <div className="grid md:grid-cols-6 gap-5">
+              <FeatureCard className="md:col-span-3" icon={QrCode} title="Frictionless QR menus" href="/features/qr-ordering" visual={<QrMenuMock />} tint="from-[#FFF1E3] to-[#FFF8F0]">
+                Fast loading on 4G networks. Guests customise milk choices, sweetness and toppings without downloading any application.
+              </FeatureCard>
+              <FeatureCard className="md:col-span-3" icon={Bell} title="Real-time KDS board" href="/features/kds" visual={<KdsMock />} tint="from-[#F1EBDD] to-[#FAF7F2]" wide>
+                Two-tone audio chimes notify the kitchen and baristas when orders arrive. A 4-column board tracks ticket progress from Pending to Paid.
+              </FeatureCard>
+              <FeatureCard className="md:col-span-3" icon={Receipt} title="Statutory GST billing" href="/features/gst-billing" visual={<GstBill />} tint="from-[#FBE3D6] to-[#FFF1E3]">
+                50/50 CGST and SGST calculation, rupee round-off, fiscal-year sequential invoice numbering and 80mm thermal receipts.
+              </FeatureCard>
+              <FeatureCard className="md:col-span-3" icon={Smartphone} title="Dynamic UPI QR codes" href="/features/upi-qr" visual={<UpiMock />} tint="from-[#FFF4D6] to-[#FFF9EA]">
+                Generated per order on receipts for exact bill totals. Diners scan with GPay, PhonePe or Paytm for 0% commission settlement.
+              </FeatureCard>
+            </div>
+
+            <Reveal>
+              <ul className="flex flex-wrap justify-center gap-2.5" aria-label="More included features">
+                {[
+                  { i: Boxes, t: "Recipe inventory & low-stock alerts", h: "/features/inventory" },
+                  { i: Users, t: "5 staff roles & permissions", h: "/features" },
+                  { i: Wand2, t: "AI bulk menu import", h: "/features" },
+                  { i: MoonStar, t: "Quiet Hours 10 PM – 8 AM", h: "/features/web-push" },
+                  { i: ChefHat, t: "Counter POS for walk-ins", h: "/features" },
+                ].map(({ i: Icon, t, h }) => (
+                  <li key={t}>
+                    <Link href={h} className="inline-flex items-center gap-2 rounded-full bg-white border border-line px-4 py-2.5 text-[13px] font-bold hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md transition-all">
+                      <Icon className="w-4 h-4 text-primary" /> {t}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ───────────────────── FOUNDER ───────────────────── */}
+        <section id="about" aria-labelledby="founder-title" className="py-24 sm:py-28 bg-cream-2/70 border-y border-line">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
+            <Reveal>
+              <article className="relative overflow-hidden rounded-[32px] bg-white border border-line p-8 sm:p-12 shadow-[0_30px_70px_-40px_rgba(31,26,23,0.35)]">
+                <span aria-hidden className="absolute -top-6 right-6 font-display text-[200px] leading-none font-black text-primary/[0.07] select-none">“</span>
+                <div className="relative flex items-center gap-4">
+                  <span className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-light to-primary text-white flex items-center justify-center font-display font-black text-2xl rotate-3 shadow-lg">T</span>
+                  <div>
+                    <h2 id="founder-title" className="font-display font-extrabold text-xl sm:text-2xl tracking-tight">A direct note from {APP_CONFIG.founder.name}, Founder</h2>
+                    <p className="text-sm text-muted font-medium">Independent software, built in Pune, India</p>
+                  </div>
+                </div>
+                <div className="relative mt-6 space-y-4 text-[15px] text-[#554D47] leading-relaxed max-w-3xl">
+                  <p>Cryemic was built to give Indian cafés what big brands build custom apps for — an owned, private notification channel directly on diners&apos; phone screens. We don&apos;t have fake corporate logos or fabricated reviews to show you. We are launching with an exclusive founding cohort of independent cafés.</p>
+                  <p>When you register, you get direct access to our engineering team for setup assistance. Your data is isolated in your own tenant database via PostgreSQL RLS, your consent flows follow strict Indian privacy norms under the DPDP Act 2023, and your subscription can be cancelled in 1 click at any time.</p>
+                </div>
+                <div className="relative mt-7 flex flex-wrap gap-2.5 text-[13px] font-bold">
+                  <a href={`mailto:${APP_CONFIG.supportEmail}`} className="inline-flex items-center gap-2 rounded-full bg-bg border border-line px-4 py-2.5 hover:border-primary/50 transition-colors"><Mail className="w-4 h-4 text-primary" />{APP_CONFIG.supportEmail}</a>
+                  <a href={`tel:${APP_CONFIG.supportPhoneHref}`} className="inline-flex items-center gap-2 rounded-full bg-bg border border-line px-4 py-2.5 hover:border-primary/50 transition-colors"><Phone className="w-4 h-4 text-primary" />{APP_CONFIG.supportPhone}</a>
+                  <a href={APP_CONFIG.founder.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-bg border border-line px-4 py-2.5 hover:border-primary/50 transition-colors"><UserRound className="w-4 h-4 text-primary" />LinkedIn</a>
+                  <span className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-muted"><MapPin className="w-4 h-4" />Pune, India</span>
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={100}><TestimonialSlot /></Reveal>
+          </div>
+        </section>
+
+        {/* ───────────────────── PRICING ───────────────────── */}
+        <section id="pricing" aria-labelledby="pricing-title" className="py-24 sm:py-32">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+            <Reveal>
+              <SectionHead align="center" id="pricing-title" eyebrow="Honest, predictable pricing" title="One simple price. No surprises.">
+                No tiers. No per-message surcharges. No commission on food orders.
+              </SectionHead>
+            </Reveal>
+
+            <Reveal delay={100}>
+              <div className="relative max-w-3xl mx-auto">
+                <div aria-hidden className="absolute -inset-1 rounded-[40px] bg-gradient-to-br from-primary via-accent to-primary-light opacity-70 blur-xl" />
+                <div className="relative overflow-hidden rounded-[36px] bg-ink text-white p-8 sm:p-12">
+                  <div aria-hidden className="absolute inset-0 lp-dots-light opacity-60" />
+                  <div aria-hidden className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/50 blur-3xl" />
+                  <div className="relative flex flex-wrap items-start justify-between gap-4 pb-8 border-b border-white/10">
+                    <div>
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent">Cryemic Starter Plan</p>
+                      <p className="mt-2 flex items-baseline gap-2">
+                        <span className="font-display text-7xl sm:text-8xl font-black tabular-nums tracking-tight">₹499</span>
+                        <span className="text-sm font-semibold text-white/60">/ month · GST-inclusive</span>
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-success/20 text-[#8FE0B0] border border-success/40 px-4 py-1.5 text-xs font-extrabold">0% commission</span>
+                  </div>
+
+                  <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3.5 py-8 text-sm">
+                    {PRICE_FEATURES.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-white/90">
+                        <CheckCircle2 className="w-[18px] h-[18px] mt-px text-accent shrink-0" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="relative space-y-4">
+                    <ButtonLink href="/signup" variant="primary" size="lg" arrow className="w-full">Register your café (₹499/mo)</ButtonLink>
+                    <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[12px] font-semibold text-white/60">
+                      <li>✓ Cancel anytime with 1 click</li>
+                      <li>✓ GST invoice provided</li>
+                      <li>✓ Instant self-serve activation</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* ───────────────────── FAQ ───────────────────── */}
+        <section id="faq" aria-labelledby="faq-title" className="py-24 sm:py-32 bg-white border-t border-line">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-14">
+            <Reveal>
+              <SectionHead id="faq-title" eyebrow="Operator knowledge base" title="Frequently asked questions">
+                Factual, transparent answers for Indian café and restaurant operators — grouped so you can jump straight to what matters.
+              </SectionHead>
+            </Reveal>
+            <Faq />
+          </div>
+        </section>
+
+        {/* ───────────────────── FINAL CTA ───────────────────── */}
+        <section aria-labelledby="cta-title" className="px-4 sm:px-6 py-20 sm:py-28">
+          <Reveal>
+            <div className="lp-grain relative isolate overflow-hidden max-w-6xl mx-auto rounded-[40px] bg-gradient-to-br from-primary-light via-primary to-[#8E2E1D] text-white text-center px-6 py-16 sm:py-24">
+              <div aria-hidden className="absolute inset-0 -z-10 lp-dots-light opacity-70" />
+              <div aria-hidden className="lp-blob absolute -top-20 -left-20 -z-10 w-80 h-80 rounded-full bg-accent/40 blur-3xl" />
+              <div aria-hidden className="lp-blob absolute -bottom-24 -right-16 -z-10 w-96 h-96 rounded-full bg-white/20 blur-3xl [animation-delay:-5s]" />
+              <h2 id="cta-title" className="font-display text-4xl sm:text-6xl font-black tracking-tight leading-[1.04] max-w-3xl mx-auto text-balance">
+                Ready to turn one-time diners into regulars?
+              </h2>
+              <p className="mt-5 text-base sm:text-lg text-white/85 max-w-xl mx-auto leading-relaxed">
+                Join the founding cohort of cafés taking back control of their customer communication. Go live with table QR menus and GST billing in under 5 minutes.
+              </p>
+              <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
+                <ButtonLink href="/signup" variant="light" size="lg" arrow>Register your café station</ButtonLink>
+                <ButtonLink href="/cafe-mocha" variant="outline" size="lg" external className="!bg-transparent !text-white !border-white/40 hover:!bg-white/10">
+                  Test the live customer menu
+                </ButtonLink>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </main>
+
+      {/* ───────────────────── FOOTER ───────────────────── */}
+      <footer className="relative overflow-hidden border-t border-line bg-white pt-16 pb-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="grid lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-4 space-y-4">
+              <Link href="/" className="inline-flex items-center gap-2.5" aria-label={`${APP_CONFIG.name} home`}>
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-light to-primary flex items-center justify-center text-white"><UtensilsCrossed className="w-5 h-5" /></span>
+                <span className="font-display text-2xl font-extrabold tracking-tight">{APP_CONFIG.name}</span>
+              </Link>
+              <p className="text-sm text-muted leading-relaxed max-w-xs">
+                Café POS, QR table ordering, statutory GST billing and lock-screen Web Push marketing — for independent Indian cafés. ₹499/month flat.
+              </p>
+              <ButtonLink href="/signup" size="sm" arrow>Register your café</ButtonLink>
+            </div>
+            <nav aria-label="Footer" className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
+              {FOOTER_COLS.map((col) => (
+                <div key={col.title}>
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-ink mb-3">{col.title}</p>
+                  <ul className="space-y-2">
+                    {col.links.map(([label, href]) => (
+                      <li key={label}>
+                        <Link href={href} className="text-muted font-medium hover:text-primary transition-colors">{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+
+          <div aria-hidden className="font-display font-black text-[22vw] sm:text-[170px] leading-[0.95] tracking-tighter text-center text-primary/[0.07] select-none mt-12 pb-6 overflow-hidden">
+            cryemic
+          </div>
+
+          <div className="pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted font-medium">
+            <p>© 2026 {APP_CONFIG.name}. Made in Pune, India.</p>
+            <p>{APP_CONFIG.name} Technologies · DPDP-ready · 0% order commission</p>
           </div>
         </div>
       </footer>
     </div>
+  );
+}
+
+function StatBand() {
+  const stats = [
+    { v: "₹0", l: "per push message" },
+    { v: "₹499", l: "flat per month, GST incl." },
+    { v: "0%", l: "commission on food orders" },
+    { v: "<5 min", l: "to go live" },
+  ];
+  return (
+    <dl className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 rounded-[28px] bg-white border border-line shadow-[0_30px_70px_-30px_rgba(31,26,23,0.4)] divide-x divide-y md:divide-y-0 divide-line overflow-hidden">
+      {stats.map((s) => (
+        <div key={s.l} className="px-4 py-5 sm:py-6 text-center">
+          <dt className="sr-only">{s.l}</dt>
+          <dd className="font-display text-3xl sm:text-4xl font-black tracking-tight text-primary tabular-nums">{s.v}</dd>
+          <p aria-hidden className="text-[11px] sm:text-xs font-bold text-muted mt-1">{s.l}</p>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  href,
+  visual,
+  tint,
+  children,
+  className = "",
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  href: string;
+  visual: React.ReactNode;
+  tint: string;
+  children: React.ReactNode;
+  className?: string;
+  wide?: boolean;
+}) {
+  return (
+    <Reveal className={className}>
+      <article className="group h-full flex flex-col rounded-[28px] bg-white border border-line overflow-hidden hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-[0_40px_80px_-40px_rgba(184,64,42,0.5)] transition-all duration-300">
+        <div className={`relative p-6 sm:p-8 bg-gradient-to-br ${tint} h-[340px] flex items-center justify-center`}>
+          <div aria-hidden className="absolute inset-0 lp-dots opacity-40" />
+          <div className="relative w-full">{visual}</div>
+        </div>
+        <div className="p-6 sm:p-8 space-y-2.5 flex-1 flex flex-col">
+          <h3 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center"><Icon className="w-[18px] h-[18px]" /></span>
+            {title}
+          </h3>
+          <p className="text-sm text-[#554D47] leading-relaxed flex-1">{children}</p>
+          <Link href={href} className="inline-flex items-center gap-1 text-sm font-bold text-primary pt-1">
+            Learn more <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+      </article>
+    </Reveal>
   );
 }

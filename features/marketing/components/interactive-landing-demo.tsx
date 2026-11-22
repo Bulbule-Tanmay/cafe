@@ -1,28 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles, Bell, Send, ArrowRight } from "lucide-react";
+import { Bell, Send, ArrowRight, RotateCcw, Wifi, BatteryFull, Signal } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const TEMPLATES = [
   {
+    label: "☕ Rainy Day",
     title: "☕ Rainy Day Offer",
     message: "Pouring outside? Free warm Cinnamon Roll with any Cappuccino or Cold Brew today!",
   },
   {
+    label: "🍕 Weekend",
     title: "🍕 Weekend Special",
     message: "Our sourdough wood-fired Margherita is back on tap. Show this alert for 15% off!",
   },
   {
+    label: "⚡ Happy Hour",
     title: "⚡ Happy Hour (4-7 PM)",
     message: "Buy 1 Artisanal Iced Latte, Get 1 on the house. Drop in before 7 PM!",
   },
 ];
 
+const inputCls =
+  "w-full px-4 py-3 text-sm rounded-xl border border-line bg-bg text-ink placeholder:text-muted/70 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition";
+
 export function InteractiveLandingDemo() {
   const [cafeName, setCafeName] = useState("Cafe Mocha");
   const [title, setTitle] = useState("🌧️ Rainy Afternoon Treat");
-  const [message, setMessage] = useState("Free handmade cookie with any pour-over order before 6 PM today! Tap to view menu.");
-  // Real local date/time, set after mount so server and client markup match.
+  const [message, setMessage] = useState(
+    "Free handmade cookie with any pour-over order before 6 PM today! Tap to view menu."
+  );
+  const [sent, setSent] = useState(0);
   const [now, setNow] = useState<{ date: string; time: string } | null>(null);
 
   useEffect(() => {
@@ -39,126 +48,105 @@ export function InteractiveLandingDemo() {
   }, []);
 
   return (
-    <div className="w-full bg-surface border border-line rounded-[20px] p-6 sm:p-8 shadow-sm">
-      <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
-        {/* Left: Interactive Controls */}
-        <div className="w-full lg:w-1/2 space-y-5">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              Interactive Live Preview
-            </div>
-            <h3 className="font-display text-xl sm:text-2xl font-black text-ink tracking-tight">
-              Type an offer. See how your regulars receive it.
-            </h3>
-            <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              No WhatsApp template approvals. No per-message fees. Your alert appears instantly on their phone lock-screen like a native app.
-            </p>
-          </div>
-
-          {/* Quick Preset Buttons */}
-          <div className="space-y-2">
-            <span className="text-[11px] font-semibold text-muted block">Or click a sample prompt:</span>
-            <div className="flex flex-wrap gap-1.5">
-              {TEMPLATES.map((tpl, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => {
-                    setTitle(tpl.title);
-                    setMessage(tpl.message);
-                  }}
-                  className="px-2.5 py-1 rounded-[6px] text-xs bg-bg border border-line hover:border-primary/50 text-ink font-medium transition-colors"
-                >
-                  {tpl.title}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Input Fields */}
-          <div className="space-y-3 pt-1">
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Café Name</label>
-              <input
-                type="text"
-                value={cafeName}
-                onChange={(e) => setCafeName(e.target.value)}
-                maxLength={30}
-                className="w-full px-3 py-2 text-xs rounded-[8px] border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Notification Headline</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                maxLength={45}
-                className="w-full px-3 py-2 text-xs rounded-[8px] border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1">Message Body</label>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={2}
-                maxLength={120}
-                className="w-full px-3 py-2 text-xs rounded-[8px] border border-line bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-primary resize-none"
-              />
-            </div>
+    <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      {/* Controls */}
+      <div className="lg:col-span-7 rounded-[28px] bg-white p-6 sm:p-8 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] space-y-6">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">1 · Pick a starter</span>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.label}
+                type="button"
+                onClick={() => {
+                  setTitle(tpl.title);
+                  setMessage(tpl.message);
+                  setSent((n) => n + 1);
+                }}
+                className={cn(
+                  "px-4 py-2 rounded-full text-[13px] font-bold border transition-all cursor-pointer",
+                  title === tpl.title
+                    ? "bg-primary text-white border-primary shadow-[0_8px_20px_-8px_rgba(184,64,42,0.8)]"
+                    : "bg-bg border-line text-ink hover:border-primary/60"
+                )}
+              >
+                {tpl.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Right: Realistic Phone Lock Screen Mock */}
-        <div className="w-full lg:w-1/2 flex justify-center">
-          <div className="w-full max-w-[320px] bg-[#0E0F12] p-4 pt-6 pb-8 rounded-[36px] shadow-2xl border-4 border-[#282A30] relative text-white select-none">
-            {/* Phone Speaker & Camera Pill */}
-            <div className="w-24 h-4 bg-black rounded-full mx-auto mb-4 flex items-center justify-center">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#1A1A1A] ml-8" />
+        <div className="space-y-4">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">2 · Write your own</span>
+          <div>
+            <label htmlFor="demo-cafe" className="block text-xs font-bold text-ink mb-1.5">Café name</label>
+            <input id="demo-cafe" type="text" value={cafeName} onChange={(e) => setCafeName(e.target.value)} maxLength={30} className={inputCls} />
+          </div>
+          <div>
+            <div className="flex justify-between mb-1.5">
+              <label htmlFor="demo-title" className="block text-xs font-bold text-ink">Headline</label>
+              <span className="text-[11px] text-muted font-semibold tabular-nums">{title.length}/45</span>
             </div>
-
-            {/* Lock Screen Clock */}
-            <div className="text-center space-y-1 mb-8">
-              <p className="text-[10px] text-white/60 font-medium tracking-wide">{now?.date ?? "\u00a0"}</p>
-              <p className="font-display text-4xl font-light tracking-tight text-white/95">{now?.time ?? "--:--"}</p>
+            <input id="demo-title" type="text" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={45} className={inputCls} />
+          </div>
+          <div>
+            <div className="flex justify-between mb-1.5">
+              <label htmlFor="demo-body" className="block text-xs font-bold text-ink">Message</label>
+              <span className="text-[11px] text-muted font-semibold tabular-nums">{message.length}/120</span>
             </div>
+            <textarea id="demo-body" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={120} className={cn(inputCls, "resize-none")} />
+          </div>
+        </div>
 
-            {/* Lock Screen Notification Card */}
-            <div className="bg-white/95 backdrop-blur-md rounded-[16px] p-3 text-ink shadow-lg border border-white/20 animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="flex items-center justify-between pb-1.5 border-b border-black/5">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-4 h-4 rounded-[4px] bg-primary flex items-center justify-center text-white">
-                    <Bell className="w-2.5 h-2.5" />
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={() => setSent((n) => n + 1)}
+            className="lp-shine inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow-[0_10px_26px_-10px_rgba(184,64,42,0.85)] transition-colors cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            Send test broadcast
+          </button>
+          <p className="text-xs text-muted font-medium flex items-center gap-1.5">
+            <RotateCcw className="w-3.5 h-3.5" />
+            Preview only — no template approval, ₹0 per message.
+          </p>
+        </div>
+      </div>
+
+      {/* Phone */}
+      <div className="lg:col-span-5 flex justify-center">
+        <div className="relative w-full max-w-[310px]" role="img" aria-label={`Lock-screen preview: ${cafeName || "Your Café"} — ${title}`}>
+          <div className="absolute -inset-8 rounded-full bg-primary/40 blur-3xl" />
+          <div className="relative rounded-[44px] bg-[#0d0c0b] p-[10px] shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.1)_inset]">
+            <div className="relative rounded-[36px] overflow-hidden bg-gradient-to-b from-[#3a2018] via-[#2a1712] to-[#120a08] min-h-[480px] px-4 pt-4 pb-6 text-white">
+              <div className="absolute -top-14 -right-10 w-56 h-56 rounded-full bg-primary/50 blur-3xl" />
+              <div className="relative flex items-center justify-between text-[11px] font-semibold text-white/80 px-2">
+                <span className="tabular-nums">{now?.time ?? "--:--"}</span>
+                <span className="absolute left-1/2 -translate-x-1/2 -top-0.5 w-24 h-6 rounded-full bg-black" />
+                <span className="flex items-center gap-1"><Signal className="w-3 h-3" /><Wifi className="w-3 h-3" /><BatteryFull className="w-3.5 h-3.5" /></span>
+              </div>
+              <div className="relative text-center mt-8 mb-8">
+                <p className="text-[12px] font-medium text-white/70 min-h-[18px]">{now?.date ?? " "}</p>
+                <p className="font-display text-[68px] leading-none font-light tracking-tight tabular-nums">{now?.time ?? "--:--"}</p>
+              </div>
+
+              <div key={sent} className={cn("relative rounded-[22px] bg-white/92 backdrop-blur-xl p-3.5 text-ink shadow-xl border border-white/40", sent > 0 && "lp-notif-in")}>
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-black/5">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-[18px] h-[18px] rounded-[5px] bg-primary flex items-center justify-center text-white shrink-0"><Bell className="w-2.5 h-2.5" /></span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider truncate max-w-[150px]">{cafeName || "Your Café"}</span>
                   </div>
-                  <span className="text-[11px] font-bold text-ink uppercase tracking-wider truncate max-w-[140px]">
-                    {cafeName || "Your Café"}
-                  </span>
+                  <span className="text-[10px] text-muted font-semibold">just now</span>
                 </div>
-                <span className="text-[9px] text-muted font-medium">just now</span>
+                <p className="text-[13px] font-bold leading-snug break-words">{title || "Special Offer for You"}</p>
+                <p className="text-[12px] text-[#554D47] leading-snug mt-1 break-words">{message || "Tap to view today's special offer and order from your table."}</p>
+                <div className="mt-3 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] text-primary font-bold">
+                  <span>Tap to view offer</span><ArrowRight className="w-3.5 h-3.5" />
+                </div>
               </div>
 
-              <div className="pt-2 space-y-1">
-                <p className="text-xs font-bold text-ink leading-snug">
-                  {title || "Special Offer for You"}
-                </p>
-                <p className="text-[11px] text-[#554D47] leading-relaxed">
-                  {message || "Tap to view today's special offer and order from your table."}
-                </p>
-              </div>
-
-              <div className="mt-2.5 pt-1.5 border-t border-black/5 flex items-center justify-between text-[10px] text-primary font-bold">
-                <span>Tap to view offer</span>
-                <ArrowRight className="w-3 h-3" />
-              </div>
-            </div>
-
-            {/* Bottom Swipe Indicator */}
-            <div className="mt-12 text-center">
-              <div className="w-28 h-1 bg-white/40 rounded-full mx-auto" />
+              <div className="absolute bottom-3 inset-x-0 flex justify-center"><span className="w-28 h-1.5 rounded-full bg-white/50" /></div>
             </div>
           </div>
         </div>
