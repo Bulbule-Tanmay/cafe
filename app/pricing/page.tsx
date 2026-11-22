@@ -49,6 +49,11 @@ export const metadata: Metadata = {
 
 const PRICING_FAQS = [
   {
+    question: "How does the 7-day free trial work?",
+    answer:
+      "When you register, you authorize an autopay mandate (UPI Autopay or card) via Razorpay. Your cafe goes live immediately with full access to POS, live QR ordering, and Web Push. ₹0 is charged today. On day 8, ₹499 (GST-inclusive) is charged unless you cancel beforehand with 1 click from your dashboard.",
+  },
+  {
     question: "Why web push instead of WhatsApp Business?",
     answer:
       "WhatsApp charges ₹0.75 to ₹0.90 per marketing message in India, requires strict template pre-approvals, and frequently bans café business numbers when broadcast volumes grow. Web push sends directly to your diners' phone screens for ₹0 per message with zero ban risk.",
@@ -173,14 +178,14 @@ export default function PricingPage() {
           <div className="space-y-6">
             <div className="space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#B8402A] block">
-                All-in-One Café Operating System
+                Starter Plan · 7-Day Free Trial
               </span>
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-2">
                 <span className="font-display text-5xl sm:text-6xl font-black tabular-nums text-[#1F1A17]">
                   ₹499
                 </span>
-                <span className="text-sm font-semibold text-[#6F655C]">
-                  / month (GST-inclusive)
+                <span className="text-xs sm:text-sm font-semibold text-[#6F655C]">
+                  / month (GST-inclusive, after 7-day trial)
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#6F655C] leading-relaxed pt-1">
@@ -241,14 +246,14 @@ export default function PricingPage() {
             <div className="pt-6 space-y-3">
               <Link href="/signup" className="block">
                 <Button className="w-full py-6 text-sm font-bold bg-[#B8402A] hover:bg-[#A03520] shadow-sm text-white">
-                  Register Your Café Station
+                  Start 7-Day Free Trial
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
-              <div className="flex items-center justify-center gap-4 text-[11px] text-[#6F655C]">
-                <span>✓ Instant activation</span>
+              <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px] text-[#6F655C]">
+                <span>✓ 7 days full access</span>
                 <span>✓ Cancel anytime with 1 click</span>
-                <span>✓ GST invoice provided</span>
+                <span>✓ First charge on day 8</span>
               </div>
             </div>
           </div>

@@ -11,7 +11,7 @@ export async function GET() {
 - **Website:** ${APP_CONFIG.baseUrl}
 - **Operating Currency:** Indian Rupee (INR / ₹)
 - **Primary Market:** India (en-IN)
-- **Pricing:** ₹499/month flat (GST-inclusive). Zero order commission.
+- **Pricing:** 7-day free trial (₹0 today), then ₹499/month flat (GST-inclusive). Zero order commission. Cancel anytime in 1 click.
 - **Headquarters:** Pune, Maharashtra, India
 - **Founder:** ${APP_CONFIG.founder.name} (${APP_CONFIG.founder.linkedin})
 - **Contact:** ${APP_CONFIG.supportEmail} · ${APP_CONFIG.supportPhone}

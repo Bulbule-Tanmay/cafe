@@ -42,7 +42,7 @@ export default async function OffersPage({
 
   const { data: restaurant, error } = await supabase
     .from("restaurants")
-    .select("id, name, slug, logo_url, tagline, address, phone")
+    .select("id, name, slug, logo_url, address")
     .eq("slug", slug)
     .maybeSingle();
 
@@ -59,7 +59,7 @@ export default async function OffersPage({
         name: restaurant.name,
         slug: restaurant.slug,
         logo_url: restaurant.logo_url,
-        tagline: restaurant.tagline,
+        tagline: null,
       }}
       activeCoupons={activeCoupons.map((c) => ({
         id: c.id,

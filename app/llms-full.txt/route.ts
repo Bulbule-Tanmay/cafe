@@ -34,7 +34,7 @@ Cryemic replaces or augments WhatsApp marketing with native browser Web Push not
 
 ## 3. Commercial Pricing Model
 - **Plan Name:** Cryemic Starter Plan
-- **Price:** ₹499 per month (Statutory 18% GST-inclusive)
+- **Price:** 7-day free trial (mandate authorized, ₹0 today), followed by ₹499 per month (Statutory 18% GST-inclusive) starting Day 8. Cancel anytime with 1 click.
 - **Order Commission:** 0% on all food and beverage sales
 - **Setup Fees:** ₹0
 - **Contract Term:** Monthly recurring via Razorpay recurring autopay; cancel anytime with 1 click.

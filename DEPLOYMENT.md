@@ -29,10 +29,13 @@ This document provides the complete, step-by-step checklist to deploy **Cryemic*
 
 ### Step 2.1: Run Database Migrations in Sequence
 1. Go to your Supabase Dashboard → **SQL Editor**.
-2. Run [`supabase/migrations/00001_initial_schema.sql`](./supabase/migrations/00001_initial_schema.sql).
-3. Run [`supabase/migrations/00002_auth_security_foundation.sql`](./supabase/migrations/00002_auth_security_foundation.sql).
-4. Verify created tables (19 tables & views total):
-   - `restaurants`, `public_restaurants` (safe public view), `memberships`, `categories`, `modifier_groups`, `modifiers`, `menu_items`, `menu_item_modifier_groups`, `dining_tables`, `orders`, `order_items`, `payments`, `inventory_items`, `stock_movements`, `recipes`, `customers`, `subscription_log`, `audit_log`, `call_waiter_requests`, `order_counters`, `bill_counters`.
+2. Run database migrations in numerical sequence from `supabase/migrations/`:
+   - `00001_initial_schema.sql` through `00013_fix_rls_policies.sql`
+   - `00014_security_safety_net.sql` (Privacy hardening, eliminates public reads on `orders`/`order_items`, sanitizes `public_restaurants`, and provisions `public_cafe_discovery` + `get_order_status_by_public_token` RPC).
+   - `00015_trial_autopay_mandate.sql` (7-day free trial with Razorpay auto-debit mandate, anti-repeat trial claims table, and atomic sequential Indian fiscal year B2B invoice generator).
+3. Verify created tables and views:
+   - Tables: `restaurants`, `memberships`, `categories`, `modifier_groups`, `modifiers`, `menu_items`, `menu_item_modifier_groups`, `dining_tables`, `orders`, `order_items`, `payments`, `inventory_items`, `stock_movements`, `recipes`, `customers`, `subscription_log`, `audit_log`, `call_waiter_requests`, `order_counters`, `bill_counters`, `trial_claims`, `invoice_counters`.
+   - Views: `public_restaurants` (safe public view with zero sensitive fields), `public_cafe_discovery` (diner explore and nearby listing view).
 
 ### Step 2.2: Verify Realtime Publications
 Realtime replication must be enabled for staff live boards:
@@ -132,3 +135,50 @@ Cron schedules configured in [`vercel.json`](./vercel.json):
 - **Public Ordering Safeguards**: The public menu exposes only the safe `public_restaurants` view. Customer orders generate an unguessable `public_token` (UUIDv4) for tracking without exposing customer phone numbers.
 - **Stored XSS Neutralization**: JSON-LD structured data is serialized using `safeJsonLd()` to escape HTML-breaking tokens (`<`, `>`, `&`, `\u2028`, `\u2029`).
 - **No Float Money Errors**: All financial operations use deterministic rounding (`lib/money.ts`). GST splits (CGST 50% / SGST 50%) and invoice totals are calculated strictly server-side.
+
+---
+
+## 7. 7-Day Free Trial & Razorpay Auto-Debit Walkthrough (Test Mode)
+
+### Step 7.1: Authorizing Mandate in Razorpay Test Mode
+1. **Signup & Setup**:
+   - Register a new cafe account at `/signup`.
+   - The restaurant is initially in `pending` status with setup enabled.
+2. **Start 7-Day Free Trial**:
+   - Navigate to `/<slug>/dashboard/subscription`.
+   - Click **Start 7-Day Free Trial (₹0 Today)**.
+   - Razorpay Checkout modal appears:
+     - **UPI Autopay**: Enter test VPA `success@razorpay` (or select any mock UPI app).
+     - **Credit / Debit Card**: Enter standard test card details (`4111 1111 1111 1111`, any future expiry, OTP `123456`).
+3. **Instant Trial Activation**:
+   - Razorpay authorizes recurring mandate and triggers `subscription.authenticated`.
+   - The restaurant immediately transitions to `trialing` status.
+   - Full access is unlocked: POS terminal, live kitchen tickets, customer QR ordering, and GST receipt printing.
+   - Non-blocking banner shows days remaining (`trialDaysLeft`).
+
+### Step 7.2: Clock-Advance & Lifecycle Notifications Testing
+The daily cron endpoint (`/api/cron/auto-lock`) handles lifecycle notifications and trial expiration:
+```bash
+curl -X GET https://cryemic.in/api/cron/auto-lock \
+  -H "Authorization: Bearer <CRON_SECRET>"
+```
+- **Day 4 (3 days remaining)**: If trial ends in 24–72 hours, cron dispatches `sendTrialEndingSoonEmail` to the owner.
+- **Day 6 (1 day remaining)**: If trial ends in ≤24 hours, cron dispatches `sendTrialPreDebitNoticeEmail` (statutory pre-debit notice before auto-charge).
+- **Day 8+ (Trial Expired without Charge)**: If trial end passes without a captured renewal payment, restaurant transitions to `expired` (read-only mode).
+
+### Step 7.3: Day 8 Auto-Charge Simulation
+In Razorpay Dashboard (Test Mode):
+1. Navigate to **Subscriptions** → select the authorized subscription ID.
+2. Trigger the `subscription.charged` webhook or simulate invoice payment.
+3. Cryemic processes the webhook:
+   - Updates `subscriptions.status` to `active` and `mandate_status` to `active`.
+   - Updates `restaurants.plan_status` to `active`.
+   - Generates sequential platform tax invoice (format `CRY-YYZZ-XXXX`, e.g. `CRY-2627-0001`).
+   - Dispatches `sendSubscriptionActivatedEmail` with tax invoice details to owner.
+
+### Step 7.4: 1-Click Cancellation Testing
+1. In `/<slug>/dashboard/subscription`, click **Cancel Trial Auto-Renewal (Zero Charge)**.
+2. Subscription renewal is halted on Razorpay.
+3. Access remains fully active until the original 7-day trial period concludes.
+4. On Day 8, zero charges are debited, and the account transitions cleanly to `expired`.
+

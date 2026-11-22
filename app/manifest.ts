@@ -1,14 +1,26 @@
 import { MetadataRoute } from "next";
-import { APP_CONFIG } from "@/lib/config";
 
+/**
+ * Cryemic Diner Progressive Web App Manifest.
+ *
+ * Page-Level Manifest Architecture Decision:
+ * - Root manifest (/manifest.webmanifest) powers the unified Cryemic Diner PWA
+ *   (start_url: "/explore", scope: "/").
+ * - When users visit individual cafe menus (e.g. /[slug] or /[slug]/[table]),
+ *   the install prompt guides diners to install the universal Cryemic Diner App
+ *   (/explore) so they can access their rewards, orders, and nearby discovery across all cafes.
+ * - Branded per-cafe manifests are retained at app/[slug]/manifest.webmanifest/route.ts
+ *   for table tent QR shortcuts.
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${APP_CONFIG.name} — Restaurant POS & QR Table Ordering`,
-    short_name: APP_CONFIG.name,
-    description:
-      "Modern POS and QR code table ordering platform tailored for Indian cafés and restaurants. 0% commission dynamic UPI QR, statutory GST billing, and lock-screen Web Push marketing.",
-    start_url: "/",
+    name: "Cryemic",
+    short_name: "Cryemic",
+    description: "Discover local cafes, order from table QR codes, and receive instant kitchen updates.",
+    start_url: "/explore",
+    scope: "/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#FAF7F2",
     theme_color: "#B8402A",
     icons: [
@@ -16,11 +28,13 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/icons/icon-192.png",
         sizes: "192x192",
         type: "image/png",
+        purpose: "any",
       },
       {
         src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
+        purpose: "any",
       },
       {
         src: "/icons/icon-maskable.png",

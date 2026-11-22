@@ -251,36 +251,36 @@ export default function HomePage() {
           <div aria-hidden className="lp-blob absolute -top-24 -right-24 -z-10 w-[520px] h-[520px] rounded-full bg-primary/25 blur-3xl" />
           <div aria-hidden className="lp-blob absolute top-40 -left-32 -z-10 w-[420px] h-[420px] rounded-full bg-accent/25 blur-3xl [animation-delay:-6s]" />
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14 lg:gap-8 items-center">
-            <div className="lg:col-span-7 space-y-7">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <div className="lg:col-span-7 space-y-6 sm:space-y-7">
               <Reveal>
                 <Eyebrow icon={<Sparkles className="w-3.5 h-3.5" />}>Café POS · QR ordering · Web Push</Eyebrow>
               </Reveal>
 
               <Reveal delay={80}>
-                <h1 id="hero-title" className="font-display font-black tracking-tight leading-[1.02] text-[44px] sm:text-6xl lg:text-[72px] text-balance">
-                  Message your regulars <span className="relative whitespace-nowrap">directly.<svg aria-hidden viewBox="0 0 300 14" className="absolute left-0 -bottom-2 w-full h-3 text-accent" preserveAspectRatio="none"><path d="M2 9 C 60 1, 120 13, 180 5 S 270 9, 298 3" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span>{" "}
-                  <span className="lp-gradient-text whitespace-nowrap">No WhatsApp bans.</span>{" "}
-                  <span className="whitespace-nowrap sm:whitespace-normal">No per-message fees.</span>
+                <h1 id="hero-title" className="font-display font-black tracking-tight leading-[1.04] text-[32px] min-[380px]:text-[40px] sm:text-6xl lg:text-[72px] text-balance">
+                  Message your regulars <span className="relative inline-block sm:whitespace-nowrap">directly.<svg aria-hidden viewBox="0 0 300 14" className="absolute left-0 -bottom-2 w-full h-3 text-accent" preserveAspectRatio="none"><path d="M2 9 C 60 1, 120 13, 180 5 S 270 9, 298 3" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span>{" "}
+                  <span className="lp-gradient-text sm:whitespace-nowrap">No WhatsApp bans.</span>{" "}
+                  <span className="sm:whitespace-nowrap">No per-message fees.</span>
                 </h1>
               </Reveal>
 
               <Reveal delay={160}>
-                <p className="text-lg sm:text-xl text-[#554D47] leading-relaxed max-w-xl">
+                <p className="text-base sm:text-xl text-[#554D47] leading-relaxed max-w-xl">
                   A guest scans your table QR, orders, and subscribes in one tap. When Tuesday is quiet or rain pours, broadcast a warm offer straight to their lock-screen — for <strong className="text-ink">₹0</strong>.
                 </p>
               </Reveal>
 
               <Reveal delay={240} className="flex flex-col sm:flex-row gap-3">
-                <ButtonLink href="/signup" size="lg" arrow>Register your café · ₹499/mo</ButtonLink>
+                <ButtonLink href="/signup" size="lg" arrow>Start 7-day free trial · ₹0 today</ButtonLink>
                 <ButtonLink href="/cafe-mocha" variant="outline" size="lg" external>
                   <Coffee className="w-4 h-4 text-primary" /> See the diner menu
                 </ButtonLink>
               </Reveal>
 
               <Reveal delay={300}>
-                <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-semibold text-[#554D47]">
-                  {["Zero hardware to buy", "No app install for diners", "Cancel in 1 click"].map((t) => (
+                <ul className="flex flex-wrap gap-x-5 sm:gap-x-6 gap-y-2 text-[12px] sm:text-[13px] font-semibold text-[#554D47]">
+                  {["7-day free trial, cancel anytime", "Zero hardware to buy", "No app install for diners"].map((t) => (
                     <li key={t} className="flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-success shrink-0" /> {t}
                     </li>
@@ -303,7 +303,7 @@ export default function HomePage() {
               </Reveal>
             </div>
 
-            <div className="lg:col-span-5 px-6 sm:px-0">
+            <div className="lg:col-span-5 px-0 sm:px-0 mt-6 lg:mt-0">
               <HeroPhone />
             </div>
           </div>
@@ -580,13 +580,13 @@ export default function HomePage() {
                   <div aria-hidden className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-primary/50 blur-3xl" />
                   <div className="relative flex flex-wrap items-start justify-between gap-4 pb-8 border-b border-white/10">
                     <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent">Cryemic Starter Plan</p>
-                      <p className="mt-2 flex items-baseline gap-2">
-                        <span className="font-display text-7xl sm:text-8xl font-black tabular-nums tracking-tight">₹499</span>
-                        <span className="text-sm font-semibold text-white/60">/ month · GST-inclusive</span>
+                      <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-accent">Cryemic Starter Plan · 7-Day Free Trial</p>
+                      <p className="mt-2 flex flex-wrap items-baseline gap-2">
+                        <span className="font-display text-5xl sm:text-7xl lg:text-8xl font-black tabular-nums tracking-tight">₹499</span>
+                        <span className="text-xs sm:text-sm font-semibold text-white/70">/ month · GST-inclusive after 7-day trial</span>
                       </p>
                     </div>
-                    <span className="rounded-full bg-success/20 text-[#8FE0B0] border border-success/40 px-4 py-1.5 text-xs font-extrabold">0% commission</span>
+                    <span className="rounded-full bg-success/20 text-[#8FE0B0] border border-success/40 px-3.5 py-1 text-xs font-extrabold">0% commission</span>
                   </div>
 
                   <ul className="relative grid sm:grid-cols-2 gap-x-8 gap-y-3.5 py-8 text-sm">
@@ -599,11 +599,11 @@ export default function HomePage() {
                   </ul>
 
                   <div className="relative space-y-4">
-                    <ButtonLink href="/signup" variant="primary" size="lg" arrow className="w-full">Register your café (₹499/mo)</ButtonLink>
-                    <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-[12px] font-semibold text-white/60">
+                    <ButtonLink href="/signup" variant="primary" size="lg" arrow className="w-full">Start 7-day free trial · ₹0 today</ButtonLink>
+                    <ul className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-6 gap-y-1.5 text-[12px] font-semibold text-white/70">
+                      <li>✓ 7 days full access</li>
                       <li>✓ Cancel anytime with 1 click</li>
-                      <li>✓ GST invoice provided</li>
-                      <li>✓ Instant self-serve activation</li>
+                      <li>✓ First charge on day 8 (₹499)</li>
                     </ul>
                   </div>
                 </div>
@@ -638,7 +638,7 @@ export default function HomePage() {
                 Join the founding cohort of cafés taking back control of their customer communication. Go live with table QR menus and GST billing in under 5 minutes.
               </p>
               <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
-                <ButtonLink href="/signup" variant="light" size="lg" arrow>Register your café station</ButtonLink>
+                <ButtonLink href="/signup" variant="light" size="lg" arrow>Start 7-day free trial</ButtonLink>
                 <ButtonLink href="/cafe-mocha" variant="outline" size="lg" external className="!bg-transparent !text-white !border-white/40 hover:!bg-white/10">
                   Test the live customer menu
                 </ButtonLink>

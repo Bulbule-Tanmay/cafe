@@ -86,6 +86,10 @@ export default async function CustomerTableOrderPage({
 
   // 4. If orderId was provided and valid, show order tracking view
   if (existingOrder && existingOrder.restaurant_id === restaurant.id) {
+    const sanitizedOrder = {
+      ...existingOrder,
+      customer_phone: null,
+    };
     return (
       <CustomerOrderStatusView
         restaurant={{
@@ -103,7 +107,7 @@ export default async function CustomerTableOrderPage({
           label: table.label,
           slug: table.slug,
         }}
-        initialOrder={existingOrder}
+        initialOrder={sanitizedOrder}
       />
     );
   }

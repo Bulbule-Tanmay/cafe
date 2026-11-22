@@ -124,6 +124,7 @@ export async function createRazorpaySubscription(params: {
   totalCount?: number;
   quantity?: number;
   customerNotify?: boolean;
+  startAt?: number;
   notes?: Record<string, string>;
   planDetails?: {
     name: string;
@@ -143,8 +144,8 @@ export async function createRazorpaySubscription(params: {
       current_start: null,
       current_end: null,
       ended_at: null,
-      charge_at: null,
-      start_at: null,
+      charge_at: params.startAt || null,
+      start_at: params.startAt || null,
       auth_link: `https://rzp.io/i/${mockSubId}`,
       short_url: `https://rzp.io/i/${mockSubId}`,
     };
@@ -162,13 +163,17 @@ export async function createRazorpaySubscription(params: {
     effectivePlanId = newPlan.id;
   }
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     plan_id: effectivePlanId,
     total_count: params.totalCount || 120, // 10 years monthly
     quantity: params.quantity || 1,
-    customer_notify: params.customerNotify ? 1 : 1,
+    customer_notify: params.customerNotify ? 1 : 0,
     notes: params.notes || {},
   };
+
+  if (params.startAt) {
+    payload.start_at = params.startAt;
+  }
 
   let response = await fetch("https://api.razorpay.com/v1/subscriptions", {
     method: "POST",

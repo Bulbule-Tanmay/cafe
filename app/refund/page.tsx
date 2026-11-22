@@ -62,18 +62,21 @@ export default function RefundPolicyPage() {
         <div className="p-4 rounded-[10px] bg-warning/10 border border-warning/20 flex items-start gap-3 text-xs text-ink">
           <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
           <p>
-            <strong>Notice for Restaurant Owners:</strong> Cryemic operates on a prepaid monthly SaaS subscription (Starter Plan at ₹499/month, 18% GST inclusive). Subscriptions auto-renew monthly via Razorpay recurring autopay mandates until cancelled.
+            <strong>Notice for Restaurant Owners:</strong> Cryemic provides a 7-day free trial with full operational access upon authorizing a recurring autopay mandate (UPI Autopay or Card). The first subscription fee (Starter Plan at ₹499/month, 18% GST inclusive) is charged on Day 8 unless cancelled. Cancelling during the 7-day trial incurs ₹0 charge.
           </p>
         </div>
 
         <div className="space-y-6 text-xs text-[#1F1A17] leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-[#1F1A17]">1. Subscription Cancellation</h2>
+            <h2 className="text-sm font-bold text-[#1F1A17]">1. Trial & Subscription Cancellation</h2>
             <p className="text-[#6F655C]">
-              You may cancel your monthly recurring subscription at any time directly through your restaurant dashboard under <strong>Billing & Subscription</strong>.
+              You may cancel your trial or monthly recurring subscription at any time directly through your restaurant dashboard under <strong>Billing & Subscription</strong> with 1 click.
             </p>
             <p className="text-[#6F655C]">
-              Upon cancellation, your subscription will not renew for subsequent billing cycles. Your restaurant station, POS terminal, and customer QR ordering will remain fully operational until the end of the currently paid billing period (30 days from last charge).
+              <strong>Cancellation during trial (Days 1–7):</strong> If cancelled during your 7-day trial, your payment method will NOT be charged on Day 8 (total cost: ₹0). Your restaurant station, POS terminal, and customer QR ordering will remain operational until the end of your 7-day trial period.
+            </p>
+            <p className="text-[#6F655C]">
+              <strong>Cancellation after trial:</strong> Upon cancelling an active paid subscription, your subscription will not renew for subsequent billing cycles. Your account remains operational until the end of the currently paid billing period (30 days from last charge).
             </p>
           </section>
 

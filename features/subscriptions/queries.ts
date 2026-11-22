@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getRestaurantEntitlement } from "@/lib/auth";
 import { getRazorpaySubscription, calculateSubscriptionTax } from "@/lib/razorpay";
+import { generatePlatformInvoiceNumber } from "@/lib/invoices";
 import {
   RestaurantSubscriptionView,
   SubscriptionRecord,
@@ -22,7 +23,7 @@ export async function getRestaurantSubscriptionDetails(
   // 1. Fetch restaurant
   const { data: restaurant, error: restError } = await supabase
     .from("restaurants")
-    .select("id, name, slug, plan_status, active_until")
+    .select("id, name, slug, plan_status, trial_started_at, trial_ends_at, active_until")
     .eq("slug", restaurantSlug)
     .single();
 
@@ -78,6 +79,11 @@ export async function getRestaurantSubscriptionDetails(
       cancel_at_period_end: subscription.cancel_at_period_end,
       last_payment_at: subscription.last_payment_at,
       failure_count: subscription.failure_count,
+      trial_end_at: subscription.trial_end_at,
+      mandate_status: subscription.mandate_status,
+      next_charge_at: subscription.next_charge_at,
+      cancelled_at: subscription.cancelled_at,
+      cancel_reason: subscription.cancel_reason,
       created_at: subscription.created_at,
       updated_at: subscription.updated_at,
       plan: subscription.plans
@@ -98,6 +104,7 @@ export async function getRestaurantSubscriptionDetails(
   // Auto-reconciliation: If restaurant is pending or past_due, verify live Razorpay state
   let currentPlanStatus = restaurant.plan_status;
   let currentActiveUntil = restaurant.active_until;
+  let currentTrialEndsAt = restaurant.trial_ends_at;
 
   if (
     (currentPlanStatus === "pending" || currentPlanStatus === "past_due") &&
@@ -115,6 +122,7 @@ export async function getRestaurantSubscriptionDetails(
           .from("subscriptions")
           .update({
             status: "active",
+            mandate_status: "active",
             current_period_start: liveData.current_start
               ? new Date(liveData.current_start * 1000).toISOString()
               : new Date().toISOString(),
@@ -146,8 +154,9 @@ export async function getRestaurantSubscriptionDetails(
           .eq("subscription_id", formattedSub.id);
 
         if (!invs || invs.length === 0) {
-          const tax = calculateSubscriptionTax(499);
-          const invoiceNo = `INV-CRY-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
+          const planPrice = formattedSub.plan?.price_inr ?? 499;
+          const tax = calculateSubscriptionTax(planPrice);
+          const invoiceNo = await generatePlatformInvoiceNumber(admin);
           await admin.from("invoices").insert({
             restaurant_id: restaurant.id,
             subscription_id: formattedSub.id,
@@ -161,6 +170,35 @@ export async function getRestaurantSubscriptionDetails(
             issued_at: new Date().toISOString(),
           });
         }
+      } else if (liveData?.status === "authenticated") {
+        // Mandate authorized: trial mode
+        const admin = createAdminClient();
+        const trialEnd = formattedSub.trial_end_at || new Date(Date.now() + 7 * 86400000).toISOString();
+
+        await admin
+          .from("subscriptions")
+          .update({
+            status: "authenticated",
+            mandate_status: "authenticated",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", formattedSub.id);
+
+        await admin
+          .from("restaurants")
+          .update({
+            plan_status: "trialing",
+            trial_ends_at: trialEnd,
+            active_until: trialEnd,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", restaurant.id);
+
+        currentPlanStatus = "trialing";
+        currentTrialEndsAt = trialEnd;
+        currentActiveUntil = trialEnd;
+        formattedSub.status = "authenticated";
+        formattedSub.mandate_status = "authenticated";
       }
     } catch (reconcileErr) {
       console.warn("Auto-reconcile notice in getRestaurantSubscriptionDetails:", reconcileErr);
@@ -198,7 +236,7 @@ export async function getRestaurantSubscriptionDetails(
     created_at: inv.created_at,
   }));
 
-  const entitlement = getRestaurantEntitlement(currentPlanStatus);
+  const entitlement = getRestaurantEntitlement(currentPlanStatus, { trialEndsAt: currentTrialEndsAt });
 
   return {
     restaurant: {
@@ -206,6 +244,8 @@ export async function getRestaurantSubscriptionDetails(
       name: restaurant.name,
       slug: restaurant.slug,
       plan_status: currentPlanStatus,
+      trial_started_at: restaurant.trial_started_at,
+      trial_ends_at: currentTrialEndsAt,
       active_until: currentActiveUntil,
     },
     subscription: formattedSub,

@@ -56,7 +56,7 @@ export default function CryemicVsAggregatorsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans overflow-x-clip">
       <JsonLd
         graph={[
           buildOrganizationSchema(),
@@ -66,7 +66,7 @@ export default function CryemicVsAggregatorsPage() {
       />
 
       <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
@@ -97,14 +97,14 @@ export default function CryemicVsAggregatorsPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl mx-auto px-6 py-12 space-y-12">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 sm:space-y-12">
         <Breadcrumbs items={breadcrumbItems} />
 
         <section className="space-y-4">
           <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
             Unit Economics &amp; Margin Protection
           </Badge>
-          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-2xl min-[360px]:text-3xl sm:text-4xl md:text-5xl font-black text-[#1F1A17] tracking-tight leading-tight break-words">
             Cryemic 0% Commission POS vs. Food Delivery Aggregators
           </h1>
           <p className="text-sm text-[#6F655C]">

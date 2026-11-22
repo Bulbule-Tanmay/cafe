@@ -692,11 +692,12 @@ export function CustomerOrderingView({
           setHoneypot={setHoneypot}
         />
 
-        {/* Push Notification Opt-in Modal (Platform USP) */}
+        {/* Push Notification Opt-in Modal (Platform USP) - manual trigger only on cold menu browsing */}
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
           customerPhone={customerPhone.trim() || null}
+          trigger="manual"
         />
       </div>
     </div>

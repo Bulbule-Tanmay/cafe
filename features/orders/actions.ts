@@ -8,6 +8,7 @@ import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { normalizeIndianPhone } from "@/lib/phone";
+import { sendPushToSubscription, type PushSubscriptionRecord } from "@/features/marketing/push-sender";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
@@ -237,7 +238,7 @@ export async function updateOrderStatusAction(
       // 1. Fetch current order status to validate transition
       const { data: currentOrder, error: fetchError } = await supabase
         .from("orders")
-        .select("id, status, accepted_at")
+        .select("id, status, accepted_at, order_no, customer_phone, public_token")
         .eq("id", order_id)
         .eq("restaurant_id", restaurant.id)
         .single();
@@ -289,6 +290,56 @@ export async function updateOrderStatusAction(
 
       if (error) {
         return { success: false, error: error.message };
+      }
+
+      // Order Ready Push Notification to Diner
+      if (status === "ready") {
+        try {
+          const admin = createAdminClient();
+          let targetSubscriptions: PushSubscriptionRecord[] = [];
+
+          if (currentOrder.customer_phone) {
+            const phoneNorm = normalizeIndianPhone(currentOrder.customer_phone);
+            if (phoneNorm.isValid && phoneNorm.normalized) {
+              const { data: customer } = await admin
+                .from("customers")
+                .select("id")
+                .eq("restaurant_id", restaurant.id)
+                .eq("phone", phoneNorm.normalized)
+                .maybeSingle();
+
+              if (customer) {
+                const { data: subs } = await admin
+                  .from("push_subscriptions")
+                  .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
+                  .eq("customer_id", customer.id)
+                  .eq("is_active", true);
+
+                if (subs && subs.length > 0) {
+                  targetSubscriptions = subs as PushSubscriptionRecord[];
+                }
+              }
+            }
+          }
+
+          if (targetSubscriptions.length > 0) {
+            const trackingUrl = currentOrder.public_token
+              ? `/${restaurant.slug}/bill/${currentOrder.public_token}`
+              : `/${restaurant.slug}`;
+
+            for (const sub of targetSubscriptions) {
+              await sendPushToSubscription(sub, {
+                title: "Your order is ready! ☕",
+                body: `Order #${currentOrder.order_no} at ${restaurant.name} is ready for pickup.`,
+                icon: restaurant.logo_url || "/icons/icon-192.png",
+                badge: "/icons/badge-72.png",
+                url: trackingUrl,
+              });
+            }
+          }
+        } catch (pushErr) {
+          console.warn("Failed to dispatch order ready push notification:", pushErr);
+        }
       }
 
       // Audit log cancellation
@@ -522,7 +573,13 @@ export async function getLiveCustomerOrderStatusAction(
     return { success: false, error: "Order not found." };
   }
 
-  return { success: true, data: order };
+  // Sanitize diner phone number to eliminate privacy leaks to unauthenticated callers
+  const sanitizedOrder: OrderRecord = {
+    ...order,
+    customer_phone: null,
+  };
+
+  return { success: true, data: sanitizedOrder };
 }
 
 /**

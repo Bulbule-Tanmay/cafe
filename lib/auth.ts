@@ -9,7 +9,7 @@ import { cache } from "react";
 
 export type Role = "super_admin" | "owner" | "manager" | "cashier" | "waiter";
 
-export type PlanStatus = "pending" | "active" | "past_due" | "expired" | "suspended";
+export type PlanStatus = "pending" | "trialing" | "active" | "past_due" | "expired" | "suspended";
 
 export interface RestaurantRecord {
   id: string;
@@ -33,6 +33,7 @@ export interface RestaurantRecord {
   receipt_header?: string | null;
   receipt_footer?: string | null;
   plan_status: PlanStatus;
+  trial_started_at?: string | null;
   trial_ends_at?: string | null;
   active_until?: string | null;
   notes_internal?: string | null;
@@ -70,6 +71,7 @@ export interface Entitlement {
   canOrderViaQR: boolean;
   canBill: boolean;
   isReadOnly: boolean;
+  trialDaysLeft?: number;
   warningMessage?: string;
 }
 
@@ -197,6 +199,7 @@ export const getCachedRestaurantBySlug = (slug: string) =>
           receipt_header,
           receipt_footer,
           plan_status,
+          trial_started_at,
           trial_ends_at,
           active_until,
           notes_internal,
@@ -243,7 +246,10 @@ export const isSuperAdmin = cache(async (userId: string): Promise<boolean> => {
 /**
  * Computes feature access entitlements based on restaurant subscription status.
  */
-export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
+export function getRestaurantEntitlement(
+  planStatus: PlanStatus,
+  options?: { trialEndsAt?: string | null }
+): Entitlement {
   switch (planStatus) {
     case "pending":
       return {
@@ -254,8 +260,24 @@ export function getRestaurantEntitlement(planStatus: PlanStatus): Entitlement {
         canOrderViaQR: false,
         canBill: false,
         isReadOnly: false,
-        warningMessage: "Subscription pending. Please subscribe via Razorpay to activate live ordering, POS, and customer QR.",
+        warningMessage: "Subscription pending. Start your 7-day free trial to activate live ordering, POS, and customer QR.",
       };
+    case "trialing": {
+      const daysLeft = options?.trialEndsAt
+        ? Math.max(0, Math.ceil((new Date(options.trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+        : 7;
+      return {
+        status: "trialing",
+        canAccessSetup: true,
+        canAccessPOS: true,
+        canAcceptLiveOrders: true,
+        canOrderViaQR: true,
+        canBill: true,
+        isReadOnly: false,
+        trialDaysLeft: daysLeft,
+        warningMessage: `7-day free trial active (${daysLeft} ${daysLeft === 1 ? "day" : "days"} remaining). Autopay mandate authorized.`,
+      };
+    }
     case "active":
       return {
         status: "active",

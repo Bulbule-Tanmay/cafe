@@ -68,9 +68,12 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-sm font-bold text-[#1F1A17]">2. Software Fees & Subscriptions</h2>
+            <h2 className="text-sm font-bold text-[#1F1A17]">2. 7-Day Free Trial & Subscription Fees</h2>
             <p className="text-[#6F655C]">
-              Cryemic is offered on a monthly subscription basis (Starter Plan at ₹499/month, GST-inclusive). New accounts start in pending status to configure profiles, menus, and tables, and go live upon the first successful subscription charge via Razorpay. When a restaurant&apos;s subscription expires, the dashboard switches to read-only mode and customer QR ordering is temporarily paused until renewed.
+              Cryemic is offered on a monthly subscription basis (Starter Plan at ₹499/month, statutory 18% GST-inclusive). New accounts receive a 7-day free trial with full operational access (POS, live orders, customer QR ordering, and GST receipt generation).
+            </p>
+            <p className="text-[#6F655C]">
+              To prevent abuse and ensure uninterrupted service, trial activation requires authorizing a recurring autopay mandate via Razorpay (UPI Autopay or Credit/Debit Card). No charge occurs on Day 0 (a nominal ₹1–₹5 pre-authorization hold may be temporarily placed by your bank/UPI app and automatically reversed). The first subscription fee of ₹499 is billed automatically on Day 8 unless cancelled prior to Day 8. You may cancel auto-renewal at any time with 1 click from your dashboard with zero charges. When a subscription expires without renewal, the dashboard switches to read-only mode and customer QR ordering is paused until renewed.
             </p>
           </section>
 

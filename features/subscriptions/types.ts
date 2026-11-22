@@ -1,3 +1,5 @@
+import { PlanStatus } from "@/lib/auth";
+
 export type SubscriptionStatus =
   | "created"
   | "authenticated"
@@ -30,6 +32,11 @@ export interface SubscriptionRecord {
   cancel_at_period_end: boolean;
   last_payment_at: string | null;
   failure_count: number;
+  trial_end_at?: string | null;
+  mandate_status?: "pending" | "authenticated" | "active" | "failed" | "halted" | "cancelled" | null;
+  next_charge_at?: string | null;
+  cancelled_at?: string | null;
+  cancel_reason?: string | null;
   created_at: string;
   updated_at: string;
   plan?: PlanRecord;
@@ -58,17 +65,21 @@ export interface RestaurantSubscriptionView {
     id: string;
     name: string;
     slug: string;
-    plan_status: "pending" | "active" | "past_due" | "expired" | "suspended";
+    plan_status: PlanStatus;
+    trial_started_at?: string | null;
+    trial_ends_at?: string | null;
     active_until: string | null;
   };
   subscription: SubscriptionRecord | null;
   availablePlans: PlanRecord[];
   invoices: PlatformInvoiceRecord[];
   entitlement: {
+    status: PlanStatus;
     canAccessPOS: boolean;
     canOrderViaQR: boolean;
     canBill: boolean;
     canAccessSetup: boolean;
+    trialDaysLeft?: number;
     warningMessage?: string | null;
   };
 }

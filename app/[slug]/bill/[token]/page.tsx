@@ -33,7 +33,6 @@ export default async function PublicBillReceiptPage({
       round_off,
       grand_total,
       customer_name,
-      customer_phone,
       created_at,
       accepted_at,
       completed_at,
