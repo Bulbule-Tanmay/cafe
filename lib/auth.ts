@@ -32,6 +32,10 @@ export interface RestaurantRecord {
   order_acceptance_mode: "manual" | "auto";
   receipt_header?: string | null;
   receipt_footer?: string | null;
+  roundup_enabled?: boolean;
+  roundup_max_inr?: number;
+  roundup_expiry_days?: number;
+  roundup_daily_limit_per_phone?: number;
   plan_status: PlanStatus;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;

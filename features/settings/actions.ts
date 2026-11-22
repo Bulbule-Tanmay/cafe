@@ -9,11 +9,13 @@ import {
   PaymentSettingsSchema,
   ReceiptSettingsSchema,
   OperationsSettingsSchema,
+  RoundupRewardSettingsSchema,
   type ProfileSettingsInput,
   type BillingTaxSettingsInput,
   type PaymentSettingsInput,
   type ReceiptSettingsInput,
   type OperationsSettingsInput,
+  type RoundupRewardSettingsInput,
 } from "./validations";
 
 /**
@@ -258,6 +260,54 @@ export async function updateOperationsSettingsAction(
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
+    return { success: true };
+  });
+}
+
+/**
+ * Updates restaurant round-up rewards settings (enabled, cap max ₹9, expiry days, daily ceiling).
+ * Role required: owner, manager
+ */
+export async function updateRoundupRewardSettingsAction(
+  restaurantSlug: string,
+  input: RoundupRewardSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const parsed = RoundupRewardSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { roundup_enabled, roundup_max_inr, roundup_expiry_days, roundup_daily_limit_per_phone } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        roundup_enabled,
+        roundup_max_inr,
+        roundup_expiry_days,
+        roundup_daily_limit_per_phone,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
+      action: "settings.roundup_updated",
+      entity: "restaurants",
+      entityId: restaurant.id,
+      meta: { roundup_enabled, roundup_max_inr, roundup_expiry_days },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/${restaurantSlug}/dashboard/billing`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }

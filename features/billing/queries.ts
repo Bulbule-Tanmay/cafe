@@ -18,9 +18,12 @@ interface DbPaymentRow {
   id: string;
   order_id: string;
   restaurant_id: string;
-  method: "cash" | "upi" | "other";
+  method: "cash" | "upi" | "wallet" | "other";
   amount: number | string;
   reference?: string | null;
+  amount_received?: number | string | null;
+  change_returned?: number | string | null;
+  roundup_credit?: number | string | null;
   created_at: string;
 }
 
@@ -42,6 +45,8 @@ interface DbOrderRow {
   payment_status: "unpaid" | "paid";
   bill_number?: string | null;
   public_token?: string | null;
+  roundup_credit?: number | string | null;
+  wallet_redeemed?: number | string | null;
   created_at: string;
   order_items?: DbOrderItemRow[];
   payments?: DbPaymentRow[];
@@ -101,6 +106,8 @@ export async function getActiveOrdersForBilling(
     payment_status: o.payment_status,
     bill_number: o.bill_number ?? null,
     public_token: o.public_token ?? null,
+    roundup_credit: o.roundup_credit != null ? Number(o.roundup_credit) : 0,
+    wallet_redeemed: o.wallet_redeemed != null ? Number(o.wallet_redeemed) : 0,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({
       id: i.id,
@@ -177,6 +184,8 @@ export async function getSettledBills(
     payment_status: o.payment_status,
     bill_number: o.bill_number ?? null,
     public_token: o.public_token ?? null,
+    roundup_credit: o.roundup_credit != null ? Number(o.roundup_credit) : 0,
+    wallet_redeemed: o.wallet_redeemed != null ? Number(o.wallet_redeemed) : 0,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({
       id: i.id,
@@ -193,6 +202,9 @@ export async function getSettledBills(
       method: p.method,
       amount: Number(p.amount),
       reference: p.reference ?? null,
+      amount_received: p.amount_received != null ? Number(p.amount_received) : null,
+      change_returned: p.change_returned != null ? Number(p.change_returned) : null,
+      roundup_credit: p.roundup_credit != null ? Number(p.roundup_credit) : null,
       created_at: p.created_at,
     })),
   }));

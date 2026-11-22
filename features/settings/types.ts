@@ -21,4 +21,8 @@ export interface RestaurantSettingsRecord {
   receipt_footer: string | null;
   max_discount_percent: number;
   plan_status: string;
+  roundup_enabled?: boolean;
+  roundup_max_inr?: number;
+  roundup_expiry_days?: number;
+  roundup_daily_limit_per_phone?: number;
 }

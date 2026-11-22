@@ -40,6 +40,10 @@ async function fetchRestaurantSettings(
     receipt_footer: restaurant.receipt_footer,
     max_discount_percent: Number(restaurant.max_discount_percent ?? 50.0),
     plan_status: restaurant.plan_status,
+    roundup_enabled: restaurant.roundup_enabled ?? false,
+    roundup_max_inr: Number(restaurant.roundup_max_inr ?? 9),
+    roundup_expiry_days: Number(restaurant.roundup_expiry_days ?? 90),
+    roundup_daily_limit_per_phone: Number(restaurant.roundup_daily_limit_per_phone ?? 30),
   };
 }
 

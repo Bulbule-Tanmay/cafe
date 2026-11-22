@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { formatINR, calculateBill } from "@/lib/money";
 import { ActiveBillableOrder, PaymentEntry, PrintableReceiptData } from "../types";
-import { settleBillAction } from "../actions";
+import { settleBillAction, getWalletBalanceAction } from "../actions";
+import { calculateRoundup, ROUNDUP_MAX_INR } from "@/lib/wallet";
+import { normalizeIndianPhone } from "@/lib/phone";
 import { UPIQRModal } from "./upi-qr-modal";
 import { ReceiptModal } from "./receipt-modal";
 import {
@@ -14,15 +16,14 @@ import {
   Search,
   Check,
   Printer,
-  ChevronRight,
   Clock,
-  Sparkles,
   Percent,
-  IndianRupee,
   AlertCircle,
   History,
   UtensilsCrossed,
-  RotateCcw,
+  Wallet,
+  Gift,
+  CheckCircle2,
 } from "lucide-react";
 
 interface BillingViewProps {
@@ -42,6 +43,8 @@ interface BillingViewProps {
     upi_id: string | null;
     receipt_header: string | null;
     receipt_footer: string | null;
+    roundup_enabled?: boolean;
+    roundup_max_inr?: number;
   };
   initialActiveOrders: ActiveBillableOrder[];
   initialSettledBills: ActiveBillableOrder[];
@@ -78,6 +81,16 @@ export function BillingView({
   const [splitCashAmount, setSplitCashAmount] = useState<number>(0);
   const [splitUpiAmount, setSplitUpiAmount] = useState<number>(0);
   const [upiReference, setUpiReference] = useState("");
+
+  // Customer phone & wallet rewards state
+  const [customerPhone, setCustomerPhone] = useState<string>("");
+  const [walletBalance, setWalletBalance] = useState<number>(0);
+  const [isLoadingWallet, setIsLoadingWallet] = useState<boolean>(false);
+  const [walletRedeemAmount, setWalletRedeemAmount] = useState<number>(0);
+
+  // Cash tender & round-up reward state
+  const [cashReceived, setCashReceived] = useState<number | string>("");
+  const [applyRoundupReward, setApplyRoundupReward] = useState<boolean>(true);
 
   // Modals state
   const [showUpiModal, setShowUpiModal] = useState(false);
@@ -117,14 +130,81 @@ export function BillingView({
     });
   }, [currentOrder, restaurant, discountType, discountValue, serviceChargePercent]);
 
-  // Adjust split payment amounts whenever bill grand total changes
-  useMemo(() => {
-    if (billBreakdown && paymentMode === "split") {
-      const half = Math.round(billBreakdown.grandTotal / 2);
-      setSplitCashAmount(half);
-      setSplitUpiAmount(billBreakdown.grandTotal - half);
+  // Net remaining due after wallet redemption
+  const netBillDue = useMemo(() => {
+    if (!billBreakdown) return 0;
+    return Math.max(0, billBreakdown.grandTotal - walletRedeemAmount);
+  }, [billBreakdown, walletRedeemAmount]);
+
+  // Synchronize customer phone and fetch wallet balance whenever selected order changes
+  useEffect(() => {
+    if (currentOrder) {
+      const initialPhone = currentOrder.customer_phone || "";
+      Promise.resolve().then(() => {
+        setCustomerPhone(initialPhone);
+        setWalletRedeemAmount(0);
+        setCashReceived("");
+        setApplyRoundupReward(true);
+      });
+
+      if (initialPhone) {
+        const norm = normalizeIndianPhone(initialPhone);
+        if (norm.isValid && norm.normalized) {
+          const validPhone = norm.normalized;
+          Promise.resolve().then(() => {
+            setIsLoadingWallet(true);
+            getWalletBalanceAction(restaurant.slug, validPhone)
+              .then((res) => {
+                if (res.success && res.data) {
+                  setWalletBalance(res.data.balance);
+                } else {
+                  setWalletBalance(0);
+                }
+              })
+              .catch(() => setWalletBalance(0))
+              .finally(() => setIsLoadingWallet(false));
+          });
+        } else {
+          Promise.resolve().then(() => setWalletBalance(0));
+        }
+      } else {
+        Promise.resolve().then(() => setWalletBalance(0));
+      }
     }
-  }, [billBreakdown?.grandTotal, paymentMode]);
+  }, [selectedOrderId, currentOrder, restaurant.slug]);
+
+  // Function to manually re-query wallet balance on phone change
+  const handleLookupWallet = async (phone: string) => {
+    const norm = normalizeIndianPhone(phone);
+    if (norm.isValid && norm.normalized) {
+      setIsLoadingWallet(true);
+      try {
+        const res = await getWalletBalanceAction(restaurant.slug, norm.normalized);
+        if (res.success && res.data) {
+          setWalletBalance(res.data.balance);
+        } else {
+          setWalletBalance(0);
+        }
+      } catch {
+        setWalletBalance(0);
+      } finally {
+        setIsLoadingWallet(false);
+      }
+    } else {
+      setWalletBalance(0);
+    }
+  };
+
+  // Adjust split payment amounts whenever bill grand total or wallet redemption changes
+  useEffect(() => {
+    if (paymentMode === "split") {
+      const half = Math.round(netBillDue / 2);
+      Promise.resolve().then(() => {
+        setSplitCashAmount(half);
+        setSplitUpiAmount(netBillDue - half);
+      });
+    }
+  }, [netBillDue, paymentMode]);
 
   // Filtered active orders list
   const filteredActiveOrders = useMemo(() => {
@@ -164,37 +244,91 @@ export function BillingView({
     setSettleError(null);
 
     // Prepare payments payload
-    let paymentsPayload: PaymentEntry[] = [];
-    if (paymentMode === "cash") {
-      paymentsPayload = [{ method: "cash", amount: billBreakdown.grandTotal }];
-    } else if (paymentMode === "upi") {
-      paymentsPayload = [
-        {
-          method: "upi",
-          amount: billBreakdown.grandTotal,
-          reference: upiReference || undefined,
-        },
-      ];
-    } else {
-      // Split payment
-      const totalSplit = splitCashAmount + splitUpiAmount;
-      if (Math.abs(totalSplit - billBreakdown.grandTotal) > 0.05) {
-        setIsSettling(false);
-        setSettleError(
-          `Split amounts (₹${totalSplit}) do not equal Grand Total (₹${billBreakdown.grandTotal})`
-        );
-        return;
-      }
+    const paymentsPayload: PaymentEntry[] = [];
 
-      if (splitCashAmount > 0) {
-        paymentsPayload.push({ method: "cash", amount: splitCashAmount });
-      }
-      if (splitUpiAmount > 0) {
+    // 1. If wallet rewards were redeemed
+    if (walletRedeemAmount > 0) {
+      paymentsPayload.push({
+        method: "wallet",
+        amount: walletRedeemAmount,
+      });
+    }
+
+    const netRemaining = Math.max(0, billBreakdown.grandTotal - walletRedeemAmount);
+
+    let effectiveRoundup = 0;
+    let effectiveChangeReturned = 0;
+
+    if (netRemaining > 0) {
+      if (paymentMode === "cash") {
+        const receivedNum = Number(cashReceived) || netRemaining;
+        if (receivedNum > netRemaining) {
+          const diff = receivedNum - netRemaining;
+          const roundupCalc = calculateRoundup(
+            netRemaining,
+            receivedNum,
+            restaurant.roundup_max_inr ?? ROUNDUP_MAX_INR
+          );
+          if (applyRoundupReward && customerPhone) {
+            effectiveRoundup = roundupCalc.eligibleRoundup;
+          }
+          effectiveChangeReturned = diff - effectiveRoundup;
+        }
+
+        paymentsPayload.push({
+          method: "cash",
+          amount: netRemaining,
+          amount_received: receivedNum > netRemaining ? receivedNum : undefined,
+          change_returned: effectiveChangeReturned > 0 ? effectiveChangeReturned : undefined,
+          roundup_credit: effectiveRoundup > 0 ? effectiveRoundup : undefined,
+        });
+      } else if (paymentMode === "upi") {
         paymentsPayload.push({
           method: "upi",
-          amount: splitUpiAmount,
+          amount: netRemaining,
           reference: upiReference || undefined,
         });
+      } else {
+        // Split payment
+        const totalSplit = splitCashAmount + splitUpiAmount;
+        if (Math.abs(totalSplit - netRemaining) > 0.05) {
+          setIsSettling(false);
+          setSettleError(
+            `Split amounts (₹${totalSplit}) do not equal Net Due (₹${netRemaining})`
+          );
+          return;
+        }
+
+        if (splitCashAmount > 0) {
+          const receivedNum = Number(cashReceived) || splitCashAmount;
+          if (receivedNum > splitCashAmount) {
+            const diff = receivedNum - splitCashAmount;
+            const roundupCalc = calculateRoundup(
+              splitCashAmount,
+              receivedNum,
+              restaurant.roundup_max_inr ?? ROUNDUP_MAX_INR
+            );
+            if (applyRoundupReward && customerPhone) {
+              effectiveRoundup = roundupCalc.eligibleRoundup;
+            }
+            effectiveChangeReturned = diff - effectiveRoundup;
+          }
+
+          paymentsPayload.push({
+            method: "cash",
+            amount: splitCashAmount,
+            amount_received: receivedNum > splitCashAmount ? receivedNum : undefined,
+            change_returned: effectiveChangeReturned > 0 ? effectiveChangeReturned : undefined,
+            roundup_credit: effectiveRoundup > 0 ? effectiveRoundup : undefined,
+          });
+        }
+        if (splitUpiAmount > 0) {
+          paymentsPayload.push({
+            method: "upi",
+            amount: splitUpiAmount,
+            reference: upiReference || undefined,
+          });
+        }
       }
     }
 
@@ -204,6 +338,10 @@ export function BillingView({
       discount_value: discountValue,
       service_charge_percent: serviceChargePercent,
       payments: paymentsPayload,
+      roundup_credit: effectiveRoundup,
+      amount_received: Number(cashReceived) || undefined,
+      customer_phone: customerPhone || undefined,
+      wallet_redeem_amount: walletRedeemAmount,
     });
 
     setIsSettling(false);
@@ -213,6 +351,8 @@ export function BillingView({
         ...currentOrder,
         bill_number: res.data.billNumber,
         grand_total: res.data.grandTotal,
+        roundup_credit: res.data.roundupCredit,
+        wallet_redeemed: walletRedeemAmount,
         payment_status: "paid",
         status: "completed",
       };
@@ -240,6 +380,8 @@ export function BillingView({
       setDiscountValue(0);
       setServiceChargePercent(0);
       setUpiReference("");
+      setWalletRedeemAmount(0);
+      setCashReceived("");
     } else {
       setSettleError(res.error || "Failed to settle bill.");
     }
@@ -264,6 +406,9 @@ export function BillingView({
       method: p.method,
       amount: p.amount,
       reference: p.reference || undefined,
+      amount_received: p.amount_received ?? undefined,
+      change_returned: p.change_returned ?? undefined,
+      roundup_credit: p.roundup_credit ?? undefined,
     }));
 
     setReceiptData({
@@ -551,6 +696,80 @@ export function BillingView({
                   )}
                 </div>
 
+                {/* Diner Phone & Loyalty Rewards */}
+                <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3] space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#1F1A17] flex items-center gap-1.5">
+                      <Wallet className="w-3.5 h-3.5 text-[#B8402A]" />
+                      Diner Mobile &amp; Rewards
+                    </span>
+                    {isLoadingWallet && (
+                      <span className="text-[10px] text-[#6F655C] animate-pulse">Checking balance...</span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCustomerPhone(val);
+                        if (val.replace(/\D/g, "").length >= 10) {
+                          handleLookupWallet(val);
+                        }
+                      }}
+                      onBlur={() => handleLookupWallet(customerPhone)}
+                      placeholder="10-digit mobile number..."
+                      className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-[#E7DFD3] bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleLookupWallet(customerPhone)}
+                      className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white border border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50 transition"
+                    >
+                      Check
+                    </button>
+                  </div>
+
+                  {/* Wallet Balance Display & Redemption */}
+                  {walletBalance > 0 && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex items-center justify-between text-xs animate-in fade-in">
+                      <div className="space-y-0.5">
+                        <span className="font-bold text-amber-900 flex items-center gap-1">
+                          <Gift className="w-3.5 h-3.5 text-amber-600" />
+                          Reward Balance: {formatINR(walletBalance)}
+                        </span>
+                        <p className="text-[10px] text-amber-700">
+                          {walletRedeemAmount > 0
+                            ? `₹${walletRedeemAmount} applied as reward payment`
+                            : "Can be applied towards this bill"}
+                        </p>
+                      </div>
+
+                      {walletRedeemAmount > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() => setWalletRedeemAmount(0)}
+                          className="px-2.5 py-1 text-[11px] font-bold rounded bg-white text-rose-700 border border-rose-200 hover:bg-rose-50"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setWalletRedeemAmount(Math.min(walletBalance, billBreakdown.grandTotal))
+                          }
+                          className="px-2.5 py-1 text-[11px] font-bold rounded bg-amber-600 text-white hover:bg-amber-700 shadow-xs"
+                        >
+                          Apply ₹{Math.min(walletBalance, billBreakdown.grandTotal)}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
                 {/* Authoritative Tax & Grand Total Breakdown */}
                 <div className="space-y-1.5 text-xs text-[#6F655C] border-t border-[#E7DFD3] pt-3">
                   <div className="flex justify-between">
@@ -598,124 +817,246 @@ export function BillingView({
                       {formatINR(billBreakdown.grandTotal)}
                     </span>
                   </div>
+
+                  {walletRedeemAmount > 0 && (
+                    <div className="pt-1.5 border-t border-dashed border-[#E7DFD3] space-y-1">
+                      <div className="flex justify-between text-amber-700 font-bold">
+                        <span>Rewards Redeemed</span>
+                        <span className="tabular-nums">-{formatINR(walletRedeemAmount)}</span>
+                      </div>
+                      <div className="flex justify-between items-baseline font-bold text-[#1F1A17]">
+                        <span className="text-xs uppercase tracking-wider">Net Amount Due</span>
+                        <span className="text-lg font-black text-emerald-700 font-display tabular-nums">
+                          {formatINR(netBillDue)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Payment Mode Selector */}
                 <div className="space-y-3 pt-2 border-t border-[#E7DFD3]">
                   <label className="text-xs font-bold text-[#1F1A17] block">
-                    Payment Method
+                    Payment Method {netBillDue === 0 ? "(Fully Paid by Rewards)" : ""}
                   </label>
 
-                  <div className="grid grid-cols-3 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMode("upi")}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
-                        paymentMode === "upi"
-                          ? "bg-purple-50 border-purple-400 text-purple-900 ring-2 ring-purple-200"
-                          : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
-                      }`}
-                    >
-                      <QrCode className="w-4 h-4 text-purple-700" />
-                      <span>100% UPI</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMode("cash")}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
-                        paymentMode === "cash"
-                          ? "bg-emerald-50 border-emerald-400 text-emerald-900 ring-2 ring-emerald-200"
-                          : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
-                      }`}
-                    >
-                      <Banknote className="w-4 h-4 text-emerald-700" />
-                      <span>100% Cash</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMode("split")}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
-                        paymentMode === "split"
-                          ? "bg-blue-50 border-blue-400 text-blue-900 ring-2 ring-blue-200"
-                          : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
-                      }`}
-                    >
-                      <CreditCard className="w-4 h-4 text-blue-700" />
-                      <span>Split Payment</span>
-                    </button>
-                  </div>
-
-                  {/* Split Inputs */}
-                  {paymentMode === "split" && (
-                    <div className="bg-[#FAF7F2] p-3 rounded-xl border border-[#E7DFD3] space-y-2">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
-                            Cash Portion (₹)
-                          </label>
-                          <input
-                            type="number"
-                            min="0"
-                            value={splitCashAmount}
-                            onChange={(e) => {
-                              const val = Number(e.target.value) || 0;
-                              setSplitCashAmount(val);
-                              setSplitUpiAmount(Math.max(billBreakdown.grandTotal - val, 0));
-                            }}
-                            className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
-                            UPI Portion (₹)
-                          </label>
-                          <input
-                            type="number"
-                            min="0"
-                            value={splitUpiAmount}
-                            onChange={(e) => {
-                              const val = Number(e.target.value) || 0;
-                              setSplitUpiAmount(val);
-                              setSplitCashAmount(Math.max(billBreakdown.grandTotal - val, 0));
-                            }}
-                            className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between text-[11px] font-bold text-[#6F655C] pt-1">
-                        <span>Total Allocated: ₹{splitCashAmount + splitUpiAmount}</span>
-                        <span
-                          className={
-                            splitCashAmount + splitUpiAmount === billBreakdown.grandTotal
-                              ? "text-emerald-700"
-                              : "text-rose-600"
-                          }
+                  {netBillDue === 0 ? (
+                    <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs flex items-center justify-between text-emerald-900 font-bold">
+                      <span className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        100% of bill covered by Diner Rewards!
+                      </span>
+                      <span className="font-mono text-sm">{formatINR(walletRedeemAmount)}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMode("upi")}
+                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                            paymentMode === "upi"
+                              ? "bg-purple-50 border-purple-400 text-purple-900 ring-2 ring-purple-200"
+                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                          }`}
                         >
-                          {splitCashAmount + splitUpiAmount === billBreakdown.grandTotal
-                            ? "✓ Fully Balanced"
-                            : `Diff: ₹${Math.abs(
-                                billBreakdown.grandTotal - (splitCashAmount + splitUpiAmount)
-                              )}`}
-                        </span>
-                      </div>
-                    </div>
-                  )}
+                          <QrCode className="w-4 h-4 text-purple-700" />
+                          <span>100% UPI</span>
+                        </button>
 
-                  {/* Optional UPI Ref */}
-                  {(paymentMode === "upi" || paymentMode === "split") && (
-                    <div>
-                      <input
-                        type="text"
-                        value={upiReference}
-                        onChange={(e) => setUpiReference(e.target.value)}
-                        placeholder="Optional UPI Reference / UTR Number..."
-                        className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
-                      />
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMode("cash")}
+                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                            paymentMode === "cash"
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 ring-2 ring-emerald-200"
+                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                          }`}
+                        >
+                          <Banknote className="w-4 h-4 text-emerald-700" />
+                          <span>100% Cash</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setPaymentMode("split")}
+                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                            paymentMode === "split"
+                              ? "bg-blue-50 border-blue-400 text-blue-900 ring-2 ring-blue-200"
+                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                          }`}
+                        >
+                          <CreditCard className="w-4 h-4 text-blue-700" />
+                          <span>Split Payment</span>
+                        </button>
+                      </div>
+
+                      {/* Split Inputs */}
+                      {paymentMode === "split" && (
+                        <div className="bg-[#FAF7F2] p-3 rounded-xl border border-[#E7DFD3] space-y-2">
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
+                                Cash Portion (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={splitCashAmount}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  setSplitCashAmount(val);
+                                  setSplitUpiAmount(Math.max(netBillDue - val, 0));
+                                }}
+                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
+                                UPI Portion (₹)
+                              </label>
+                              <input
+                                type="number"
+                                min="0"
+                                value={splitUpiAmount}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value) || 0;
+                                  setSplitUpiAmount(val);
+                                  setSplitCashAmount(Math.max(netBillDue - val, 0));
+                                }}
+                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex justify-between text-[11px] font-bold text-[#6F655C] pt-1">
+                            <span>Total Allocated: ₹{splitCashAmount + splitUpiAmount}</span>
+                            <span
+                              className={
+                                splitCashAmount + splitUpiAmount === netBillDue
+                                  ? "text-emerald-700"
+                                  : "text-rose-600"
+                              }
+                            >
+                              {splitCashAmount + splitUpiAmount === netBillDue
+                                ? "✓ Fully Balanced"
+                                : `Diff: ₹${Math.abs(netBillDue - (splitCashAmount + splitUpiAmount))}`}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Cash Tender & Round-Up Calculation */}
+                      {(paymentMode === "cash" || (paymentMode === "split" && splitCashAmount > 0)) && (() => {
+                        const activeCashDue = paymentMode === "cash" ? netBillDue : splitCashAmount;
+                        const recNum = Number(cashReceived) || 0;
+                        const diff = Math.max(0, recNum - activeCashDue);
+                        const rCalc = calculateRoundup(
+                          activeCashDue,
+                          recNum,
+                          restaurant.roundup_max_inr ?? ROUNDUP_MAX_INR
+                        );
+                        const eligRoundup = rCalc.eligibleRoundup;
+                        const isRoundupActive = applyRoundupReward && Boolean(customerPhone) && eligRoundup > 0;
+                        const actualRoundup = isRoundupActive ? eligRoundup : 0;
+                        const changeBack = Math.max(0, diff - actualRoundup);
+
+                        const quickNotes = [
+                          activeCashDue,
+                          Math.ceil(activeCashDue / 100) * 100,
+                          Math.ceil(activeCashDue / 500) * 500,
+                        ].filter((n, idx, arr) => n >= activeCashDue && arr.indexOf(n) === idx);
+
+                        return (
+                          <div className="bg-[#FAF7F2] p-3.5 rounded-xl border border-[#E7DFD3] space-y-3">
+                            <div className="flex items-center justify-between">
+                              <label className="text-[11px] font-bold text-[#1F1A17] flex items-center gap-1.5">
+                                <Banknote className="w-3.5 h-3.5 text-emerald-700" />
+                                Cash Tendered
+                              </label>
+                              <div className="flex items-center gap-1">
+                                {quickNotes.map((note) => (
+                                  <button
+                                    key={note}
+                                    type="button"
+                                    onClick={() => setCashReceived(note)}
+                                    className="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50 transition"
+                                  >
+                                    ₹{note}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            <input
+                              type="number"
+                              min={activeCashDue}
+                              value={cashReceived}
+                              onChange={(e) => setCashReceived(e.target.value)}
+                              placeholder={`Enter cash handed (₹${activeCashDue})...`}
+                              className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold font-mono focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                            />
+
+                            {recNum > activeCashDue && (
+                              <div className="space-y-2 pt-1 border-t border-[#E7DFD3]">
+                                <div className="flex justify-between text-xs font-semibold text-[#1F1A17]">
+                                  <span>Gross Change:</span>
+                                  <span className="font-mono font-bold">{formatINR(diff)}</span>
+                                </div>
+
+                                {restaurant.roundup_enabled !== false && eligRoundup > 0 && (
+                                  <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 space-y-1.5">
+                                    <label className="flex items-start gap-2 cursor-pointer">
+                                      <input
+                                        type="checkbox"
+                                        checked={applyRoundupReward}
+                                        onChange={(e) => setApplyRoundupReward(e.target.checked)}
+                                        className="mt-0.5 rounded border-amber-300 text-[#B8402A] focus:ring-[#B8402A]"
+                                      />
+                                      <div className="text-xs">
+                                        <span className="font-bold text-amber-900 block">
+                                          ✨ Voluntary Round-Up: Add ₹{eligRoundup} to diner rewards
+                                        </span>
+                                        <span className="text-[10px] text-amber-700 block">
+                                          Max ₹{restaurant.roundup_max_inr ?? ROUNDUP_MAX_INR} cap per purchase. Credited towards customer&apos;s next visit.
+                                        </span>
+                                      </div>
+                                    </label>
+
+                                    {!customerPhone && (
+                                      <p className="text-[10px] text-rose-600 font-semibold pl-5">
+                                        ⚠️ Enter customer&apos;s 10-digit mobile number above to credit rewards.
+                                      </p>
+                                    )}
+                                  </div>
+                                )}
+
+                                <div className="flex justify-between items-baseline pt-1 text-xs font-bold text-[#1F1A17]">
+                                  <span>Cash Change to Return:</span>
+                                  <span className="text-sm font-black text-emerald-700 font-mono">
+                                    {formatINR(changeBack)}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {/* Optional UPI Ref */}
+                      {(paymentMode === "upi" || paymentMode === "split") && (
+                        <div>
+                          <input
+                            type="text"
+                            value={upiReference}
+                            onChange={(e) => setUpiReference(e.target.value)}
+                            placeholder="Optional UPI Reference / UTR Number..."
+                            className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                          />
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
 
@@ -750,6 +1091,8 @@ export function BillingView({
                     <span>
                       {isSettling
                         ? "Settling Bill..."
+                        : walletRedeemAmount >= billBreakdown.grandTotal
+                        ? `Settle via Rewards (${formatINR(billBreakdown.grandTotal)})`
                         : `Settle & Print (${formatINR(billBreakdown.grandTotal)})`}
                     </span>
                   </button>
@@ -815,6 +1158,11 @@ export function BillingView({
                     <tr key={bill.id} className="hover:bg-[#FAF7F2]/50 transition">
                       <td className="py-3 px-3 font-mono font-bold text-[#1F1A17]">
                         {bill.bill_number}
+                        {Number(bill.roundup_credit || 0) > 0 && (
+                          <span className="block text-[10px] text-amber-700 font-sans font-semibold">
+                            ✨ +₹{bill.roundup_credit} reward
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-3 font-semibold text-[#1F1A17]">
                         {bill.table_label}
@@ -834,6 +1182,8 @@ export function BillingView({
                                 className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
                                   p.method === "cash"
                                     ? "bg-emerald-50 text-emerald-800"
+                                    : p.method === "wallet"
+                                    ? "bg-amber-100 text-amber-900"
                                     : "bg-purple-50 text-purple-800"
                                 }`}
                               >

@@ -32,6 +32,8 @@ export default async function PublicBillReceiptPage({
       discount_total,
       round_off,
       grand_total,
+      roundup_credit,
+      wallet_redeemed,
       customer_name,
       created_at,
       accepted_at,
@@ -61,6 +63,9 @@ export default async function PublicBillReceiptPage({
         id,
         method,
         amount,
+        amount_received,
+        change_returned,
+        roundup_credit,
         created_at
       )
     `)

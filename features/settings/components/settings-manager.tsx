@@ -8,7 +8,14 @@ import {
   updatePaymentSettingsAction,
   updateReceiptSettingsAction,
   updateOperationsSettingsAction,
+  updateRoundupRewardSettingsAction,
 } from "../actions";
+import {
+  getWalletLiabilityReportAction,
+  exportWalletLedgerCsvAction,
+} from "@/features/billing/actions";
+import type { WalletLiabilityReport } from "@/features/billing/types";
+import { formatINR } from "@/lib/money";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +29,11 @@ import {
   AlertTriangle,
   Loader2,
   Save,
+  Coins,
+  Download,
+  RefreshCw,
+  Gift,
+  ShieldCheck,
 } from "lucide-react";
 
 interface SettingsManagerProps {
@@ -30,7 +42,7 @@ interface SettingsManagerProps {
 
 export function SettingsManager({ settings }: SettingsManagerProps) {
   const [activeTab, setActiveTab] = useState<
-    "profile" | "tax" | "payments" | "receipts" | "operations"
+    "profile" | "tax" | "payments" | "receipts" | "operations" | "rewards"
   >("profile");
 
   const [saving, setSaving] = useState(false);
@@ -59,6 +71,17 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
   const [receiptHeader, setReceiptHeader] = useState(settings.receipt_header || "");
   const [receiptFooter, setReceiptFooter] = useState(settings.receipt_footer || "");
   const [maxDiscount, setMaxDiscount] = useState(settings.max_discount_percent ?? 50);
+
+  // Round-Up Rewards state
+  const [roundupEnabled, setRoundupEnabled] = useState(settings.roundup_enabled ?? false);
+  const [roundupMaxInr, setRoundupMaxInr] = useState(settings.roundup_max_inr ?? 9);
+  const [roundupExpiryDays, setRoundupExpiryDays] = useState(settings.roundup_expiry_days ?? 90);
+  const [roundupDailyLimit, setRoundupDailyLimit] = useState(
+    settings.roundup_daily_limit_per_phone ?? 30
+  );
+  const [liabilityReport, setLiabilityReport] = useState<WalletLiabilityReport | null>(null);
+  const [loadingLiability, setLoadingLiability] = useState(false);
+  const [exportingCsv, setExportingCsv] = useState(false);
 
   // Operations state
   const [orderMode, setOrderMode] = useState<"manual" | "auto">(
@@ -176,6 +199,63 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
     }
   };
 
+  // Round-Up Rewards Save
+  const handleSaveRewards = async (e: React.FormEvent) => {
+    e.preventDefault();
+    clearMessages();
+    setSaving(true);
+    const res = await updateRoundupRewardSettingsAction(settings.slug, {
+      roundup_enabled: roundupEnabled,
+      roundup_max_inr: Number(roundupMaxInr),
+      roundup_expiry_days: Number(roundupExpiryDays),
+      roundup_daily_limit_per_phone: Number(roundupDailyLimit),
+    });
+    setSaving(false);
+    if (res.success) {
+      setSuccessMsg("Round-up rewards configuration saved.");
+    } else {
+      setErrorMsg(res.error || "Failed to update round-up reward settings.");
+    }
+  };
+
+  // Fetch Wallet Liability
+  const fetchLiability = async () => {
+    setLoadingLiability(true);
+    try {
+      const res = await getWalletLiabilityReportAction(settings.slug);
+      if (res.success && res.data) {
+        setLiabilityReport(res.data);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingLiability(false);
+    }
+  };
+
+  // Export CSV
+  const handleExportCsv = async () => {
+    setExportingCsv(true);
+    try {
+      const res = await exportWalletLedgerCsvAction(settings.slug);
+      if (res.success && res.data) {
+        const blob = new Blob([res.data.csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = res.data.filename;
+        link.click();
+        URL.revokeObjectURL(url);
+      } else {
+        setErrorMsg(res.error || "Failed to export ledger.");
+      }
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Export failed.");
+    } finally {
+      setExportingCsv(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Notifications */}
@@ -263,6 +343,21 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
         >
           <Clock className="w-4 h-4" />
           <span>Store Operations</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab("rewards");
+            clearMessages();
+            fetchLiability();
+          }}
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "rewards"
+              ? "bg-primary text-white"
+              : "bg-surface hover:bg-bg text-muted border border-line"
+            }`}
+        >
+          <Coins className="w-4 h-4" />
+          <span>Round-Up Rewards</span>
         </button>
       </div>
 
@@ -703,6 +798,219 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
             </form>
           </CardContent>
         </Card>
+      )}
+
+      {/* Tab 6: Round-Up Rewards (Max ₹9) */}
+      {activeTab === "rewards" && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <CardHeader className="p-0 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Coins className="w-5 h-5 text-amber-600" />
+                    Round-Up Rewards Program (Max ₹9)
+                  </CardTitle>
+                  <CardDescription>
+                    Turn loose change into diner loyalty. Customers voluntarily round up cash
+                    purchases by up to ₹9, credited to their phone number for subsequent visits.
+                  </CardDescription>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 shrink-0">
+                  <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                  Statutory Max ₹9 Cap
+                </span>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0 pt-4 border-t border-line/60">
+              <form onSubmit={handleSaveRewards} className="space-y-4">
+                <div className="flex items-center justify-between p-3.5 bg-surface rounded-[8px] border border-line">
+                  <div>
+                    <label className="text-xs font-semibold text-ink block">
+                      Enable Voluntary Cash Round-Up Rewards
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      When enabled, POS counter billing prompts cashiers with voluntary change
+                      round-up option (max ₹9) when cash received exceeds bill total.
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={roundupEnabled}
+                    onChange={(e) => setRoundupEnabled(e.target.checked)}
+                    disabled={saving}
+                    className="w-4 h-4 accent-primary cursor-pointer"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-ink">
+                      Maximum Round-Up Cap (₹)
+                    </label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={9}
+                      value={roundupMaxInr}
+                      onChange={(e) => {
+                        const val = Math.min(Math.max(Number(e.target.value) || 1, 1), 9);
+                        setRoundupMaxInr(val);
+                      }}
+                      disabled={saving || !roundupEnabled}
+                    />
+                    <p className="text-[10px] text-muted">
+                      Platform hard limit: ₹9.00 max per transaction.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-ink">
+                      Reward Expiry Period (Days)
+                    </label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={365}
+                      value={roundupExpiryDays}
+                      onChange={(e) => setRoundupExpiryDays(Number(e.target.value) || 90)}
+                      disabled={saving || !roundupEnabled}
+                    />
+                    <p className="text-[10px] text-muted">
+                      Unredeemed balance auto-expires via automated cron (1–365 days).
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-ink">
+                      Daily Cap Per Phone (₹)
+                    </label>
+                    <Input
+                      type="number"
+                      min={5}
+                      max={100}
+                      value={roundupDailyLimit}
+                      onChange={(e) => setRoundupDailyLimit(Number(e.target.value) || 30)}
+                      disabled={saving || !roundupEnabled}
+                    />
+                    <p className="text-[10px] text-muted">
+                      Anti-abuse daily limit for credits to a single phone (₹5–₹100).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <Button type="submit" disabled={saving}>
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        Saving Rewards Config...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-1.5" />
+                        Save Reward Rules
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Wallet Liability & Ledger Audit Panel */}
+          <Card className="p-6">
+            <CardHeader className="p-0 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Gift className="w-4 h-4 text-primary" />
+                    Wallet Liability &amp; Audit Ledger
+                  </CardTitle>
+                  <CardDescription>
+                    Track outstanding store liability, customer redemptions, and export append-only
+                    tamper-evident accounting records.
+                  </CardDescription>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={fetchLiability}
+                    disabled={loadingLiability}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-surface border border-line text-ink hover:bg-bg transition disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingLiability ? "animate-spin" : ""}`} />
+                    <span>Refresh</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    disabled={exportingCsv}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[8px] bg-primary text-white hover:bg-primary/90 transition shadow-xs disabled:opacity-50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{exportingCsv ? "Exporting..." : "Export CSV"}</span>
+                  </button>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0 pt-4 border-t border-line/60">
+              {liabilityReport ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  <div className="p-3.5 bg-amber-50/60 border border-amber-200/80 rounded-[8px] space-y-1">
+                    <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider block">
+                      Active Liability
+                    </span>
+                    <span className="text-lg font-black text-amber-950 font-display">
+                      {formatINR(liabilityReport.total_liability)}
+                    </span>
+                    <span className="text-[10px] text-amber-700 block">
+                      Across {liabilityReport.active_wallets} customer wallets
+                    </span>
+                  </div>
+
+                  <div className="p-3.5 bg-emerald-50/60 border border-emerald-200/80 rounded-[8px] space-y-1">
+                    <span className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider block">
+                      Total Redeemed
+                    </span>
+                    <span className="text-lg font-black text-emerald-950 font-display">
+                      {formatINR(liabilityReport.total_redeemed)}
+                    </span>
+                    <span className="text-[10px] text-emerald-700 block">Used on bills</span>
+                  </div>
+
+                  <div className="p-3.5 bg-blue-50/60 border border-blue-200/80 rounded-[8px] space-y-1">
+                    <span className="text-[11px] font-semibold text-blue-800 uppercase tracking-wider block">
+                      Total Credited
+                    </span>
+                    <span className="text-lg font-black text-blue-950 font-display">
+                      {formatINR(liabilityReport.total_issued)}
+                    </span>
+                    <span className="text-[10px] text-blue-700 block">Voluntary change</span>
+                  </div>
+
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-[8px] space-y-1">
+                    <span className="text-[11px] font-semibold text-slate-700 uppercase tracking-wider block">
+                      Expired Balance
+                    </span>
+                    <span className="text-lg font-black text-slate-900 font-display">
+                      {formatINR(liabilityReport.total_expired)}
+                    </span>
+                    <span className="text-[10px] text-slate-500 block">Past {roundupExpiryDays} days</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 bg-surface rounded-[8px] border border-line text-center text-xs text-muted flex items-center justify-center gap-2">
+                  <span>Click &quot;Refresh&quot; to load live wallet liability metrics.</span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       )}
     </div>
   );

@@ -353,13 +353,30 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
           <div className="space-y-0.5 text-[10px]">
             <span className="font-bold block">Payment Breakdown:</span>
             {payments.map((p, idx) => (
-              <div key={idx} className="flex justify-between text-slate-700">
-                <span className="uppercase">{p.method}</span>
-                <span className="tabular-nums font-semibold">
-                  {formatINR(p.amount)}
-                </span>
+              <div key={idx} className="space-y-0.5">
+                <div className="flex justify-between text-slate-700">
+                  <span className="uppercase">
+                    {p.method === "wallet" ? "🎁 REWARD REDEEMED" : p.method}
+                  </span>
+                  <span className="tabular-nums font-semibold">
+                    {formatINR(p.amount)}
+                  </span>
+                </div>
+                {p.amount_received != null && Number(p.amount_received) > Number(p.amount) && (
+                  <div className="flex justify-between text-[9px] text-slate-500 pl-2">
+                    <span>Tendered: {formatINR(Number(p.amount_received))}</span>
+                    <span>Change: {formatINR(Number(p.change_returned || 0))}</span>
+                  </div>
+                )}
               </div>
             ))}
+
+            {Number(order.roundup_credit || 0) > 0 && (
+              <div className="pt-1 mt-1 border-t border-dotted border-slate-300 text-slate-800 flex justify-between font-bold">
+                <span>✨ REWARD ADDED:</span>
+                <span>+{formatINR(Number(order.roundup_credit))}</span>
+              </div>
+            )}
           </div>
 
           <div className="border-t border-dashed border-slate-400 my-1.5" />

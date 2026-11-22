@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { formatINR } from "@/lib/money";
-import { Printer, CheckCircle2, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Printer, CheckCircle2, AlertTriangle } from "lucide-react";
 
 interface OrderItemRow {
   id: string;
@@ -20,6 +20,9 @@ interface PaymentRow {
   id: string;
   method: string;
   amount: number;
+  amount_received?: number | null;
+  change_returned?: number | null;
+  roundup_credit?: number | null;
   created_at: string;
 }
 
@@ -34,6 +37,8 @@ interface PublicReceiptClientViewProps {
     discount_total: number;
     round_off: number;
     grand_total: number;
+    roundup_credit?: number | null;
+    wallet_redeemed?: number | null;
     created_at: string;
   };
   restaurant: {
@@ -254,14 +259,36 @@ export function PublicReceiptClientView({
           </div>
         </div>
 
+        {/* Voluntary Round-up Rewards Celebration Badge */}
+        {Number(order.roundup_credit || 0) > 0 && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center space-y-0.5">
+            <p className="text-xs font-bold text-amber-900">
+              ✨ ₹{Number(order.roundup_credit).toFixed(2)} Credited to Your Rewards!
+            </p>
+            <p className="text-[10px] text-amber-700">
+              Voluntary change round-up saved for your next visit at this cafe.
+            </p>
+          </div>
+        )}
+
         {/* Payments Section */}
         {payments.length > 0 && (
-          <div className="pt-2 border-t border-dashed border-[#D5CABE] space-y-1 text-xs">
+          <div className="pt-2 border-t border-dashed border-[#D5CABE] space-y-1.5 text-xs">
             <span className="text-muted text-[11px] font-semibold">Payment Details:</span>
             {payments.map((p) => (
-              <div key={p.id} className="flex justify-between text-ink text-[11px]">
-                <span className="capitalize">{p.method} Settlement</span>
-                <span className="tabular-nums font-mono font-medium">{formatINR(Number(p.amount))}</span>
+              <div key={p.id} className="text-ink text-[11px] space-y-0.5">
+                <div className="flex justify-between">
+                  <span className="capitalize font-medium">
+                    {p.method === "wallet" ? "🎁 Cryemic Rewards Redeemed" : `${p.method} Settlement`}
+                  </span>
+                  <span className="tabular-nums font-mono font-bold">{formatINR(Number(p.amount))}</span>
+                </div>
+                {p.amount_received != null && Number(p.amount_received) > Number(p.amount) && (
+                  <div className="text-[10px] text-muted pl-2 flex justify-between">
+                    <span>Cash Tendered: {formatINR(Number(p.amount_received))}</span>
+                    <span>Change Returned: {formatINR(Number(p.change_returned || 0))}</span>
+                  </div>
+                )}
               </div>
             ))}
           </div>

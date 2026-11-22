@@ -70,8 +70,26 @@ export const OperationsSettingsSchema = z.object({
   opening_hours: z.record(z.string(), z.string()),
 });
 
+export const RoundupRewardSettingsSchema = z.object({
+  roundup_enabled: z.boolean(),
+  roundup_max_inr: z.coerce
+    .number()
+    .min(1, "Minimum round-up cap is ₹1")
+    .max(9, "Round-up cap cannot exceed ₹9"),
+  roundup_expiry_days: z.coerce
+    .number()
+    .int()
+    .min(1, "Expiry must be at least 1 day")
+    .max(365, "Expiry cannot exceed 365 days"),
+  roundup_daily_limit_per_phone: z.coerce
+    .number()
+    .min(5, "Daily limit must be at least ₹5")
+    .max(100, "Daily limit cannot exceed ₹100"),
+});
+
 export type ProfileSettingsInput = z.infer<typeof ProfileSettingsSchema>;
 export type BillingTaxSettingsInput = z.infer<typeof BillingTaxSettingsSchema>;
 export type PaymentSettingsInput = z.infer<typeof PaymentSettingsSchema>;
 export type ReceiptSettingsInput = z.infer<typeof ReceiptSettingsSchema>;
 export type OperationsSettingsInput = z.infer<typeof OperationsSettingsSchema>;
+export type RoundupRewardSettingsInput = z.infer<typeof RoundupRewardSettingsSchema>;

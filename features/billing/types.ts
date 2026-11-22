@@ -1,11 +1,14 @@
 import { BillBreakdown } from "@/lib/money";
 
-export type PaymentMethod = "cash" | "upi" | "other";
+export type PaymentMethod = "cash" | "upi" | "wallet" | "other";
 
 export interface PaymentEntry {
   method: PaymentMethod;
   amount: number;
   reference?: string;
+  amount_received?: number;
+  change_returned?: number;
+  roundup_credit?: number;
 }
 
 export interface BillPaymentRecord {
@@ -15,6 +18,9 @@ export interface BillPaymentRecord {
   method: PaymentMethod;
   amount: number;
   reference: string | null;
+  amount_received?: number | null;
+  change_returned?: number | null;
+  roundup_credit?: number | null;
   created_at: string;
 }
 
@@ -49,6 +55,8 @@ export interface ActiveBillableOrder {
   payment_status: "unpaid" | "paid";
   bill_number: string | null;
   public_token?: string | null;
+  roundup_credit?: number;
+  wallet_redeemed?: number;
   created_at: string;
   items: OrderBillingItem[];
   payments?: BillPaymentRecord[];
@@ -70,4 +78,37 @@ export interface PrintableReceiptData {
   billBreakdown: BillBreakdown;
   payments: PaymentEntry[];
   cashierName?: string;
+}
+
+export interface WalletAccount {
+  id: string;
+  restaurant_id: string;
+  customer_id: string;
+  balance: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WalletTransaction {
+  id: string;
+  restaurant_id: string;
+  wallet_id: string;
+  customer_id: string;
+  order_id: string | null;
+  type: "roundup_credit" | "redeem" | "expiry" | "adjustment";
+  amount: number;
+  balance_after: number;
+  expires_at: string | null;
+  created_by: string | null;
+  idempotency_key: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface WalletLiabilityReport {
+  total_liability: number;
+  active_wallets: number;
+  total_issued: number;
+  total_redeemed: number;
+  total_expired: number;
 }

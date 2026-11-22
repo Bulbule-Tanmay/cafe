@@ -37,6 +37,8 @@ export default async function BillingPage({
         upi_id: restaurant.upi_id ?? null,
         receipt_header: restaurant.receipt_header ?? null,
         receipt_footer: restaurant.receipt_footer ?? null,
+        roundup_enabled: Boolean(restaurant.roundup_enabled),
+        roundup_max_inr: Number(restaurant.roundup_max_inr ?? 9),
       }}
       initialActiveOrders={activeOrders}
       initialSettledBills={settledBills}
