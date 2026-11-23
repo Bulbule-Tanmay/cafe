@@ -10,13 +10,16 @@ import {
   ReceiptSettingsSchema,
   OperationsSettingsSchema,
   RoundupRewardSettingsSchema,
+  TakeawayDiscoverySettingsSchema,
   type ProfileSettingsInput,
   type BillingTaxSettingsInput,
   type PaymentSettingsInput,
   type ReceiptSettingsInput,
   type OperationsSettingsInput,
   type RoundupRewardSettingsInput,
+  type TakeawayDiscoverySettingsInput,
 } from "./validations";
+import { geocodeAddressNominatim } from "@/lib/geo";
 
 /**
  * Updates restaurant profile and physical address.
@@ -311,3 +314,120 @@ export async function updateRoundupRewardSettingsAction(
     return { success: true };
   });
 }
+
+/**
+ * Updates takeaway order acceptance, prep time, and public directory listing.
+ * Role required: owner, manager
+ */
+export async function updateTakeawayDiscoverySettingsAction(
+  restaurantSlug: string,
+  input: TakeawayDiscoverySettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const parsed = TakeawayDiscoverySettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { is_listed, accepts_takeaway, takeaway_prep_min, lat, lng } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        is_listed,
+        accepts_takeaway,
+        takeaway_prep_min,
+        lat: lat ?? null,
+        lng: lng ?? null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
+      action: "settings.takeaway_discovery_updated",
+      entity: "restaurants",
+      entityId: restaurant.id,
+      meta: { is_listed, accepts_takeaway, takeaway_prep_min, lat, lng },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/explore`);
+    if (restaurant.city) {
+      revalidatePath(`/explore/${restaurant.city.toLowerCase()}`);
+    }
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    return { success: true };
+  });
+}
+
+/**
+ * Geocodes the restaurant's stored physical address via OpenStreetMap Nominatim.
+ * Strictly respects 1 request/second and caches results.
+ * Role required: owner, manager
+ */
+export async function geocodeRestaurantAddressAction(
+  restaurantSlug: string
+): Promise<ActionResult<{ lat: number; lng: number; displayName: string }>> {
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const { data: current, error: fetchErr } = await supabase
+      .from("restaurants")
+      .select("address, city, state, pincode")
+      .eq("id", restaurant.id)
+      .single();
+
+    if (fetchErr || !current) {
+      return { success: false, error: "Failed to load restaurant address details." };
+    }
+
+    const geocoded = await geocodeAddressNominatim({
+      address: current.address,
+      city: current.city,
+      state: current.state,
+      pincode: current.pincode,
+    });
+
+    if (!geocoded) {
+      return {
+        success: false,
+        error:
+          "Could not locate address coordinates. Please ensure address and city/pincode are accurate, or enter coordinates manually.",
+      };
+    }
+
+    const { error: updateErr } = await supabase
+      .from("restaurants")
+      .update({
+        lat: geocoded.lat,
+        lng: geocoded.lng,
+        geo_verified_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (updateErr) {
+      return { success: false, error: updateErr.message };
+    }
+
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
+      action: "settings.address_geocoded",
+      entity: "restaurants",
+      entityId: restaurant.id,
+      meta: { lat: geocoded.lat, lng: geocoded.lng, displayName: geocoded.displayName },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/explore`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    return { success: true, data: geocoded };
+  });
+}
+

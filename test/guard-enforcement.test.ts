@@ -25,6 +25,9 @@ const PUBLIC_ACTION_ALLOWLIST = new Set([
   "signupAction",
   "resetPasswordAction",
   "exitImpersonationAction",
+  // Public discovery actions
+  "searchNearbyCafesAction",
+  "joinCityWaitlistAction",
 ]);
 
 const featuresDir = path.resolve(__dirname, "../features");

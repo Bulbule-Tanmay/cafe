@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { ExploreClient } from "./explore-client";
+import { headers } from "next/headers";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getNearbyCafes } from "@/features/discovery/queries";
+import { ExploreFeed } from "@/features/discovery/components/explore-feed";
+import { extractVercelGeoHeaders } from "@/lib/geo";
+
+import { NearbyCafe } from "@/features/discovery/types";
 
 export const metadata: Metadata = {
-  title: "Cryemic Diner — Explore Artisan Cafes & Direct QR Ordering",
+  title: "Explore Nearby Cafes for Takeaway | Cryemic",
   description:
-    "Discover local artisan cafes, order directly from your table with zero markup, and receive instant lock-screen kitchen updates.",
-  openGraph: {
-    title: "Cryemic Diner — Explore Artisan Cafes & Direct QR Ordering",
-    description:
-      "0% platform markup, direct table QR ordering, and real-time kitchen updates across artisan cafes.",
+    "Discover nearest independent cafes, order takeaway ahead, and skip the line with 0% platform commission on Cryemic.",
+  // Personalized GPS / IP nearby feed is explicitly noindex as per Cryemic discovery requirements
+  robots: {
+    index: false,
+    follow: true,
   },
 };
 
@@ -30,41 +35,54 @@ export interface CafeDiscoveryItem {
   takeaway_prep_min: number;
 }
 
-const FALLBACK_CAFES: CafeDiscoveryItem[] = [
-  {
-    id: "d1eef100-0000-0000-0000-000000000001",
-    name: "Cafe Mocha",
-    slug: "cafe-mocha",
-    logo_url: null,
-    cover_url: null,
-    cuisine: ["Artisanal Coffee", "Gourmet Sandwiches", "Fresh Bakes", "Breakfast"],
-    city: "Bengaluru",
-    area: "Indiranagar",
-    lat: 12.9716,
-    lng: 77.6412,
-    open_now: true,
-    accepting_orders: true,
-    accepts_takeaway: true,
-    takeaway_prep_min: 15,
-  },
-];
-
 export default async function ExplorePage() {
-  let cafes: CafeDiscoveryItem[] = FALLBACK_CAFES;
+  const reqHeaders = await headers();
+  const vercelGeo = extractVercelGeoHeaders(reqHeaders);
+
+  const initialCity = vercelGeo.city || "Pune";
+  const initialCoordinates =
+    vercelGeo.lat && vercelGeo.lng
+      ? { lat: vercelGeo.lat, lng: vercelGeo.lng }
+      : undefined;
+
+  let cafes: NearbyCafe[] = [];
 
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("public_cafe_discovery")
-      .select("id, name, slug, logo_url, cover_url, cuisine, city, area, lat, lng, open_now, accepting_orders, accepts_takeaway, takeaway_prep_min")
-      .limit(30);
-
-    if (!error && data && data.length > 0) {
-      cafes = data as CafeDiscoveryItem[];
-    }
+    const discovery = await getNearbyCafes({
+      city: initialCity,
+      lat: initialCoordinates?.lat,
+      lng: initialCoordinates?.lng,
+      radiusKm: 15,
+      limit: 30,
+    });
+    cafes = discovery.cafes;
   } catch {
-    // Graceful fallback to seeded flagship cafes
+    // Resilient fallback querying public_cafe_discovery view
+    try {
+      const supabase = createAdminClient();
+      const { data } = await supabase
+        .from("public_cafe_discovery")
+        .select("id, name, slug, logo_url, cover_url, cuisine, city, area, lat, lng, open_now, accepting_orders, accepts_takeaway, takeaway_prep_min")
+        .limit(30);
+      if (data) {
+        cafes = data.map((d: Record<string, unknown>) => ({
+          ...d,
+          distance_km: null,
+          is_open: Boolean(d.open_now),
+          active_offer_tag: null,
+        })) as unknown as typeof cafes;
+      }
+    } catch {
+      // Seeded fallback
+    }
   }
 
-  return <ExploreClient initialCafes={cafes} />;
+  return (
+    <ExploreFeed
+      initialCafes={cafes}
+      initialCity={initialCity}
+      initialCoordinates={initialCoordinates}
+      serverVercelCity={vercelGeo.city}
+    />
+  );
 }

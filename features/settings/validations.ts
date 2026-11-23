@@ -87,9 +87,22 @@ export const RoundupRewardSettingsSchema = z.object({
     .max(100, "Daily limit cannot exceed ₹100"),
 });
 
+export const TakeawayDiscoverySettingsSchema = z.object({
+  is_listed: z.boolean(),
+  accepts_takeaway: z.boolean(),
+  takeaway_prep_min: z.coerce
+    .number()
+    .int()
+    .min(5, "Prep time must be at least 5 minutes")
+    .max(120, "Prep time cannot exceed 120 minutes"),
+  lat: z.coerce.number().min(-90).max(90).nullable().optional(),
+  lng: z.coerce.number().min(-180).max(180).nullable().optional(),
+});
+
 export type ProfileSettingsInput = z.infer<typeof ProfileSettingsSchema>;
 export type BillingTaxSettingsInput = z.infer<typeof BillingTaxSettingsSchema>;
 export type PaymentSettingsInput = z.infer<typeof PaymentSettingsSchema>;
 export type ReceiptSettingsInput = z.infer<typeof ReceiptSettingsSchema>;
 export type OperationsSettingsInput = z.infer<typeof OperationsSettingsSchema>;
 export type RoundupRewardSettingsInput = z.infer<typeof RoundupRewardSettingsSchema>;
+export type TakeawayDiscoverySettingsInput = z.infer<typeof TakeawayDiscoverySettingsSchema>;

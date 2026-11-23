@@ -9,6 +9,8 @@ import {
   updateReceiptSettingsAction,
   updateOperationsSettingsAction,
   updateRoundupRewardSettingsAction,
+  updateTakeawayDiscoverySettingsAction,
+  geocodeRestaurantAddressAction,
 } from "../actions";
 import {
   getWalletLiabilityReportAction,
@@ -34,6 +36,9 @@ import {
   RefreshCw,
   Gift,
   ShieldCheck,
+  Compass,
+  MapPin,
+  ExternalLink,
 } from "lucide-react";
 
 interface SettingsManagerProps {
@@ -42,7 +47,7 @@ interface SettingsManagerProps {
 
 export function SettingsManager({ settings }: SettingsManagerProps) {
   const [activeTab, setActiveTab] = useState<
-    "profile" | "tax" | "payments" | "receipts" | "operations" | "rewards"
+    "profile" | "tax" | "payments" | "receipts" | "operations" | "rewards" | "discovery"
   >("profile");
 
   const [saving, setSaving] = useState(false);
@@ -98,6 +103,25 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
       sunday: "08:00 - 23:00",
     }
   );
+
+  // Discovery & Takeaway state
+  const [isListed, setIsListed] = useState<boolean>(settings.is_listed ?? true);
+  const [acceptsTakeaway, setAcceptsTakeaway] = useState<boolean>(
+    settings.accepts_takeaway ?? true
+  );
+  const [takeawayPrepMin, setTakeawayPrepMin] = useState<number>(
+    settings.takeaway_prep_min ?? 15
+  );
+  const [latVal, setLatVal] = useState<string>(
+    settings.lat !== null && settings.lat !== undefined ? String(settings.lat) : ""
+  );
+  const [lngVal, setLngVal] = useState<string>(
+    settings.lng !== null && settings.lng !== undefined ? String(settings.lng) : ""
+  );
+  const [geoVerifiedAt, setGeoVerifiedAt] = useState<string | null>(
+    settings.geo_verified_at || null
+  );
+  const [geocoding, setGeocoding] = useState(false);
 
   const clearMessages = () => {
     setSuccessMsg(null);
@@ -256,6 +280,54 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
     }
   };
 
+  // Discovery & Takeaway Save
+  const handleSaveDiscovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    clearMessages();
+    setSaving(true);
+    const parsedLat = latVal.trim() !== "" ? parseFloat(latVal) : null;
+    const parsedLng = lngVal.trim() !== "" ? parseFloat(lngVal) : null;
+
+    const res = await updateTakeawayDiscoverySettingsAction(settings.slug, {
+      is_listed: isListed,
+      accepts_takeaway: acceptsTakeaway,
+      takeaway_prep_min: Number(takeawayPrepMin),
+      lat: parsedLat !== null && !isNaN(parsedLat) ? parsedLat : null,
+      lng: parsedLng !== null && !isNaN(parsedLng) ? parsedLng : null,
+    });
+    setSaving(false);
+    if (res.success) {
+      setSuccessMsg("Discovery & Takeaway settings saved successfully.");
+    } else {
+      setErrorMsg(res.error || "Failed to update takeaway settings.");
+    }
+  };
+
+  // One-time OSM Nominatim Geocode
+  const handleGeocodeAddress = async () => {
+    clearMessages();
+    setGeocoding(true);
+    try {
+      const res = await geocodeRestaurantAddressAction(settings.slug);
+      if (res.success && res.data) {
+        setLatVal(String(res.data.lat));
+        setLngVal(String(res.data.lng));
+        setGeoVerifiedAt(new Date().toISOString());
+        setSuccessMsg(
+          `Location geocoded successfully via OpenStreetMap Nominatim: ${res.data.displayName}`
+        );
+      } else {
+        setErrorMsg(
+          res.error || "Could not geocode address. Please verify your address in Profile tab."
+        );
+      }
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Geocoding request failed.");
+    } finally {
+      setGeocoding(false);
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Notifications */}
@@ -358,6 +430,20 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
         >
           <Coins className="w-4 h-4" />
           <span>Round-Up Rewards</span>
+        </button>
+
+        <button
+          onClick={() => {
+            setActiveTab("discovery");
+            clearMessages();
+          }}
+          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "discovery"
+              ? "bg-primary text-white"
+              : "bg-surface hover:bg-bg text-muted border border-line"
+            }`}
+        >
+          <Compass className="w-4 h-4" />
+          <span>Discovery & Takeaway</span>
         </button>
       </div>
 
@@ -1008,6 +1094,236 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
                   <span>Click &quot;Refresh&quot; to load live wallet liability metrics.</span>
                 </div>
               )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Tab 7: Discovery & Takeaway */}
+      {activeTab === "discovery" && (
+        <div className="space-y-6">
+          <Card className="p-6">
+            <CardHeader className="p-0 pb-4">
+              <div className="flex items-center gap-2">
+                <Compass className="w-5 h-5 text-primary" />
+                <CardTitle>Cryemic Discovery & Takeaway Ordering</CardTitle>
+              </div>
+              <CardDescription>
+                Make your cafe discoverable to nearby diners on the Cryemic Explore feed (/explore) and accept direct pickup orders with 0% platform commission.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="p-0 pt-4 border-t border-line/60">
+              <form onSubmit={handleSaveDiscovery} className="space-y-6">
+                <div className="space-y-4">
+                  {/* Toggle: List in Cryemic Discovery */}
+                  <div className="flex items-start justify-between gap-4 p-4 rounded-[10px] bg-surface border border-line">
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-ink flex items-center gap-2">
+                        <span>List Cafe in Cryemic Explore</span>
+                        {isListed ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Public
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
+                            Unlisted
+                          </span>
+                        )}
+                      </label>
+                      <p className="text-xs text-muted max-w-xl">
+                        When enabled, diners in your city can discover your cafe, view your menu, and see distance estimates on the Cryemic Explore feed.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+                      <input
+                        type="checkbox"
+                        checked={isListed}
+                        onChange={(e) => setIsListed(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    </label>
+                  </div>
+
+                  {/* Toggle: Accept Takeaway Orders */}
+                  <div className="flex items-start justify-between gap-4 p-4 rounded-[10px] bg-surface border border-line">
+                    <div className="space-y-1">
+                      <label className="text-sm font-semibold text-ink flex items-center gap-2">
+                        <span>Accept Takeaway / Pickup Orders</span>
+                        {acceptsTakeaway ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Active
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                            Paused
+                          </span>
+                        )}
+                      </label>
+                      <p className="text-xs text-muted max-w-xl">
+                        Allow customers to place takeaway orders from their phone for quick counter pickup. Pay at pickup or online without aggregator cuts.
+                      </p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+                      <input
+                        type="checkbox"
+                        checked={acceptsTakeaway}
+                        onChange={(e) => setAcceptsTakeaway(e.target.checked)}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                    </label>
+                  </div>
+
+                  {/* Input: Takeaway Prep Time */}
+                  <div className="p-4 rounded-[10px] bg-surface border border-line space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-semibold text-ink">
+                        Estimated Takeaway Prep Time (Minutes)
+                      </label>
+                      <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-primary/10 text-primary">
+                        ~{takeawayPrepMin} min pickup
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted">
+                      Displayed on the cafe discovery card so diners know how long their order will take to be ready.
+                    </p>
+                    <div className="flex items-center gap-4 pt-1">
+                      <input
+                        type="range"
+                        min="5"
+                        max="90"
+                        step="5"
+                        value={takeawayPrepMin}
+                        onChange={(e) => setTakeawayPrepMin(Number(e.target.value))}
+                        className="w-full accent-primary cursor-pointer"
+                      />
+                      <Input
+                        type="number"
+                        min="5"
+                        max="120"
+                        value={takeawayPrepMin}
+                        onChange={(e) => setTakeawayPrepMin(Number(e.target.value))}
+                        className="w-20 text-center font-bold"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Geolocation Section */}
+                  <div className="p-4 rounded-[10px] bg-surface border border-line space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <label className="text-sm font-semibold text-ink flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-primary" />
+                          <span>Physical Coordinates (Latitude & Longitude)</span>
+                        </label>
+                        <p className="text-xs text-muted mt-0.5">
+                          Required to calculate accurate diner distance (e.g. &quot;850 m away&quot;) and show up in nearby GPS queries.
+                        </p>
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleGeocodeAddress}
+                        disabled={geocoding}
+                        className="shrink-0 gap-2 border-primary/30 text-primary hover:bg-primary/5 cursor-pointer text-xs"
+                      >
+                        {geocoding ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Geocoding via OSM...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Compass className="w-3.5 h-3.5" />
+                            <span>Geocode from Address</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    {geoVerifiedAt && (
+                      <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200/80 p-2.5 rounded-[8px]">
+                        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                        <span>
+                          Coordinates verified via OpenStreetMap Nominatim on{" "}
+                          {new Date(geoVerifiedAt).toLocaleDateString("en-IN", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-medium text-ink mb-1">
+                          Latitude (e.g. 18.5204)
+                        </label>
+                        <Input
+                          type="number"
+                          step="any"
+                          value={latVal}
+                          onChange={(e) => setLatVal(e.target.value)}
+                          placeholder="e.g. 18.520430"
+                          className="font-mono text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-medium text-ink mb-1">
+                          Longitude (e.g. 73.8567)
+                        </label>
+                        <Input
+                          type="number"
+                          step="any"
+                          value={lngVal}
+                          onChange={(e) => setLngVal(e.target.value)}
+                          placeholder="e.g. 73.856743"
+                          className="font-mono text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    {latVal && lngVal && (
+                      <div className="pt-1">
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${latVal}&mlon=${lngVal}#map=17/${latVal}/${lngVal}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
+                        >
+                          <span>Preview pin on OpenStreetMap</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <Button
+                    type="submit"
+                    disabled={saving}
+                    className="gap-2 cursor-pointer bg-primary text-white hover:bg-primary-hover font-semibold px-6"
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4" />
+                        <span>Save Discovery & Takeaway Settings</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
             </CardContent>
           </Card>
         </div>

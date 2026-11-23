@@ -25,4 +25,10 @@ export interface RestaurantSettingsRecord {
   roundup_max_inr?: number;
   roundup_expiry_days?: number;
   roundup_daily_limit_per_phone?: number;
+  is_listed?: boolean;
+  accepts_takeaway?: boolean;
+  takeaway_prep_min?: number;
+  lat?: number | null;
+  lng?: number | null;
+  geo_verified_at?: string | null;
 }
