@@ -7,10 +7,14 @@ import { formatINR } from "@/lib/money";
 function getExpiringRestaurants(restaurants: Awaited<ReturnType<typeof getRestaurantsList>>) {
   const now = Date.now();
   return restaurants.filter((r) => {
-    const target = r.active_until ? new Date(r.active_until) : new Date(r.trial_ends_at);
+    const target = r.active_until
+      ? new Date(r.active_until)
+      : r.trial_ends_at
+      ? new Date(r.trial_ends_at)
+      : new Date();
     const diff = target.getTime() - now;
     const days = Math.ceil(diff / 86400000);
-    return days >= 0 && days <= 7 && (r.plan_status === "active" || r.plan_status === "trial");
+    return days >= 0 && days <= 7 && (r.plan_status === "active" || r.plan_status === "trialing");
   });
 }
 
@@ -121,7 +125,9 @@ export default async function PlatformStatsPage() {
                       <td className="px-5 py-3 text-warning font-bold tabular-nums">
                         {rest.active_until
                           ? new Date(rest.active_until).toLocaleDateString("en-IN")
-                          : new Date(rest.trial_ends_at).toLocaleDateString("en-IN")}
+                          : rest.trial_ends_at
+                          ? new Date(rest.trial_ends_at).toLocaleDateString("en-IN")
+                          : "N/A"}
                       </td>
                       <td className="px-5 py-3 text-right">
                         <a

@@ -12,24 +12,35 @@ import {
   History,
   CheckCircle,
   ExternalLink,
+  Clock,
+  ShoppingBag,
+  Bell,
+  Wallet,
+  ScrollText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { RestaurantDetail, SubscriptionLogEntry } from "../types";
-import { updateRestaurantAction, toggleSuspendRestaurantAction, impersonateRestaurantAction } from "../actions";
-import { SubscriptionManager } from "./subscription-manager";
+import type { RestaurantDetail, SubscriptionLogEntry, AuditLogItem } from "../types";
+import {
+  updateRestaurantAction,
+  toggleSuspendRestaurantAction,
+} from "../actions";
+import { ExtendTrialDialog } from "./extend-trial-dialog";
+import { ImpersonateDialog } from "./impersonate-dialog";
 import { formatINR } from "@/lib/money";
 
 interface RestaurantDetailEditorProps {
   restaurant: RestaurantDetail;
   subscriptionLogs: SubscriptionLogEntry[];
+  timeline?: AuditLogItem[];
 }
 
 export function RestaurantDetailEditor({
   restaurant,
   subscriptionLogs,
+  timeline = [],
 }: RestaurantDetailEditorProps) {
   const [loading, setLoading] = useState(false);
   const [suspendLoading, setSuspendLoading] = useState(false);
@@ -47,6 +58,10 @@ export function RestaurantDetailEditor({
   const [pricesIncludeGst, setPricesIncludeGst] = useState(restaurant.prices_include_gst);
   const [upiId, setUpiId] = useState(restaurant.upi_id || "");
   const [notesInternal, setNotesInternal] = useState(restaurant.notes_internal || "");
+
+  // Modals state
+  const [extendModalOpen, setExtendModalOpen] = useState(false);
+  const [impersonateModalOpen, setImpersonateModalOpen] = useState(false);
 
   const isSuspended = restaurant.plan_status === "suspended";
 
@@ -81,29 +96,36 @@ export function RestaurantDetailEditor({
   };
 
   const handleToggleSuspend = async () => {
-    const confirmText = isSuspended
-      ? "Are you sure you want to reactivate this restaurant?"
-      : "Are you sure you want to suspend this restaurant? Staff access and customer ordering will be locked.";
+    const reason = window.prompt(
+      isSuspended
+        ? "Enter reason for reactivating this restaurant:"
+        : "Enter reason for suspending this restaurant (staff access & ordering will lock):"
+    );
 
-    if (!window.confirm(confirmText)) return;
+    if (!reason || reason.trim().length < 3) {
+      alert("A reason is required to change suspension status.");
+      return;
+    }
 
     setSuspendLoading(true);
     const res = await toggleSuspendRestaurantAction({
       restaurant_id: restaurant.id,
       suspended: !isSuspended,
-      reason: isSuspended ? "Reactivated by admin" : "Suspended by admin",
+      reason: reason.trim(),
     });
     setSuspendLoading(false);
 
     if (!res.success) {
       alert(res.error || "Failed to update suspension status");
+    } else {
+      window.location.reload();
     }
   };
 
   return (
     <div className="space-y-6">
-      {/* Top Banner & Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-line">
+      {/* Top Header Card */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-surface p-4 sm:p-6 rounded-[12px] border border-line shadow-xs">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
@@ -113,278 +135,268 @@ export function RestaurantDetailEditor({
               variant={
                 restaurant.plan_status === "active"
                   ? "success"
-                  : restaurant.plan_status === "trial"
+                  : restaurant.plan_status === "trialing"
                   ? "warning"
-                  : restaurant.plan_status === "suspended"
-                  ? "secondary"
-                  : "danger"
+                  : restaurant.plan_status === "past_due" || restaurant.plan_status === "expired"
+                  ? "danger"
+                  : "secondary"
               }
             >
-              {restaurant.plan_status.toUpperCase()}
+              {restaurant.plan_status}
             </Badge>
           </div>
-          <p className="text-xs text-muted font-mono mt-0.5">Slug: /{restaurant.slug}</p>
+          <p className="text-xs text-muted mt-1">
+            Slug: <span className="font-mono text-ink">/{restaurant.slug}</span> · ID:{" "}
+            <span className="font-mono text-muted">{restaurant.id}</span>
+          </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Support Impersonation Action */}
-          <form action={() => impersonateRestaurantAction(restaurant.id, restaurant.slug)}>
-            <Button type="submit" variant="secondary" size="sm">
-              <ShieldAlert className="w-3.5 h-3.5 mr-1.5 text-primary" />
-              View as Restaurant
+        <div className="flex flex-wrap items-center gap-2">
+          {restaurant.plan_status === "trialing" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExtendModalOpen(true)}
+              className="gap-1.5 text-xs h-9"
+            >
+              <Clock className="w-4 h-4 text-warning" />
+              Extend Trial
             </Button>
-          </form>
+          )}
 
-          {/* Suspend / Unsuspend */}
           <Button
             type="button"
-            variant={isSuspended ? "outline" : "danger"}
+            variant="outline"
+            size="sm"
+            onClick={() => setImpersonateModalOpen(true)}
+            className="gap-1.5 text-xs h-9 text-danger hover:bg-[#FDF2F2]"
+          >
+            <ShieldAlert className="w-4 h-4" />
+            Support Session
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
             size="sm"
             onClick={handleToggleSuspend}
             disabled={suspendLoading}
+            className={`gap-1.5 text-xs h-9 ${
+              isSuspended
+                ? "text-success hover:bg-[#EDF7F1]"
+                : "text-muted hover:text-danger"
+            }`}
           >
-            {isSuspended ? "Unsuspend Restaurant" : "Suspend Restaurant"}
+            {isSuspended ? "Reactivate Cafe" : "Suspend Cafe"}
           </Button>
         </div>
       </div>
 
-      {message && (
-        <div
-          className={`p-3 rounded-[8px] text-xs font-medium ${
-            message.type === "success"
-              ? "bg-[#EDF7F1] border border-[#BFE6CF] text-success"
-              : "bg-[#FDF2F2] border border-[#F8C8C6] text-danger"
-          }`}
-        >
-          {message.text}
+      {/* Usage Stats Grid */}
+      {restaurant.stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Card className="p-4">
+            <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">
+              7D Order Volume
+            </span>
+            <span className="text-2xl font-bold text-ink tabular-nums mt-1 block">
+              {restaurant.stats.orders_7d}
+            </span>
+            <span className="text-[11px] text-muted">
+              {restaurant.stats.orders_30d} orders (30d)
+            </span>
+          </Card>
+
+          <Card className="p-4">
+            <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">
+              GMV (30 Days)
+            </span>
+            <span className="text-2xl font-bold text-ink tabular-nums mt-1 block">
+              {formatINR(restaurant.stats.gmv_30d)}
+            </span>
+            <span className="text-[11px] text-muted">Diner purchases</span>
+          </Card>
+
+          <Card className="p-4">
+            <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">
+              Push Subscribers
+            </span>
+            <span className="text-2xl font-bold text-ink tabular-nums mt-1 block">
+              {restaurant.stats.push_subscribers}
+            </span>
+            <span className="text-[11px] text-muted">Opted-in devices</span>
+          </Card>
+
+          <Card className="p-4">
+            <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block">
+              Wallet Liability
+            </span>
+            <span className="text-2xl font-bold text-ink tabular-nums mt-1 block">
+              {formatINR(restaurant.stats.wallet_liability)}
+            </span>
+            <span className="text-[11px] text-muted">Unredeemed change rewards</span>
+          </Card>
         </div>
       )}
 
-      {/* Subscription Card */}
-      <Card className="border-primary/30">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle>Plan & Subscription Status</CardTitle>
-            <CardDescription>
-              Manual billing validity and subscription expiry date.
-            </CardDescription>
-          </div>
-          <SubscriptionManager
-            restaurantId={restaurant.id}
-            restaurantName={restaurant.name}
-            currentActiveUntil={restaurant.active_until}
-            currentTrialEndsAt={restaurant.trial_ends_at}
-            planStatus={restaurant.plan_status}
-          />
+      {/* Profile Editor Form */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Profile & Tax Settings</CardTitle>
+          <CardDescription>
+            Core tenant credentials, GST configuration, and internal administrative notes.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-            <div>
-              <span className="text-muted block">Current Plan Status</span>
-              <span className="font-bold text-ink text-sm capitalize">{restaurant.plan_status}</span>
+          {message && (
+            <div
+              className={`p-3 rounded-[8px] text-xs font-semibold mb-4 ${
+                message.type === "success"
+                  ? "bg-[#EDF7F1] text-success border border-success/30"
+                  : "bg-[#FDF2F2] text-danger border border-danger/30"
+              }`}
+            >
+              {message.text}
             </div>
-            <div>
-              <span className="text-muted block">Trial Valid Until</span>
-              <span className="font-semibold text-ink tabular-nums">
-                {new Date(restaurant.trial_ends_at).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted block">Subscription Active Until</span>
-              <span className="font-bold text-ink text-sm tabular-nums">
-                {restaurant.active_until
-                  ? new Date(restaurant.active_until).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })
-                  : "Not activated (On Trial)"}
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          )}
 
-      {/* Edit Settings Form */}
-      <form onSubmit={handleSave} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>General Profile & Billing Details</CardTitle>
-            <CardDescription>
-              Restaurant profile attributes, Indian GST details, and contact handle.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          <form onSubmit={handleSave} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  Restaurant Display Name *
-                </label>
+                <label className="block font-semibold text-ink mb-1">Restaurant Name</label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  Contact Phone
-                </label>
-                <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <label className="block font-semibold text-ink mb-1">Contact Phone</label>
+                <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91..." />
               </div>
+            </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  Street Address
-                </label>
-                <Input value={address} onChange={(e) => setAddress(e.target.value)} />
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">City</label>
+                <label className="block font-semibold text-ink mb-1">City</label>
                 <Input value={city} onChange={(e) => setCity(e.target.value)} />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">State</label>
+                <label className="block font-semibold text-ink mb-1">State</label>
                 <Input value={state} onChange={(e) => setState(e.target.value)} />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Pincode</label>
+                <label className="block font-semibold text-ink mb-1">Pincode</label>
                 <Input value={pincode} onChange={(e) => setPincode(e.target.value)} />
               </div>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  UPI ID (for Diner Bill Scan)
-                </label>
-                <Input
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  placeholder="e.g. cafemocha@okaxis"
-                />
+                <label className="block font-semibold text-ink mb-1">GSTIN</label>
+                <Input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="27ABCDE1234F1Z5" />
               </div>
-
               <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  GSTIN (15 Digits)
-                </label>
-                <Input
-                  value={gstin}
-                  onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                  placeholder="29AAAAA0000A1Z5"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  GST Rate (%)
-                </label>
+                <label className="block font-semibold text-ink mb-1">GST Rate (%)</label>
                 <Input
                   type="number"
-                  step="0.5"
+                  min={0}
+                  max={28}
                   value={gstRate}
                   onChange={(e) => setGstRate(Number(e.target.value))}
                 />
               </div>
-
-              <div className="sm:col-span-2 space-y-2 pt-2">
-                <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={gstEnabled}
-                    onChange={(e) => setGstEnabled(e.target.checked)}
-                    className="rounded border-line text-primary focus:ring-primary"
-                  />
-                  <span>Enable GST calculation on orders</span>
-                </label>
-
-                <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={pricesIncludeGst}
-                    onChange={(e) => setPricesIncludeGst(e.target.checked)}
-                    className="rounded border-line text-primary focus:ring-primary"
-                  />
-                  <span>Menu prices are GST-inclusive</span>
-                </label>
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  Internal SaaS Notes
-                </label>
-                <textarea
-                  rows={3}
-                  value={notesInternal}
-                  onChange={(e) => setNotesInternal(e.target.value)}
-                  className="w-full rounded-[8px] border border-line bg-surface p-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                />
+              <div>
+                <label className="block font-semibold text-ink mb-1">UPI ID (VPA)</label>
+                <Input value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="cafe@upi" />
               </div>
             </div>
 
-            <div className="pt-4 border-t border-line flex justify-end">
-              <Button type="submit" disabled={loading}>
-                {loading && <Loader2 className="w-4 h-4 animate-spin mr-1.5" />}
-                <Save className="w-4 h-4 mr-1.5" />
-                Save Changes
+            <div>
+              <label className="block font-semibold text-ink mb-1">Internal Admin Notes</label>
+              <textarea
+                rows={3}
+                value={notesInternal}
+                onChange={(e) => setNotesInternal(e.target.value)}
+                placeholder="Internal notes on billing agreements, key contacts, or support requests..."
+                className="w-full p-2.5 rounded-[8px] border border-line bg-surface text-ink text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+
+            <div className="pt-2 flex justify-end">
+              <Button type="submit" disabled={loading} className="gap-1.5">
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <Save className="w-4 h-4" />
+                Save Restaurant Profile
               </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Audit Timeline Section */}
+      {timeline.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ScrollText className="w-4 h-4 text-primary" />
+              Audit Timeline
+            </CardTitle>
+            <CardDescription>
+              Chronological log of operational events, support impersonations, and state transitions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th className="px-5 py-3">Timestamp</th>
+                    <th className="px-5 py-3">Action</th>
+                    <th className="px-5 py-3">Actor</th>
+                    <th className="px-5 py-3">Meta / Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {timeline.map((item) => (
+                    <tr key={item.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                      <td className="px-5 py-3 text-muted tabular-nums text-[11px]">
+                        {new Date(item.created_at).toLocaleString("en-IN")}
+                      </td>
+                      <td className="px-5 py-3 font-semibold text-ink">
+                        <span className="font-mono bg-bg px-1.5 py-0.5 rounded border border-line text-[11px]">
+                          {item.action}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-muted font-mono text-[11px]">
+                        {item.user_id ? item.user_id.slice(0, 8) : "System"}
+                      </td>
+                      <td className="px-5 py-3 text-muted font-mono text-[11px] truncate max-w-xs">
+                        {JSON.stringify(item.meta)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </CardContent>
         </Card>
-      </form>
+      )}
 
-      {/* Subscription Payment History Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Manual Subscription Payment History</CardTitle>
-          <CardDescription>
-            Audit log of manual fee collections and extension events.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-muted font-medium border-b border-line">
-                <tr>
-                  <th className="px-5 py-3">Paid Date</th>
-                  <th className="px-5 py-3">Amount</th>
-                  <th className="px-5 py-3">Active Until Set</th>
-                  <th className="px-5 py-3">Notes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {subscriptionLogs.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-6 text-center text-muted">
-                      No subscription payments recorded yet.
-                    </td>
-                  </tr>
-                ) : (
-                  subscriptionLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#FAF7F2]/60">
-                      <td className="px-5 py-3 font-medium text-ink tabular-nums">
-                        {log.paid_on || "N/A"}
-                      </td>
-                      <td className="px-5 py-3 font-bold text-ink tabular-nums">
-                        {log.amount_inr ? formatINR(log.amount_inr) : "Free"}
-                      </td>
-                      <td className="px-5 py-3 tabular-nums text-muted">
-                        {log.active_until_set
-                          ? new Date(log.active_until_set).toLocaleDateString("en-IN")
-                          : "N/A"}
-                      </td>
-                      <td className="px-5 py-3 text-muted">{log.note || "—"}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Modals */}
+      <ExtendTrialDialog
+        restaurantId={restaurant.id}
+        restaurantName={restaurant.name}
+        currentTrialEndsAt={restaurant.trial_ends_at}
+        isOpen={extendModalOpen}
+        onClose={() => setExtendModalOpen(false)}
+        onSuccess={() => window.location.reload()}
+      />
+
+      <ImpersonateDialog
+        restaurantId={restaurant.id}
+        restaurantName={restaurant.name}
+        restaurantSlug={restaurant.slug}
+        isOpen={impersonateModalOpen}
+        onClose={() => setImpersonateModalOpen(false)}
+      />
     </div>
   );
 }

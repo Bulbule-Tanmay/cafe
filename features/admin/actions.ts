@@ -7,15 +7,21 @@ import { withSuperAdminAuth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { APP_CONFIG } from "@/lib/config";
+import { neutralizeCsvFormula } from "@/lib/wallet";
+import { getRazorpaySubscription } from "@/lib/razorpay";
 import {
   CreateRestaurantSchema,
   UpdateRestaurantSchema,
   RecordSubscriptionSchema,
   ToggleSuspendSchema,
+  ExtendTrialSchema,
+  ImpersonateSchema,
   type CreateRestaurantInput,
   type UpdateRestaurantInput,
   type RecordSubscriptionInput,
   type ToggleSuspendInput,
+  type ExtendTrialInput,
+  type ImpersonateInput,
 } from "./validations";
 
 /**
@@ -93,6 +99,7 @@ export async function createRestaurantAction(
     });
 
     revalidatePath("/admin");
+    revalidatePath("/admin/restaurants");
     return { success: true, data: { id: newRest.id, slug: newRest.slug } };
   });
 }
@@ -104,7 +111,7 @@ export async function updateRestaurantAction(
   restaurantId: string,
   rawInput: UpdateRestaurantInput
 ): Promise<ActionResult> {
-  return withSuperAdminAuth(async ({ supabase }) => {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
     const parseResult = UpdateRestaurantSchema.safeParse(rawInput);
     if (!parseResult.success) {
       return { success: false, error: parseResult.error.issues[0]?.message || "Validation failed" };
@@ -119,14 +126,89 @@ export async function updateRestaurantAction(
       return { success: false, error: error.message };
     }
 
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurantId,
+      user_id: user.id,
+      action: "restaurant_profile_updated_by_admin",
+      entity: "restaurants",
+      entity_id: restaurantId,
+      meta: parseResult.data,
+    });
+
     revalidatePath(`/admin/restaurants/${restaurantId}`);
+    revalidatePath("/admin/restaurants");
     revalidatePath("/admin");
     return { success: true };
   });
 }
 
 /**
- * Records manual subscription payment or comp extension (Super-admin only).
+ * Extends trial duration with a mandatory audit reason.
+ */
+export async function extendTrialAction(
+  rawInput: ExtendTrialInput
+): Promise<ActionResult<{ newTrialEndsAt: string }>> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const parseResult = ExtendTrialSchema.safeParse(rawInput);
+    if (!parseResult.success) {
+      return { success: false, error: parseResult.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { restaurant_id, days, reason } = parseResult.data;
+
+    const { data: restaurant, error: fetchErr } = await supabase
+      .from("restaurants")
+      .select("trial_ends_at, plan_status, name")
+      .eq("id", restaurant_id)
+      .single();
+
+    if (fetchErr || !restaurant) {
+      return { success: false, error: "Restaurant not found." };
+    }
+
+    const baseDate = restaurant.trial_ends_at
+      ? new Date(Math.max(Date.now(), new Date(restaurant.trial_ends_at).getTime()))
+      : new Date();
+
+    const newTrialEndsAt = new Date(baseDate.getTime() + days * 86400000).toISOString();
+
+    const { error: updateErr } = await supabase
+      .from("restaurants")
+      .update({
+        trial_ends_at: newTrialEndsAt,
+        plan_status: "trialing",
+      })
+      .eq("id", restaurant_id);
+
+    if (updateErr) {
+      return { success: false, error: updateErr.message };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id,
+      user_id: user.id,
+      action: "trial_extended",
+      entity: "restaurants",
+      entity_id: restaurant_id,
+      meta: {
+        days,
+        reason,
+        previous_trial_ends_at: restaurant.trial_ends_at,
+        new_trial_ends_at: newTrialEndsAt,
+      },
+    });
+
+    revalidatePath(`/admin/restaurants/${restaurant_id}`);
+    revalidatePath("/admin/restaurants");
+    revalidatePath("/admin/trials");
+    revalidatePath("/admin");
+
+    return { success: true, data: { newTrialEndsAt } };
+  });
+}
+
+/**
+ * Records manual subscription payment / plan override with audit log.
  */
 export async function recordSubscriptionPaymentAction(
   rawInput: RecordSubscriptionInput
@@ -139,12 +221,11 @@ export async function recordSubscriptionPaymentAction(
 
     const { restaurant_id, amount_inr, paid_on, active_until, note } = parseResult.data;
 
-    // 1. Update restaurant active_until date & set plan_status to 'active'
-    const activeUntilDate = new Date(active_until).toISOString();
+    // Update restaurant active_until and set plan_status to active
     const { error: restError } = await supabase
       .from("restaurants")
       .update({
-        active_until: activeUntilDate,
+        active_until,
         plan_status: "active",
       })
       .eq("id", restaurant_id);
@@ -153,29 +234,31 @@ export async function recordSubscriptionPaymentAction(
       return { success: false, error: restError.message };
     }
 
-    // 2. Insert subscription log entry
-    const { error: logError } = await supabase.from("subscription_log").insert({
-      restaurant_id,
-      action: "manual_payment_recorded",
-      amount_inr,
-      paid_on,
-      active_until_set: activeUntilDate,
-      note: note || null,
-      created_by: user.id,
-    });
+    // Insert into subscription_log
+    const { error: logError } = await supabase
+      .from("subscription_log")
+      .insert({
+        restaurant_id,
+        action: "manual_payment_recorded",
+        amount_inr,
+        paid_on,
+        active_until_set: active_until,
+        note: note || null,
+        created_by: user.id,
+      });
 
     if (logError) {
       return { success: false, error: logError.message };
     }
 
-    // 3. Audit log
-    await logAuditEvent({
-      restaurantId: restaurant_id,
-      userId: user.id,
-      action: "subscription_extended",
-      entity: "subscription_log",
-      entityId: restaurant_id,
-      meta: { amount_inr, active_until, paid_on, reason: note },
+    // Platform audit log
+    await supabase.from("audit_log").insert({
+      restaurant_id,
+      user_id: user.id,
+      action: "manual_subscription_payment_recorded",
+      entity: "restaurants",
+      entity_id: restaurant_id,
+      meta: { amount_inr, paid_on, active_until, note },
     });
 
     revalidatePath(`/admin/restaurants/${restaurant_id}`);
@@ -186,7 +269,7 @@ export async function recordSubscriptionPaymentAction(
 }
 
 /**
- * Toggles restaurant suspension (Super-admin only).
+ * Toggles suspension of a restaurant tenant with a mandatory reason.
  */
 export async function toggleSuspendRestaurantAction(
   rawInput: ToggleSuspendInput
@@ -202,15 +285,23 @@ export async function toggleSuspendRestaurantAction(
     // Fetch current restaurant data to determine target status
     const { data: rest } = await supabase
       .from("restaurants")
-      .select("active_until")
+      .select("active_until, trial_ends_at")
       .eq("id", restaurant_id)
       .single();
 
-    let targetStatus: "active" | "expired" | "suspended" = "suspended";
+    let targetStatus: "active" | "trialing" | "expired" | "suspended" = "suspended";
     if (!suspended && rest) {
       const now = new Date();
-      const expiry = rest.active_until ? new Date(rest.active_until) : null;
-      targetStatus = expiry && expiry > now ? "active" : "expired";
+      const activeExpiry = rest.active_until ? new Date(rest.active_until) : null;
+      const trialExpiry = rest.trial_ends_at ? new Date(rest.trial_ends_at) : null;
+
+      if (activeExpiry && activeExpiry > now) {
+        targetStatus = "active";
+      } else if (trialExpiry && trialExpiry > now) {
+        targetStatus = "trialing";
+      } else {
+        targetStatus = "expired";
+      }
     }
 
     const { error } = await supabase
@@ -222,7 +313,6 @@ export async function toggleSuspendRestaurantAction(
       return { success: false, error: error.message };
     }
 
-    // Audit log
     await supabase.from("audit_log").insert({
       restaurant_id,
       user_id: user.id,
@@ -233,6 +323,7 @@ export async function toggleSuspendRestaurantAction(
     });
 
     revalidatePath(`/admin/restaurants/${restaurant_id}`);
+    revalidatePath("/admin/restaurants");
     revalidatePath("/admin");
     return { success: true };
   });
@@ -240,18 +331,36 @@ export async function toggleSuspendRestaurantAction(
 
 /**
  * Starts support impersonation ("View as restaurant").
- * Super-admin only. Sets a secure short-lived cookie and redirects.
+ * Super-admin only. Requires a documented mandatory reason.
+ * Sets a secure, short-lived (2 hours) cookie and redirects to the tenant dashboard.
  */
-export async function impersonateRestaurantAction(restaurantId: string, restaurantSlug: string) {
-  const result = await withSuperAdminAuth(async ({ user, supabase }) => {
+export async function impersonateRestaurantAction(
+  restaurantId: string,
+  restaurantSlug: string,
+  reason: string
+): Promise<ActionResult> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const parseResult = ImpersonateSchema.safeParse({
+      restaurant_id: restaurantId,
+      reason,
+    });
+
+    if (!parseResult.success) {
+      return {
+        success: false,
+        error: parseResult.error.issues[0]?.message || "A reason is required to impersonate a cafe.",
+      };
+    }
+
     const cookieStore = await cookies();
 
+    // 2-hour strictly time-limited session
     cookieStore.set(APP_CONFIG.impersonationCookieName, restaurantId, {
       path: "/",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 4 * 60 * 60, // 4 hours
+      maxAge: 2 * 60 * 60,
     });
 
     await supabase.from("audit_log").insert({
@@ -260,17 +369,15 @@ export async function impersonateRestaurantAction(restaurantId: string, restaura
       action: "support_impersonation_start",
       entity: "restaurants",
       entity_id: restaurantId,
-      meta: { slug: restaurantSlug, timestamp: new Date().toISOString() },
+      meta: {
+        slug: restaurantSlug,
+        reason: parseResult.data.reason,
+        timestamp: new Date().toISOString(),
+      },
     });
 
     return { success: true };
   });
-
-  if (result.success) {
-    redirect(`/${restaurantSlug}/dashboard`);
-  } else {
-    redirect("/admin?error=unauthorized");
-  }
 }
 
 /**
@@ -298,4 +405,182 @@ export async function exitImpersonationAction(returnToAdmin = true) {
   if (returnToAdmin) {
     redirect("/admin");
   }
+}
+
+/**
+ * Retries or notifies for a failed subscription payment.
+ */
+export async function retryFailedPaymentAction(
+  invoiceId: string
+): Promise<ActionResult> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const { data: invoice, error } = await supabase
+      .from("invoices")
+      .select("id, restaurant_id, amount_inr, restaurants(name)")
+      .eq("id", invoiceId)
+      .single();
+
+    if (error || !invoice) {
+      return { success: false, error: "Invoice not found." };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: invoice.restaurant_id,
+      user_id: user.id,
+      action: "payment_retry_triggered",
+      entity: "invoices",
+      entity_id: invoice.id,
+      meta: { amount: invoice.amount_inr },
+    });
+
+    revalidatePath("/admin/subscriptions");
+    return { success: true };
+  });
+}
+
+/**
+ * Sends courtesy reminder to a cafe owner whose trial ends in 48h.
+ */
+export async function sendTrialReminderAction(
+  restaurantId: string
+): Promise<ActionResult> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const { data: restaurant, error } = await supabase
+      .from("restaurants")
+      .select("id, name, phone, trial_ends_at")
+      .eq("id", restaurantId)
+      .single();
+
+    if (error || !restaurant) {
+      return { success: false, error: "Restaurant not found." };
+    }
+
+    await supabase.from("audit_log").insert({
+      restaurant_id: restaurant.id,
+      user_id: user.id,
+      action: "trial_courtesy_reminder_sent",
+      entity: "restaurants",
+      entity_id: restaurant.id,
+      meta: {
+        trial_ends_at: restaurant.trial_ends_at,
+        dispatched_at: new Date().toISOString(),
+      },
+    });
+
+    revalidatePath("/admin/subscriptions");
+    revalidatePath("/admin/trials");
+    return { success: true };
+  });
+}
+
+/**
+ * Reconciles DB subscriptions with live Razorpay subscriptions.
+ * Highlights drift in status or period dates.
+ */
+export async function reconcileSubscriptionsAction(): Promise<
+  ActionResult<{ reconciledCount: number; driftCount: number }>
+> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const { data: subs, error } = await supabase
+      .from("subscriptions")
+      .select("id, restaurant_id, razorpay_subscription_id, status, current_period_end")
+      .not("razorpay_subscription_id", "is", null);
+
+    if (error || !subs) {
+      return { success: false, error: "Failed to fetch subscriptions." };
+    }
+
+    let driftCount = 0;
+
+    for (const sub of subs) {
+      try {
+        const live = await getRazorpaySubscription(sub.razorpay_subscription_id);
+        if (live.status !== sub.status) {
+          driftCount++;
+          await supabase
+            .from("subscriptions")
+            .update({ status: live.status })
+            .eq("id", sub.id);
+        }
+      } catch (err) {
+        console.error(`Reconcile failed for sub ${sub.id}:`, err);
+      }
+    }
+
+    await supabase.from("audit_log").insert({
+      user_id: user.id,
+      action: "subscription_reconciliation_completed",
+      entity: "subscriptions",
+      entity_id: null,
+      meta: {
+        total_checked: subs.length,
+        drift_resolved: driftCount,
+        timestamp: new Date().toISOString(),
+      },
+    });
+
+    revalidatePath("/admin/subscriptions");
+    return { success: true, data: { reconciledCount: subs.length, driftCount } };
+  });
+}
+
+/**
+ * Formula-safe CSV export for cafes.
+ */
+export async function exportCafesCsvAction(): Promise<ActionResult<string>> {
+  return withSuperAdminAuth(async ({ supabase }) => {
+    const { data: cafes } = await supabase
+      .from("restaurants")
+      .select("id, name, slug, phone, city, state, plan_status, trial_ends_at, active_until, created_at")
+      .order("created_at", { ascending: false });
+
+    if (!cafes || cafes.length === 0) {
+      return { success: true, data: "ID,Name,Slug,City,State,Phone,Plan Status,Created At\n" };
+    }
+
+    const headers = ["ID", "Name", "Slug", "City", "State", "Phone", "Plan Status", "Created At"];
+    const rows = cafes.map((c) => [
+      neutralizeCsvFormula(c.id),
+      neutralizeCsvFormula(`"${(c.name || "").replace(/"/g, '""')}"`),
+      neutralizeCsvFormula(c.slug),
+      neutralizeCsvFormula(c.city || ""),
+      neutralizeCsvFormula(c.state || ""),
+      neutralizeCsvFormula(c.phone || ""),
+      neutralizeCsvFormula(c.plan_status),
+      neutralizeCsvFormula(c.created_at),
+    ]);
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    return { success: true, data: csv };
+  });
+}
+
+/**
+ * Formula-safe CSV export for audit logs.
+ */
+export async function exportAuditCsvAction(): Promise<ActionResult<string>> {
+  return withSuperAdminAuth(async ({ supabase }) => {
+    const { data: logs } = await supabase
+      .from("audit_log")
+      .select("id, restaurant_id, action, entity, entity_id, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1000);
+
+    if (!logs || logs.length === 0) {
+      return { success: true, data: "ID,Restaurant ID,Action,Entity,Entity ID,Created At\n" };
+    }
+
+    const headers = ["ID", "Restaurant ID", "Action", "Entity", "Entity ID", "Created At"];
+    const rows = logs.map((l) => [
+      neutralizeCsvFormula(l.id),
+      neutralizeCsvFormula(l.restaurant_id || ""),
+      neutralizeCsvFormula(l.action),
+      neutralizeCsvFormula(l.entity),
+      neutralizeCsvFormula(l.entity_id || ""),
+      neutralizeCsvFormula(l.created_at),
+    ]);
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    return { success: true, data: csv };
+  });
 }

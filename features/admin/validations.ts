@@ -41,11 +41,13 @@ export const UpdateRestaurantSchema = z.object({
   receipt_header: z.string().nullable().optional(),
   receipt_footer: z.string().nullable().optional(),
   notes_internal: z.string().nullable().optional(),
+  roundup_enabled: z.boolean().optional(),
+  roundup_max_inr: z.coerce.number().min(1).max(9).optional(),
 });
 
 export const RecordSubscriptionSchema = z.object({
   restaurant_id: PostgresUUID,
-  amount_inr: z.coerce.number().min(0, "Amount must be positive").default(999),
+  amount_inr: z.coerce.number().min(0, "Amount must be positive").default(499),
   paid_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format: YYYY-MM-DD"),
   active_until: z.string().min(1, "Active until date is required"),
   note: z.string().optional().or(z.literal("")),
@@ -54,10 +56,46 @@ export const RecordSubscriptionSchema = z.object({
 export const ToggleSuspendSchema = z.object({
   restaurant_id: PostgresUUID,
   suspended: z.boolean(),
-  reason: z.string().optional().or(z.literal("")),
+  reason: z.string().min(3, "Reason for status change is required"),
+});
+
+export const ExtendTrialSchema = z.object({
+  restaurant_id: PostgresUUID,
+  days: z.coerce.number().int().min(1, "Minimum 1 day extension").max(90, "Maximum 90 days extension"),
+  reason: z.string().min(5, "A descriptive reason (min 5 characters) is required for audit logs"),
+});
+
+export const ImpersonateSchema = z.object({
+  restaurant_id: PostgresUUID,
+  reason: z.string().min(5, "Support impersonation requires a documented reason (min 5 characters)"),
+});
+
+export const CafeFilterSchema = z.object({
+  search: z.string().optional().default(""),
+  status: z.enum(["all", "active", "trialing", "past_due", "expired", "suspended", "pending"]).optional().default("all"),
+  city: z.string().optional().default("all"),
+  health: z.enum(["all", "healthy", "at_risk", "critical"]).optional().default("all"),
+  sortBy: z.enum(["name", "created_at", "orders_7d", "health_score"]).optional().default("created_at"),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  pageSize: z.coerce.number().int().min(5).max(100).optional().default(25),
+});
+
+export const AuditLogFilterSchema = z.object({
+  actor: z.string().optional().default(""),
+  restaurant_id: z.string().optional().default(""),
+  action: z.string().optional().default(""),
+  date_from: z.string().optional().default(""),
+  date_to: z.string().optional().default(""),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  pageSize: z.coerce.number().int().min(5).max(100).optional().default(30),
 });
 
 export type CreateRestaurantInput = z.infer<typeof CreateRestaurantSchema>;
 export type UpdateRestaurantInput = z.infer<typeof UpdateRestaurantSchema>;
 export type RecordSubscriptionInput = z.infer<typeof RecordSubscriptionSchema>;
 export type ToggleSuspendInput = z.infer<typeof ToggleSuspendSchema>;
+export type ExtendTrialInput = z.infer<typeof ExtendTrialSchema>;
+export type ImpersonateInput = z.infer<typeof ImpersonateSchema>;
+export type CafeFilterInput = z.infer<typeof CafeFilterSchema>;
+export type AuditLogFilterInput = z.infer<typeof AuditLogFilterSchema>;

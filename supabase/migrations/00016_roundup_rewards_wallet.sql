@@ -66,14 +66,19 @@ alter table public.wallet_accounts enable row level security;
 alter table public.wallet_transactions enable row level security;
 
 -- Super Admin bypass
+drop policy if exists "Super admin can manage all wallet accounts" on public.wallet_accounts;
 create policy "Super admin can manage all wallet accounts"
   on public.wallet_accounts for all
-  using (exists (select 1 from public.super_admins where super_admins.user_id = auth.uid()));
+  to authenticated
+  using (public.is_super_admin(auth.uid()))
+  with check (public.is_super_admin(auth.uid()));
 
+drop policy if exists "Super admin can manage all wallet transactions" on public.wallet_transactions;
 create policy "Super admin can manage all wallet transactions"
   on public.wallet_transactions for all
-  using (exists (select 1 from public.super_admins where super_admins.user_id = auth.uid()));
-
+  to authenticated
+  using (public.is_super_admin(auth.uid()))
+  with check (public.is_super_admin(auth.uid()));
 -- Staff policies (owner, manager, cashier)
 create policy "Staff can view wallet accounts for their restaurant"
   on public.wallet_accounts for select
