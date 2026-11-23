@@ -83,11 +83,12 @@ const invalidDineIn = PlaceOrderSchema.safeParse({
 });
 assert(invalidDineIn.success === false, "Dine-in without table is rejected");
 
-// Valid takeaway without table
+// Valid takeaway without table (requires valid 10-digit phone for pickup code)
 const validTakeaway = PlaceOrderSchema.safeParse({
   table_id: null,
   order_type: "takeaway",
   customer_name: "Anita",
+  customer_phone: "9876543210",
   items: [{ menu_item_id: sampleItemId, qty: 2 }],
 });
 assert(validTakeaway.success === true, "Takeaway order without table is allowed");

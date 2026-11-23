@@ -73,6 +73,43 @@ class SoundSynthesizer {
   }
 
   /**
+   * Plays a distinct bright 3-tone chime when a new Takeaway order arrives.
+   */
+  public playTakeawayOrderChime() {
+    if (!this.enabled) return;
+
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 523.25, start: 0, dur: 0.35, gain: 0.25 }, // C5
+        { freq: 659.25, start: 0.1, dur: 0.35, gain: 0.3 }, // E5
+        { freq: 783.99, start: 0.2, dur: 0.7, gain: 0.35 }, // G5
+      ];
+
+      for (const n of notes) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+        gain.gain.setValueAtTime(n.gain, now + n.start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + n.start);
+        osc.stop(now + n.start + n.dur);
+      }
+    } catch {
+      // Audio playback might be restricted before user interaction
+    }
+  }
+
+  /**
    * Subtle click chime for button actions.
    */
   public playAcknowledgeBeep() {

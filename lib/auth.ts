@@ -36,6 +36,10 @@ export interface RestaurantRecord {
   roundup_max_inr?: number;
   roundup_expiry_days?: number;
   roundup_daily_limit_per_phone?: number;
+  accepts_takeaway?: boolean;
+  takeaway_prep_min?: number;
+  is_listed?: boolean;
+  takeaway_hours?: Record<string, string> | null;
   plan_status: PlanStatus;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;

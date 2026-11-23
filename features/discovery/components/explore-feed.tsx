@@ -204,8 +204,26 @@ export function ExploreFeed({
             </Link>
           </div>
 
-          {/* Location Picker Pill: 📍 Pune · Change */}
-          <div className="flex items-center gap-2">
+          {/* Location Picker Pill & Diner Links */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/my-orders"
+              className="text-xs font-bold text-ink hover:text-primary transition flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line bg-surface hover:bg-bg"
+              title="View my takeaway orders and receipts"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 text-muted" />
+              <span className="hidden sm:inline">My Orders</span>
+            </Link>
+
+            <Link
+              href="/my-rewards"
+              className="text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 border border-amber-200"
+              title="View round-up reward balance"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+              <span className="hidden sm:inline">Rewards</span>
+            </Link>
+
             <button
               onClick={() => {
                 setGpsError(null);
@@ -214,7 +232,7 @@ export function ExploreFeed({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/15 text-primary text-xs sm:text-sm font-semibold border border-primary/20 transition-all cursor-pointer shadow-2xs"
             >
               <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate max-w-[120px] sm:max-w-[200px]">
+              <span className="truncate max-w-[100px] sm:max-w-[180px]">
                 {currentCity}
               </span>
               <span className="text-[11px] text-primary/70 font-normal">

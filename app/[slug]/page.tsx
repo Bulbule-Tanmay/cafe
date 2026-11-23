@@ -37,7 +37,9 @@ const getCachedPublicRestaurant = cache(async (slug: string) => {
       gstin,
       cuisine,
       opening_hours,
-      receipt_header
+      receipt_header,
+      accepts_takeaway,
+      takeaway_prep_min
     `)
     .eq("slug", slug)
     .maybeSingle();
@@ -225,26 +227,58 @@ export default async function PublicRestaurantMenuPage({
           </div>
         </header>
 
-        {/* Dine-In Callout */}
-        <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white border border-[#E7DFD3] flex items-center justify-center text-[#B8402A] shrink-0">
-              <QrCode className="w-5 h-5" />
-            </div>
-            <div className="text-xs">
-              <p className="font-bold text-[#1F1A17]">Dine-in with us today?</p>
-              <p className="text-[#6F655C]">
-                Scan the QR code on your café table to order directly from your mobile phone.
-              </p>
-            </div>
-          </div>
+        {/* Takeaway & Dine-In Callouts */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Takeaway Pickup Callout */}
+          {restaurant.accepts_takeaway !== false && (
+            <div className="p-4 rounded-2xl bg-amber-500/10 border-2 border-amber-400/80 flex flex-col justify-between gap-3 shadow-xs">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs font-bold text-lg">
+                  🥡
+                </div>
+                <div className="text-xs">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="font-bold text-amber-950 text-sm">Order Takeaway</p>
+                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-200 text-amber-900">
+                      ⚡ ~{restaurant.takeaway_prep_min || 15}m
+                    </span>
+                  </div>
+                  <p className="text-amber-900/80 mt-1 leading-relaxed">
+                    Order online, skip the line, and pay at the counter when you pick up.
+                  </p>
+                </div>
+              </div>
 
-          <Link href={`/${slug}/table-1`}>
-            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs whitespace-nowrap">
-              <span>View Table QR Menu</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </span>
-          </Link>
+              <Link href={`/${slug}/takeaway`} className="w-full">
+                <span className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition shadow-xs whitespace-nowrap">
+                  <span>Order for Pickup</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </Link>
+            </div>
+          )}
+
+          {/* Dine-In Callout */}
+          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] flex flex-col justify-between gap-3 shadow-xs">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#E7DFD3] flex items-center justify-center text-[#B8402A] shrink-0 shadow-xs">
+                <QrCode className="w-5 h-5" />
+              </div>
+              <div className="text-xs">
+                <p className="font-bold text-[#1F1A17] text-sm">Dine-in with us?</p>
+                <p className="text-[#6F655C] mt-1 leading-relaxed">
+                  Scan the QR code on your table to browse and order from your phone.
+                </p>
+              </div>
+            </div>
+
+            <Link href={`/${slug}/table-1`} className="w-full">
+              <span className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs whitespace-nowrap">
+                <span>View Table QR Menu</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </span>
+            </Link>
+          </div>
         </div>
 
         {/* Categorized Menu */}

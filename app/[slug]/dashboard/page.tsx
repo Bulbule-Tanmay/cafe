@@ -82,6 +82,7 @@ export default async function DashboardLiveOrdersPage({
           gst_enabled: restaurant.gst_enabled,
           gst_rate: Number(restaurant.gst_rate),
           prices_include_gst: restaurant.prices_include_gst,
+          accepts_takeaway: restaurant.accepts_takeaway ?? true,
         }}
         initialOrders={liveOrders}
         initialWaiterCalls={pendingWaiterCalls}

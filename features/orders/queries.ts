@@ -19,6 +19,12 @@ interface DbOrderQueryRow {
   payment_status: "unpaid" | "paid";
   bill_number: string | null;
   created_at: string;
+  order_type?: "dine_in" | "takeaway";
+  pickup_code?: string | null;
+  pickup_estimated_at?: string | null;
+  cancellation_deadline?: string | null;
+  is_no_show?: boolean;
+  public_token?: string;
   dining_tables?: { label: string } | null;
   order_items?: Array<{
     id: string;
@@ -74,6 +80,12 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
       payment_status,
       bill_number,
       created_at,
+      order_type,
+      pickup_code,
+      pickup_estimated_at,
+      cancellation_deadline,
+      is_no_show,
+      public_token,
       dining_tables (
         label
       ),
@@ -109,7 +121,13 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
     discount_total: Number(o.discount_total),
     round_off: Number(o.round_off),
     grand_total: Number(o.grand_total),
-    table_label: o.dining_tables?.label || "Takeaway",
+    table_label: o.dining_tables?.label || (o.order_type === "takeaway" ? `Takeaway #${o.pickup_code || ""}` : "Takeaway"),
+    order_type: o.order_type || (o.table_id ? "dine_in" : "takeaway"),
+    pickup_code: o.pickup_code || null,
+    pickup_estimated_at: o.pickup_estimated_at || null,
+    cancellation_deadline: o.cancellation_deadline || null,
+    is_no_show: Boolean(o.is_no_show),
+    public_token: o.public_token || undefined,
     items: (o.order_items || []).map((i) => ({
       ...i,
       menu_item_id: i.menu_item_id ?? null,
@@ -148,6 +166,12 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
       payment_status,
       bill_number,
       created_at,
+      order_type,
+      pickup_code,
+      pickup_estimated_at,
+      cancellation_deadline,
+      is_no_show,
+      public_token,
       dining_tables (
         label
       ),
@@ -181,7 +205,13 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
     discount_total: Number(o.discount_total),
     round_off: Number(o.round_off),
     grand_total: Number(o.grand_total),
-    table_label: o.dining_tables?.label || "Table",
+    table_label: o.dining_tables?.label || (o.order_type === "takeaway" ? `Takeaway #${o.pickup_code || ""}` : "Table"),
+    order_type: o.order_type || (o.table_id ? "dine_in" : "takeaway"),
+    pickup_code: o.pickup_code || null,
+    pickup_estimated_at: o.pickup_estimated_at || null,
+    cancellation_deadline: o.cancellation_deadline || null,
+    is_no_show: Boolean(o.is_no_show),
+    public_token: o.public_token || undefined,
     items: (o.order_items || []).map((i) => ({
       ...i,
       menu_item_id: i.menu_item_id ?? null,

@@ -18,12 +18,16 @@ interface CartDrawerProps {
     prices_include_gst: boolean;
     upi_id: string | null;
   };
-  table: {
-    id: string;
+  table?: {
+    id?: string;
     label: string;
-    slug: string;
-    section: string | null;
-  };
+    slug?: string;
+    section?: string | null;
+  } | null;
+  orderType?: "dine_in" | "takeaway";
+  onOrderTypeChange?: (type: "dine_in" | "takeaway") => void;
+  acceptsTakeaway?: boolean;
+  takeawayPrepMin?: number;
   cart: CartItem[];
   onUpdateQty: (cartLineId: string, delta: number) => void;
   onUpdateItemNote: (cartLineId: string, note: string) => void;
@@ -55,6 +59,10 @@ export function CartDrawer({
   onClose,
   restaurant,
   table,
+  orderType = "dine_in",
+  onOrderTypeChange,
+  acceptsTakeaway = false,
+  takeawayPrepMin = 15,
   cart,
   onUpdateQty,
   onUpdateItemNote,
@@ -82,15 +90,23 @@ export function CartDrawer({
 }: CartDrawerProps) {
   if (!isOpen) return null;
 
+  const isTakeaway = orderType === "takeaway";
+  const cleanPhone = customerPhone.replace(/\D/g, "").slice(-10);
+  const isPhoneInvalidForTakeaway = isTakeaway && (cleanPhone.length !== 10 || !/^[6-9]\d{9}$/.test(cleanPhone));
+
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40 backdrop-blur-xs animate-in fade-in">
       <div className="w-full max-w-[480px] bg-surface rounded-t-[16px] sm:rounded-[12px] border border-line shadow-lg overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-4 border-b border-line flex items-center justify-between">
           <div>
-            <h3 className="font-display text-base font-bold text-ink">Review Order</h3>
+            <h3 className="font-display text-base font-bold text-ink">
+              {isTakeaway ? "Review Takeaway Order" : "Review Order"}
+            </h3>
             <p className="text-xs text-muted">
-              {table.label} · {restaurant.name}
+              {isTakeaway
+                ? `🥡 Pay at Pickup · ${restaurant.name}`
+                : `${table?.label || "Table"} · ${restaurant.name}`}
             </p>
           </div>
           <button
@@ -104,6 +120,46 @@ export function CartDrawer({
 
         {/* Body */}
         <div className="p-4 space-y-4 overflow-y-auto flex-1 text-xs">
+          {/* Order Type Toggle (if cafe accepts takeaway) */}
+          {acceptsTakeaway && onOrderTypeChange && (
+            <div className="flex bg-[#FAF7F2] p-1 rounded-xl border border-line gap-1">
+              {table && (
+                <button
+                  type="button"
+                  onClick={() => onOrderTypeChange("dine_in")}
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
+                    !isTakeaway
+                      ? "bg-white text-ink shadow-2xs border border-line"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  🍽️ Dine-In ({table.label})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onOrderTypeChange("takeaway")}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
+                  isTakeaway
+                    ? "bg-amber-100 text-amber-950 shadow-2xs border border-amber-300"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                🥡 Takeaway (Pickup)
+              </button>
+            </div>
+          )}
+
+          {/* Takeaway Prep Time Banner */}
+          {isTakeaway && (
+            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-300 flex items-center justify-between text-amber-950">
+              <span className="font-semibold text-xs">⚡ Estimated Kitchen Prep</span>
+              <span className="font-bold text-xs bg-amber-100 px-2 py-0.5 rounded-md border border-amber-200">
+                ~{takeawayPrepMin} mins
+              </span>
+            </div>
+          )}
+
           {orderError && (
             <div className="p-3 rounded-[8px] bg-[#FDF2F2] border border-[#F8C8C6] text-xs text-danger font-medium">
               {orderError}
@@ -188,9 +244,19 @@ export function CartDrawer({
 
           {/* Customer Details */}
           <div className="p-3 bg-[#FAF7F2] rounded-[8px] border border-line space-y-2.5">
-            <span className="text-[11px] font-bold text-ink block">
-              Diner Details (Optional for updates &amp; loyalty)
-            </span>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-ink block">
+                {isTakeaway
+                  ? "Pickup Contact (Required for 4-digit code)"
+                  : "Diner Details (Optional for updates & loyalty)"}
+              </span>
+              {isTakeaway && (
+                <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">
+                  Mandatory Phone
+                </span>
+              )}
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <div className="relative">
                 <User className="w-3.5 h-3.5 text-muted absolute left-2.5 top-2.5" />
@@ -208,11 +274,24 @@ export function CartDrawer({
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="Phone (10 digits)"
-                  className="w-full pl-8 pr-2 py-1.5 text-xs rounded-[6px] border border-line bg-surface font-mono"
+                  placeholder={isTakeaway ? "Phone (10 digits) *" : "Phone (10 digits)"}
+                  maxLength={10}
+                  className={`w-full pl-8 pr-2 py-1.5 text-xs rounded-[6px] border bg-surface font-mono ${
+                    isPhoneInvalidForTakeaway && customerPhone.length > 0
+                      ? "border-rose-400 focus:ring-1 focus:ring-rose-400"
+                      : isTakeaway
+                      ? "border-amber-400 focus:ring-1 focus:ring-amber-500"
+                      : "border-line"
+                  }`}
                 />
               </div>
             </div>
+
+            {isPhoneInvalidForTakeaway && (
+              <p className="text-[10px] text-amber-800 font-medium">
+                ⚠️ Valid 10-digit mobile number required to generate your pickup code.
+              </p>
+            )}
 
             {/* WhatsApp Bill & Marketing Consent Checkbox */}
             <div className="flex items-start gap-2 pt-1 text-[11px] text-muted">
@@ -329,7 +408,9 @@ export function CartDrawer({
           </div>
 
           <p className="text-[11px] text-muted text-center italic">
-            Payment is not charged online. Pay directly at the counter or to your server via cash or UPI.
+            {isTakeaway
+              ? "Payment is Pay at Pickup at the café counter via Cash, UPI, or Card."
+              : "Payment is not charged online. Pay directly at the counter or to your server via cash or UPI."}
           </p>
         </div>
 
@@ -337,7 +418,7 @@ export function CartDrawer({
         <div className="p-4 border-t border-line bg-surface">
           <Button
             onClick={onPlaceOrder}
-            disabled={placingOrder || cart.length === 0}
+            disabled={placingOrder || cart.length === 0 || (isTakeaway && isPhoneInvalidForTakeaway)}
             className="w-full h-11 text-sm font-semibold"
           >
             {placingOrder ? (
@@ -345,6 +426,8 @@ export function CartDrawer({
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
                 Sending to Kitchen...
               </>
+            ) : isTakeaway ? (
+              `Confirm Takeaway Order (${formatINR(billBreakdown.grandTotal)})`
             ) : (
               `Confirm & Place Order (${formatINR(billBreakdown.grandTotal)})`
             )}

@@ -30,6 +30,10 @@ const PUBLIC_ROUTES = [
   "/blog/avoiding-whatsapp-business-account-bans-restaurants",
   "/cafe-mocha",
   "/cafe-mocha/offers",
+  "/cafe-mocha/takeaway",
+  "/my-orders",
+  "/my-rewards",
+  "/preview/takeaway",
 ];
 
 const BASE_URL = process.env.BASE_URL || "http://localhost:3000";

@@ -9,6 +9,9 @@ import {
   updateOrderStatusAction,
   resolveWaiterCallAction,
   getLiveOrdersAction,
+  toggleTakeawayStatusAction,
+  markOrderNoShowAction,
+  blockCustomerPhoneAction,
 } from "../actions";
 import { OrderRecord, OrderStatus, CallWaiterTicket } from "../types";
 import {
@@ -28,6 +31,11 @@ import {
   Check,
   ChevronRight,
   Sparkles,
+  ShoppingBag,
+  UserX,
+  AlertTriangle,
+  ArrowUpDown,
+  Tag,
 } from "lucide-react";
 
 interface LiveOrdersBoardProps {
@@ -39,6 +47,7 @@ interface LiveOrdersBoardProps {
     gst_enabled: boolean;
     gst_rate: number;
     prices_include_gst: boolean;
+    accepts_takeaway?: boolean;
   };
   initialOrders: OrderRecord[];
   initialWaiterCalls: CallWaiterTicket[];
@@ -53,6 +62,17 @@ export function LiveOrdersBoard({
   const [waiterCalls, setWaiterCalls] = useState<CallWaiterTicket[]>(initialWaiterCalls);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Takeaway controls & filter state
+  const [orderTypeFilter, setOrderTypeFilter] = useState<"all" | "dine_in" | "takeaway">("all");
+  const [sortByPickup, setSortByPickup] = useState(false);
+  const [acceptsTakeaway, setAcceptsTakeaway] = useState(restaurant.accepts_takeaway ?? true);
+  const [togglingTakeaway, setTogglingTakeaway] = useState(false);
+
+  // Block customer modal state
+  const [blockingOrder, setBlockingOrder] = useState<OrderRecord | null>(null);
+  const [blockReason, setBlockReason] = useState("Repeated no-show on takeaway");
+  const [isBlocking, setIsBlocking] = useState(false);
 
   // In-flight optimistic updates map to prevent polling / RSC revalidation from reverting before server confirms
   const pendingUpdatesRef = useRef<Map<string, { status: OrderStatus; timestamp: number }>>(new Map());
@@ -135,10 +155,15 @@ export function LiveOrdersBoard({
           setOrders((prev) => {
             if (playSoundOnNew) {
               const prevIds = new Set(prev.map((o) => o.id));
+              const hasNewTakeaway = incomingOrders.some(
+                (o) => !prevIds.has(o.id) && o.order_type === "takeaway" && (o.status === "pending" || o.status === "preparing")
+              );
               const hasNewPending = incomingOrders.some(
                 (o) => !prevIds.has(o.id) && (o.status === "pending" || o.status === "preparing")
               );
-              if (hasNewPending) {
+              if (hasNewTakeaway) {
+                soundEffects.playTakeawayOrderChime();
+              } else if (hasNewPending) {
                 soundEffects.playNewOrderChime();
               }
             }
@@ -333,22 +358,77 @@ export function LiveOrdersBoard({
     return `${hours}h ${elapsedMinutes % 60}m ago`;
   };
 
+  // Confirm Block Customer
+  const handleConfirmBlock = async () => {
+    if (!blockingOrder || !blockingOrder.customer_phone) return;
+    setIsBlocking(true);
+    const cleanPhone = blockingOrder.customer_phone.replace(/\D/g, "").slice(-10);
+    const res = await blockCustomerPhoneAction(restaurant.slug, {
+      phone: cleanPhone,
+      reason: blockReason,
+    });
+    setIsBlocking(false);
+    if (!res.success) {
+      setErrorMessage(res.error || "Failed to block customer");
+    } else {
+      setBlockingOrder(null);
+      setBlockReason("Repeated no-show on takeaway");
+      void syncLatestOrders(false);
+    }
+  };
+
+  // Mark order as No-Show
+  const handleMarkNoShow = async (orderId: string) => {
+    soundEffects.playAcknowledgeBeep();
+    const res = await markOrderNoShowAction(restaurant.slug, {
+      order_id: orderId,
+      reason: "Customer did not collect order",
+    });
+    if (!res.success) {
+      setErrorMessage(res.error || "Failed to mark order as no-show");
+    } else {
+      void syncLatestOrders(false);
+    }
+  };
+
+  // Filter & sort orders
+  const filteredOrders = useMemo(() => {
+    let list = orders;
+    if (orderTypeFilter === "dine_in") {
+      list = list.filter((o) => o.order_type !== "takeaway");
+    } else if (orderTypeFilter === "takeaway") {
+      list = list.filter((o) => o.order_type === "takeaway");
+    }
+    if (sortByPickup) {
+      return [...list].sort((a, b) => {
+        const timeA = a.pickup_estimated_at
+          ? new Date(a.pickup_estimated_at).getTime()
+          : new Date(a.created_at).getTime();
+        const timeB = b.pickup_estimated_at
+          ? new Date(b.pickup_estimated_at).getTime()
+          : new Date(b.created_at).getTime();
+        return timeA - timeB;
+      });
+    }
+    return list;
+  }, [orders, orderTypeFilter, sortByPickup]);
+
   // Group orders into columns
   const pendingOrders = useMemo(
-    () => orders.filter((o) => o.status === "pending"),
-    [orders]
+    () => filteredOrders.filter((o) => o.status === "pending"),
+    [filteredOrders]
   );
   const preparingOrders = useMemo(
-    () => orders.filter((o) => o.status === "accepted" || o.status === "preparing"),
-    [orders]
+    () => filteredOrders.filter((o) => o.status === "accepted" || o.status === "preparing"),
+    [filteredOrders]
   );
   const readyOrders = useMemo(
-    () => orders.filter((o) => o.status === "ready"),
-    [orders]
+    () => filteredOrders.filter((o) => o.status === "ready"),
+    [filteredOrders]
   );
   const servedOrders = useMemo(
-    () => orders.filter((o) => o.status === "served"),
-    [orders]
+    () => filteredOrders.filter((o) => o.status === "served"),
+    [filteredOrders]
   );
 
   return (
@@ -466,6 +546,31 @@ export function LiveOrdersBoard({
             )}
           </button>
 
+          {/* Takeaway Quick Toggle */}
+          <button
+            onClick={async () => {
+              setTogglingTakeaway(true);
+              const next = !acceptsTakeaway;
+              setAcceptsTakeaway(next);
+              const res = await toggleTakeawayStatusAction(restaurant.slug, next);
+              setTogglingTakeaway(false);
+              if (!res.success) {
+                setAcceptsTakeaway(!next);
+                setErrorMessage(res.error || "Failed to toggle takeaway status");
+              }
+            }}
+            disabled={togglingTakeaway}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+              acceptsTakeaway
+                ? "bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100"
+                : "bg-slate-100 border-slate-300 text-slate-500 hover:bg-slate-200"
+            }`}
+            title="Toggle accepting online takeaway orders"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span>{acceptsTakeaway ? "Takeaway: Open" : "Takeaway: Paused"}</span>
+          </button>
+
           <Link
             href={`/${restaurant.slug}/dashboard/pos`}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
@@ -474,6 +579,62 @@ export function LiveOrdersBoard({
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
+      </div>
+
+      {/* Filter Bar & Pickup Sort */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+        <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-1 rounded-xl border border-[#E7DFD3]">
+          <button
+            type="button"
+            onClick={() => setOrderTypeFilter("all")}
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+              orderTypeFilter === "all"
+                ? "bg-white text-[#1F1A17] shadow-xs"
+                : "text-[#6F655C] hover:text-[#1F1A17]"
+            }`}
+          >
+            All ({orders.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setOrderTypeFilter("dine_in")}
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+              orderTypeFilter === "dine_in"
+                ? "bg-white text-[#1F1A17] shadow-xs"
+                : "text-[#6F655C] hover:text-[#1F1A17]"
+            }`}
+          >
+            Dine-In ({orders.filter((o) => o.order_type !== "takeaway").length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setOrderTypeFilter("takeaway")}
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+              orderTypeFilter === "takeaway"
+                ? "bg-amber-100 text-amber-950 border border-amber-300 shadow-xs"
+                : "text-[#6F655C] hover:text-[#1F1A17]"
+            }`}
+          >
+            <span>🥡 Takeaway</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-200 text-amber-900 font-extrabold">
+              {orders.filter((o) => o.order_type === "takeaway").length}
+            </span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSortByPickup(!sortByPickup)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            sortByPickup
+              ? "bg-amber-100 border-amber-300 text-amber-900 font-bold"
+              : "bg-white border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17]"
+          }`}
+          title="Sort takeaway orders by pickup estimated time"
+        >
+          <ArrowUpDown className="w-3.5 h-3.5" />
+          <span>{sortByPickup ? "Sorted by Pickup ETA" : "Standard Sort"}</span>
+        </button>
       </div>
 
       {/* 4-Column Responsive Kanban Board */}
@@ -508,6 +669,7 @@ export function LiveOrdersBoard({
                   onDirectReady={() => handleUpdateStatus(order.id, "ready")}
                   onDirectServed={() => handleUpdateStatus(order.id, "served")}
                   onReject={() => setRejectingOrderId(order.id)}
+                  onBlockCustomer={order.customer_phone ? () => setBlockingOrder(order) : undefined}
                 />
               ))
             )}
@@ -542,6 +704,7 @@ export function LiveOrdersBoard({
                   formatElapsed={formatElapsed}
                   onMarkReady={() => handleUpdateStatus(order.id, "ready")}
                   onDirectServed={() => handleUpdateStatus(order.id, "served")}
+                  onBlockCustomer={order.customer_phone ? () => setBlockingOrder(order) : undefined}
                 />
               ))
             )}
@@ -554,7 +717,7 @@ export function LiveOrdersBoard({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1A17]">
-                Ready to Serve
+                Ready to Serve / Pickup
               </h3>
             </div>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
@@ -575,6 +738,8 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onMarkServed={() => handleUpdateStatus(order.id, "served")}
+                  onMarkNoShow={order.order_type === "takeaway" ? () => handleMarkNoShow(order.id) : undefined}
+                  onBlockCustomer={order.customer_phone ? () => setBlockingOrder(order) : undefined}
                 />
               ))
             )}
@@ -608,6 +773,7 @@ export function LiveOrdersBoard({
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
                   onComplete={() => handleUpdateStatus(order.id, "completed")}
+                  onBlockCustomer={order.customer_phone ? () => setBlockingOrder(order) : undefined}
                   restaurantSlug={restaurant.slug}
                 />
               ))
@@ -691,6 +857,61 @@ export function LiveOrdersBoard({
           </div>
         </div>
       )}
+
+      {/* Block Customer Modal */}
+      {blockingOrder && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <UserX className="w-5 h-5 text-rose-600" />
+                <h3 className="text-base font-bold text-rose-950 font-display">
+                  Block Takeaway Phone
+                </h3>
+              </div>
+              <button
+                onClick={() => setBlockingOrder(null)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#6F655C]">
+              Block <strong>{blockingOrder.customer_phone}</strong> from placing further takeaway orders at this café:
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-bold text-[#1F1A17] block">Reason</label>
+              <input
+                type="text"
+                value={blockReason}
+                onChange={(e) => setBlockReason(e.target.value)}
+                placeholder="e.g. Repeated no-show / abuse"
+                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+              />
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setBlockingOrder(null)}
+                className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C] hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isBlocking}
+                onClick={handleConfirmBlock}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition shadow-xs disabled:opacity-50"
+              >
+                {isBlocking ? "Blocking..." : "Block Phone"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -706,6 +927,8 @@ interface OrderCardProps {
   onDirectReady?: () => void;
   onDirectServed?: () => void;
   onComplete?: () => void;
+  onMarkNoShow?: () => void;
+  onBlockCustomer?: () => void;
   restaurantSlug?: string;
 }
 
@@ -719,29 +942,66 @@ function OrderCard({
   onDirectReady,
   onDirectServed,
   onComplete,
+  onMarkNoShow,
+  onBlockCustomer,
   restaurantSlug,
 }: OrderCardProps) {
   const elapsedText = formatElapsed(order.created_at);
+  const isTakeaway = order.order_type === "takeaway";
 
   return (
     <div className="bg-white rounded-xl p-3.5 border border-[#E7DFD3] shadow-xs hover:shadow-sm transition flex flex-col justify-between">
       <div>
+        {/* Takeaway Pickup Banner */}
+        {isTakeaway && (
+          <div className="bg-amber-500/10 border border-amber-300/80 rounded-lg px-2.5 py-1.5 mb-2 flex items-center justify-between text-amber-950">
+            <div className="flex items-center gap-1.5">
+              <ShoppingBag className="w-3.5 h-3.5 text-amber-800" />
+              <span className="text-xs font-black tracking-wide font-display">
+                PICKUP #{order.pickup_code || "----"}
+              </span>
+            </div>
+            {order.pickup_estimated_at && (
+              <span className="text-[10px] font-bold text-amber-900 bg-amber-100/80 px-1.5 py-0.5 rounded">
+                ETA: {new Date(order.pickup_estimated_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Card Header: Table + Order # + Source + Timer */}
         <div className="flex items-start justify-between gap-2 mb-2 pb-2 border-b border-[#E7DFD3]/80">
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-black text-[#1F1A17] font-display">
-                {order.table_label || "Table"}
+                {order.table_label || (isTakeaway ? "🥡 Takeaway" : "Table")}
               </span>
               <span className="text-[11px] font-bold text-[#6F655C]">
                 #{order.order_no}
               </span>
+              {order.is_no_show && (
+                <span className="px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 text-[9px] font-extrabold">
+                  NO-SHOW
+                </span>
+              )}
             </div>
             {order.customer_name && (
-              <span className="text-[10px] text-[#6F655C] block">
-                {order.customer_name}
-                {order.customer_phone ? ` (${order.customer_phone})` : ""}
-              </span>
+              <div className="flex items-center gap-1 mt-0.5">
+                <span className="text-[10px] text-[#6F655C]">
+                  {order.customer_name}
+                  {order.customer_phone ? ` (${order.customer_phone})` : ""}
+                </span>
+                {onBlockCustomer && (
+                  <button
+                    type="button"
+                    onClick={onBlockCustomer}
+                    className="text-slate-400 hover:text-rose-600 p-0.5 rounded transition"
+                    title="Block abusive customer phone"
+                  >
+                    <UserX className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
             )}
           </div>
 
@@ -752,12 +1012,14 @@ function OrderCard({
             </span>
             <span
               className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded mt-0.5 ${
-                order.source === "qr"
+                isTakeaway
+                  ? "bg-amber-100 text-amber-900 border border-amber-300"
+                  : order.source === "qr"
                   ? "bg-purple-50 text-purple-700 border border-purple-200"
                   : "bg-blue-50 text-blue-700 border border-blue-200"
               }`}
             >
-              {order.source}
+              {isTakeaway ? "Takeaway" : order.source}
             </span>
           </div>
         </div>
@@ -834,19 +1096,31 @@ function OrderCard({
                 onClick={onMarkReady}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs active:scale-95 cursor-pointer"
               >
-                Mark Ready
+                {isTakeaway ? "Mark Ready for Pickup" : "Mark Ready"}
               </button>
             )}
 
             {/* Ready Actions */}
             {onMarkServed && (
-              <button
-                type="button"
-                onClick={onMarkServed}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs active:scale-95 cursor-pointer"
-              >
-                Mark Served
-              </button>
+              <>
+                {onMarkNoShow && !order.is_no_show && (
+                  <button
+                    type="button"
+                    onClick={onMarkNoShow}
+                    className="px-2 py-1.5 rounded-lg border border-rose-300 text-rose-700 hover:bg-rose-50 text-[11px] font-bold transition active:scale-95 cursor-pointer"
+                    title="Mark customer as no-show"
+                  >
+                    No-Show
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onMarkServed}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs active:scale-95 cursor-pointer"
+                >
+                  {isTakeaway ? "Mark Picked Up" : "Mark Served"}
+                </button>
+              </>
             )}
 
             {/* Served Actions: POS Settle or Complete */}
@@ -895,7 +1169,7 @@ function OrderCard({
                 title="Skip intermediate steps, mark directly as served"
               >
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                Direct Served
+                {isTakeaway ? "Direct Picked Up" : "Direct Served"}
               </button>
             )}
           </div>

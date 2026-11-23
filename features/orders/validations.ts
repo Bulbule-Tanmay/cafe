@@ -41,7 +41,58 @@ export const PlaceOrderSchema = z
       message: "Dining table is required for dine-in orders.",
       path: ["table_id"],
     }
+  )
+  .refine(
+    (data) => {
+      if (data.order_type === "takeaway") {
+        const clean = (data.customer_phone || "").replace(/\D/g, "");
+        if (clean.length < 10) {
+          return false;
+        }
+      }
+      return true;
+    },
+    {
+      message: "A valid 10-digit mobile number is required for takeaway orders.",
+      path: ["customer_phone"],
+    }
   );
+
+export const CancelTakeawayOrderSchema = z.object({
+  public_token: PostgresUUID,
+  reason: z.string().max(200).optional(),
+});
+
+export const MarkNoShowSchema = z.object({
+  order_id: PostgresUUID,
+  reason: z.string().max(200).optional(),
+});
+
+export const BlockCustomerSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9][0-9]{9}$/, "Must be a valid 10-digit Indian mobile number"),
+  reason: z.string().max(200).optional(),
+});
+
+export const DinerOtpSendSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9][0-9]{9}$/, "Must be a valid 10-digit Indian mobile number"),
+});
+
+export const DinerOtpVerifySchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9][0-9]{9}$/, "Must be a valid 10-digit Indian mobile number"),
+  code: z
+    .string()
+    .trim()
+    .length(6, "Verification code must be 6 digits"),
+});
 
 export const UpdateOrderStatusSchema = z.object({
   order_id: PostgresUUID,
@@ -65,3 +116,8 @@ export const CallWaiterSchema = z.object({
 export type PlaceOrderInput = z.input<typeof PlaceOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof UpdateOrderStatusSchema>;
 export type CallWaiterInput = z.infer<typeof CallWaiterSchema>;
+export type CancelTakeawayOrderInput = z.infer<typeof CancelTakeawayOrderSchema>;
+export type MarkNoShowInput = z.infer<typeof MarkNoShowSchema>;
+export type BlockCustomerInput = z.infer<typeof BlockCustomerSchema>;
+export type DinerOtpSendInput = z.infer<typeof DinerOtpSendSchema>;
+export type DinerOtpVerifyInput = z.infer<typeof DinerOtpVerifySchema>;

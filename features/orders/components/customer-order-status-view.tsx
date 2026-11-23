@@ -8,6 +8,7 @@ import {
   callWaiterAction,
   linkOrderCustomerPhoneAction,
   getLiveCustomerOrderStatusAction,
+  cancelTakeawayOrderAction,
 } from "../actions";
 import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import { OrderRecord, OrderStatus } from "../types";
@@ -24,6 +25,9 @@ import {
   Sparkles,
   Info,
   Check,
+  ShoppingBag,
+  MapPin,
+  Navigation,
 } from "lucide-react";
 
 interface CustomerOrderStatusViewProps {
@@ -36,12 +40,13 @@ interface CustomerOrderStatusViewProps {
     gst_rate: number;
     prices_include_gst: boolean;
     phone?: string | null;
+    address?: string | null;
   };
-  table: {
-    id: string;
+  table?: {
+    id?: string;
     label: string;
-    slug: string;
-  };
+    slug?: string;
+  } | null;
   initialOrder: OrderRecord;
 }
 
@@ -57,6 +62,51 @@ export function CustomerOrderStatusView({
   const [linkingPhone, setLinkingPhone] = useState(false);
   const [phoneLinked, setPhoneLinked] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+
+  // Takeaway cancellation window state
+  const [remainingSecs, setRemainingSecs] = useState<number>(() => {
+    if (!initialOrder.cancellation_deadline) return 0;
+    const diff = Math.floor(
+      (new Date(initialOrder.cancellation_deadline).getTime() - Date.now()) / 1000
+    );
+    return Math.max(0, diff);
+  });
+  const [cancellingOrder, setCancellingOrder] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (remainingSecs <= 0) return;
+    const interval = setInterval(() => {
+      setRemainingSecs((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [remainingSecs]);
+
+  const handleCancelTakeaway = async () => {
+    if (!order.public_token) return;
+    setCancellingOrder(true);
+    setCancelError(null);
+    const res = await cancelTakeawayOrderAction({
+      public_token: order.public_token,
+      reason: "Diner cancelled within 2 minutes",
+    });
+    setCancellingOrder(false);
+    if (res.success) {
+      setOrder((prev) => ({
+        ...prev,
+        status: "cancelled",
+        note: "Cancelled by customer within 2 minutes",
+      }));
+    } else {
+      setCancelError(res.error || "Failed to cancel order");
+    }
+  };
 
   const handleLinkPhone = async () => {
     if (phoneInput.length !== 10) {
@@ -187,6 +237,7 @@ export function CustomerOrderStatusView({
   }, [order.id, order.status, restaurant.slug]);
 
   const handleCallWaiter = async (type: "call_waiter" | "request_bill") => {
+    if (!table?.id) return;
     setCallingWaiter(true);
     setWaiterFeedback(null);
 
@@ -232,13 +283,21 @@ export function CustomerOrderStatusView({
 
   const currentStep = getStepIndex(order.status);
   const isCancelled = order.status === "cancelled";
+  const isTakeaway = order.order_type === "takeaway";
 
-  const steps = [
-    { title: "Received", desc: "Sent to counter", icon: Clock },
-    { title: "Preparing", desc: "In the kitchen", icon: ChefHat },
-    { title: "Ready", desc: "Hot & fresh", icon: BellRing },
-    { title: "Served", desc: "Enjoy your food", icon: CheckCircle2 },
-  ];
+  const steps = isTakeaway
+    ? [
+        { title: "Received", desc: "Sent to café", icon: Clock },
+        { title: "Preparing", desc: "Cooking in kitchen", icon: ChefHat },
+        { title: "Ready for Pickup", desc: "Packed at counter", icon: BellRing },
+        { title: "Collected", desc: "Picked up & enjoyed", icon: CheckCircle2 },
+      ]
+    : [
+        { title: "Received", desc: "Sent to counter", icon: Clock },
+        { title: "Preparing", desc: "In the kitchen", icon: ChefHat },
+        { title: "Ready", desc: "Hot & fresh", icon: BellRing },
+        { title: "Served", desc: "Enjoy your food", icon: CheckCircle2 },
+      ];
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] pb-16">
@@ -246,7 +305,11 @@ export function CustomerOrderStatusView({
       <header className="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E7DFD3] px-4 py-3.5">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <Link
-            href={`/${restaurant.slug}/${table.slug}`}
+            href={
+              isTakeaway
+                ? `/${restaurant.slug}/takeaway`
+                : `/${restaurant.slug}/${table?.slug || ""}`
+            }
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -254,7 +317,9 @@ export function CustomerOrderStatusView({
           </Link>
           <div className="text-right">
             <span className="text-xs font-bold text-[#1F1A17] block">{restaurant.name}</span>
-            <span className="text-[11px] font-semibold text-[#B8402A]">{table.label}</span>
+            <span className="text-[11px] font-semibold text-[#B8402A]">
+              {isTakeaway ? "🥡 Takeaway (Pickup)" : table?.label || "Table"}
+            </span>
           </div>
         </div>
       </header>
@@ -266,7 +331,7 @@ export function CustomerOrderStatusView({
 
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold tracking-wider uppercase text-[#6F655C]">
-              Order Tracker
+              {isTakeaway ? "Takeaway Tracker" : "Order Tracker"}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -287,10 +352,65 @@ export function CustomerOrderStatusView({
           </div>
 
           <p className="text-xs text-[#6F655C] mt-1">
-            Table: <strong className="text-[#1F1A17]">{order.table_label || table.label}</strong>
+            {isTakeaway ? "Order Type: " : "Table: "}
+            <strong className="text-[#1F1A17]">
+              {isTakeaway ? "🥡 Takeaway (Pay at Pickup)" : order.table_label || table?.label}
+            </strong>
             {order.customer_name && ` • ${order.customer_name}`}
           </p>
         </div>
+
+        {/* Takeaway 4-Digit Pickup Code Banner */}
+        {isTakeaway && !isCancelled && (
+          <div className="bg-amber-500/10 border-2 border-amber-400 rounded-3xl p-6 text-center shadow-xs">
+            <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-900 uppercase tracking-widest">
+              <ShoppingBag className="w-4 h-4 text-amber-800" />
+              <span>Takeaway Pickup Code</span>
+            </div>
+            <div className="font-display text-5xl sm:text-6xl font-black text-amber-950 tracking-widest my-2 tabular-nums">
+              #{order.pickup_code || "----"}
+            </div>
+            <p className="text-xs text-amber-900/80 font-medium">
+              Show this 4-digit code to the café counter staff to collect your order.
+            </p>
+            {order.pickup_estimated_at && (
+              <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-200/80 text-amber-950 text-xs font-bold">
+                <Clock className="w-3.5 h-3.5" />
+                <span>
+                  Ready by ~
+                  {new Date(order.pickup_estimated_at).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 2-Minute Cancellation Window */}
+        {isTakeaway &&
+          remainingSecs > 0 &&
+          (order.status === "pending" || order.status === "accepted") && (
+            <div className="bg-white border border-[#E7DFD3] rounded-2xl p-4 shadow-xs flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold text-[#1F1A17]">Need to change your mind?</p>
+                <p className="text-[11px] text-[#6F655C]">
+                  You can cancel free within the next{" "}
+                  <strong className="text-rose-600 font-mono">{remainingSecs}s</strong>
+                </p>
+                {cancelError && <p className="text-[10px] text-rose-600 mt-1">{cancelError}</p>}
+              </div>
+              <button
+                type="button"
+                disabled={cancellingOrder}
+                onClick={handleCancelTakeaway}
+                className="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition disabled:opacity-50 shrink-0"
+              >
+                {cancellingOrder ? "Cancelling..." : "Cancel Order"}
+              </button>
+            </div>
+          )}
 
         {/* Stepper Status / Notice */}
         {isCancelled ? (
@@ -374,17 +494,23 @@ export function CustomerOrderStatusView({
                 )}
                 {currentStep === 1 && (
                   <span>
-                    <strong>Kitchen Preparing.</strong> Fresh food is cooking on the stove!
+                    <strong>Kitchen Preparing.</strong>{" "}
+                    {isTakeaway
+                      ? "Fresh food is being cooked & packed for your pickup!"
+                      : "Fresh food is cooking on the stove!"}
                   </span>
                 )}
                 {currentStep === 2 && (
                   <span>
-                    <strong>Ready to Serve.</strong> Your dishes are on the way to your table!
+                    <strong>Ready for Pickup!</strong>{" "}
+                    {isTakeaway
+                      ? `Please show code #${order.pickup_code || "----"} to staff at the counter.`
+                      : "Your dishes are on the way to your table!"}
                   </span>
                 )}
                 {currentStep === 3 && (
                   <span>
-                    <strong>Served!</strong> Enjoy your meal. Let us know if you need anything else.
+                    <strong>{isTakeaway ? "Collected!" : "Served!"}</strong> Enjoy your meal. Let us know if you need anything else.
                   </span>
                 )}
               </div>
@@ -400,26 +526,51 @@ export function CustomerOrderStatusView({
           </div>
         )}
 
-        {/* Action Buttons for Table Service */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={() => handleCallWaiter("call_waiter")}
-            disabled={callingWaiter}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
-          >
-            <PhoneCall className="w-4 h-4 text-[#B8402A]" />
-            <span>Call Waiter</span>
-          </button>
+        {/* Action Buttons: Table Service vs Pickup Location */}
+        {!isTakeaway && table ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => handleCallWaiter("call_waiter")}
+              disabled={callingWaiter}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+            >
+              <PhoneCall className="w-4 h-4 text-[#B8402A]" />
+              <span>Call Waiter</span>
+            </button>
 
-          <button
-            onClick={() => handleCallWaiter("request_bill")}
-            disabled={callingWaiter}
-            className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
-          >
-            <Receipt className="w-4 h-4 text-[#B8402A]" />
-            <span>Request Bill</span>
-          </button>
-        </div>
+            <button
+              onClick={() => handleCallWaiter("request_bill")}
+              disabled={callingWaiter}
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+            >
+              <Receipt className="w-4 h-4 text-[#B8402A]" />
+              <span>Request Bill</span>
+            </button>
+          </div>
+        ) : isTakeaway && restaurant.address ? (
+          <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#B8402A] shrink-0" />
+                <span className="text-xs font-bold text-[#1F1A17]">Café Pickup Location</span>
+              </div>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  restaurant.name + " " + (restaurant.address || "")
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B8402A] hover:underline"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Directions</span>
+              </a>
+            </div>
+            <p className="text-xs text-[#6F655C] leading-relaxed pl-6">
+              {restaurant.address}
+            </p>
+          </div>
+        ) : null}
 
         {/* Order Items Snapshot Card */}
         <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm space-y-4">
@@ -532,14 +683,28 @@ export function CustomerOrderStatusView({
         </div>
 
         {/* Add More Items Button */}
-        <div className="text-center pt-2">
+        <div className="text-center pt-2 space-y-2">
           <Link
-            href={`/${restaurant.slug}/${table.slug}`}
+            href={
+              isTakeaway
+                ? `/${restaurant.slug}/takeaway`
+                : `/${restaurant.slug}/${table?.slug || ""}`
+            }
             className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold shadow-sm hover:bg-[#A03520] active:scale-[0.98] transition"
           >
             <UtensilsCrossed className="w-4 h-4" />
             <span>Order More Items</span>
           </Link>
+
+          {isTakeaway && (
+            <Link
+              href="/my-orders"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition"
+            >
+              <Receipt className="w-3.5 h-3.5" />
+              <span>View Past Takeaway Orders</span>
+            </Link>
+          )}
         </div>
 
         {/* Optional Loyalty Phone Link Card (Enables audience targeting like visited in 30d / VIP) */}

@@ -53,16 +53,19 @@ interface CustomerOrderingViewProps {
     gst_rate: number;
     prices_include_gst: boolean;
     upi_id: string | null;
+    accepts_takeaway?: boolean;
+    takeaway_prep_min?: number;
   };
-  table: {
+  table?: {
     id: string;
     label: string;
     slug: string;
     section: string | null;
-  };
+  } | null;
   categories: Category[];
   items: MenuItem[];
   modifierGroups: ModifierGroup[];
+  initialOrderType?: "dine_in" | "takeaway";
 }
 
 export function CustomerOrderingView({
@@ -71,16 +74,24 @@ export function CustomerOrderingView({
   categories,
   items,
   modifierGroups,
+  initialOrderType,
 }: CustomerOrderingViewProps) {
   const router = useRouter();
+
+  // Order type: "dine_in" (requires table) or "takeaway"
+  const [orderType, setOrderType] = useState<"dine_in" | "takeaway">(
+    initialOrderType || (table ? "dine_in" : "takeaway")
+  );
 
   // Client states
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [vegOnly, setVegOnly] = useState(false);
 
-  // Cart state persisted per table in localStorage (migrates legacy dineflow_cart_ keys)
-  const cartStorageKey = `cryemic_cart_${restaurant.slug}_${table.slug}`;
+  // Cart state persisted per table or takeaway in localStorage
+  const cartStorageKey = table
+    ? `cryemic_cart_${restaurant.slug}_${table.slug}`
+    : `cryemic_cart_${restaurant.slug}_takeaway`;
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -114,11 +125,13 @@ export function CustomerOrderingView({
   // Load cart from localStorage with backwards compatibility migration
   useEffect(() => {
     try {
-      const legacyKey = `dineflow_cart_${restaurant.slug}_${table.slug}`;
-      const legacy = localStorage.getItem(legacyKey);
-      if (legacy && !localStorage.getItem(cartStorageKey)) {
-        localStorage.setItem(cartStorageKey, legacy);
-        localStorage.removeItem(legacyKey);
+      if (table) {
+        const legacyKey = `dineflow_cart_${restaurant.slug}_${table.slug}`;
+        const legacy = localStorage.getItem(legacyKey);
+        if (legacy && !localStorage.getItem(cartStorageKey)) {
+          localStorage.setItem(cartStorageKey, legacy);
+          localStorage.removeItem(legacyKey);
+        }
       }
       const stored = localStorage.getItem(cartStorageKey);
       if (stored) {
@@ -129,7 +142,7 @@ export function CustomerOrderingView({
       // Ignore
     }
     Promise.resolve().then(() => setCartLoaded(true));
-  }, [cartStorageKey, restaurant.slug, table.slug]);
+  }, [cartStorageKey, restaurant.slug, table]);
 
   // Persist cart to localStorage
   useEffect(() => {
@@ -321,12 +334,20 @@ export function CustomerOrderingView({
   const handlePlaceOrder = async () => {
     if (cart.length === 0) return;
 
+    if (orderType === "takeaway") {
+      const cleanPhone = customerPhone.replace(/\D/g, "").slice(-10);
+      if (!cleanPhone || cleanPhone.length !== 10 || !/^[6-9]\d{9}$/.test(cleanPhone)) {
+        setOrderError("Please enter a valid 10-digit Indian mobile number for takeaway pickup.");
+        return;
+      }
+    }
+
     setPlacingOrder(true);
     setOrderError(null);
 
     const payload = {
-      table_id: table.id,
-      order_type: "dine_in" as const,
+      table_id: orderType === "dine_in" && table ? table.id : undefined,
+      order_type: orderType,
       customer_name: customerName,
       customer_phone: customerPhone,
       note: orderNote,
@@ -360,7 +381,11 @@ export function CustomerOrderingView({
             liveChannel.send({
               type: "broadcast",
               event: "new_order",
-              payload: { orderId: res.data?.orderId, orderNo: res.data?.orderNo },
+              payload: {
+                orderId: res.data?.orderId,
+                orderNo: res.data?.orderNo,
+                orderType,
+              },
             });
           }
         });
@@ -369,7 +394,15 @@ export function CustomerOrderingView({
       }
 
       // Redirect to live order tracking view
-      router.push(`/${restaurant.slug}/${table.slug}?orderId=${res.data.orderId}`);
+      if (orderType === "takeaway") {
+        router.push(
+          `/${restaurant.slug}/order/${res.data.publicToken || res.data.orderId}`
+        );
+      } else {
+        router.push(
+          `/${restaurant.slug}/${table?.slug || "order"}?orderId=${res.data.orderId}`
+        );
+      }
     } else {
       setOrderError(res.error || "Failed to place order. Please check with counter staff.");
     }
@@ -377,6 +410,7 @@ export function CustomerOrderingView({
 
   // Handle Call Waiter
   const handleCallWaiter = async () => {
+    if (!table) return;
     setCallingWaiter(true);
     const res = await callWaiterAction(restaurant.slug, {
       table_id: table.id,
@@ -405,39 +439,51 @@ export function CustomerOrderingView({
                 <h1 className="font-display text-base font-bold text-ink leading-tight truncate capitalize">
                   {restaurant.name}
                 </h1>
-                <p className="text-xs font-bold text-primary flex items-center gap-1">
-                  <span>{table.label}</span>
-                  {table.section && (
-                    <span className="text-muted font-normal">· {table.section}</span>
-                  )}
-                </p>
+                {orderType === "takeaway" || !table ? (
+                  <p className="text-xs font-bold text-amber-800 flex items-center gap-1">
+                    <span>🥡 Takeaway (Pickup)</span>
+                  </p>
+                ) : (
+                  <p className="text-xs font-bold text-primary flex items-center gap-1">
+                    <span>{table.label}</span>
+                    {table.section && (
+                      <span className="text-muted font-normal">· {table.section}</span>
+                    )}
+                  </p>
+                )}
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCallWaiter}
-              disabled={callingWaiter || waiterCalled}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
-                waiterCalled
-                  ? "bg-success text-white border-transparent"
-                  : "border-line text-ink hover:bg-bg"
-              }`}
-            >
-              {callingWaiter ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : waiterCalled ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  Waiter Alerted
-                </>
-              ) : (
-                <>
-                  <BellRing className="w-3.5 h-3.5 text-muted" />
-                  Call Waiter
-                </>
-              )}
-            </button>
+            {orderType === "takeaway" || !table ? (
+              <div className="px-2.5 py-1 rounded-[6px] bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">
+                ⚡ Ready ~{restaurant.takeaway_prep_min || 15}m
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleCallWaiter}
+                disabled={callingWaiter || waiterCalled}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
+                  waiterCalled
+                    ? "bg-success text-white border-transparent"
+                    : "border-line text-ink hover:bg-bg"
+                }`}
+              >
+                {callingWaiter ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : waiterCalled ? (
+                  <>
+                    <Check className="w-3.5 h-3.5" />
+                    Waiter Alerted
+                  </>
+                ) : (
+                  <>
+                    <BellRing className="w-3.5 h-3.5 text-muted" />
+                    Call Waiter
+                  </>
+                )}
+              </button>
+            )}
           </div>
 
           {/* Search & Veg Filter */}
@@ -663,6 +709,10 @@ export function CustomerOrderingView({
           onClose={() => setIsCartOpen(false)}
           restaurant={restaurant}
           table={table}
+          orderType={orderType}
+          onOrderTypeChange={(t) => setOrderType(t)}
+          acceptsTakeaway={restaurant.accepts_takeaway !== false}
+          takeawayPrepMin={restaurant.takeaway_prep_min || 15}
           cart={cart}
           onUpdateQty={handleUpdateQty}
           onUpdateItemNote={handleUpdateItemNote}

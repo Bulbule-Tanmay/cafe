@@ -111,7 +111,7 @@ export function CafeCard({ cafe }: CafeCardProps) {
           </div>
 
           <Link
-            href={`/${cafe.slug}?type=takeaway`}
+            href={`/${cafe.slug}/takeaway`}
             className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-[8px] bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors cursor-pointer"
           >
             <span>Order Takeaway</span>

@@ -28,6 +28,12 @@ const PUBLIC_ACTION_ALLOWLIST = new Set([
   // Public discovery actions
   "searchNearbyCafesAction",
   "joinCityWaitlistAction",
+  // Public takeaway & diner actions
+  "cancelTakeawayOrderAction",
+  "sendDinerOtpAction",
+  "verifyDinerOtpAction",
+  "getDinerOrdersAction",
+  "getDinerWalletAction",
 ]);
 
 const featuresDir = path.resolve(__dirname, "../features");

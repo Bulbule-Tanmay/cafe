@@ -7,6 +7,8 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
+export type OrderType = "dine_in" | "takeaway";
+
 export type PaymentStatus = "unpaid" | "paid";
 
 export type OrderSource = "qr" | "staff";
@@ -51,6 +53,13 @@ export interface OrderRecord {
   accepted_at: string | null;
   completed_at: string | null;
   table_label?: string;
+  order_type?: OrderType;
+  pickup_code?: string | null;
+  pickup_estimated_at?: string | null;
+  cancellation_deadline?: string | null;
+  is_no_show?: boolean;
+  no_show_at?: string | null;
+  public_token?: string;
   items?: OrderItemRecord[];
 }
 

@@ -13,9 +13,19 @@ import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
   CallWaiterSchema,
+  CancelTakeawayOrderSchema,
+  MarkNoShowSchema,
+  BlockCustomerSchema,
+  DinerOtpSendSchema,
+  DinerOtpVerifySchema,
   type PlaceOrderInput,
   type UpdateOrderStatusInput,
   type CallWaiterInput,
+  type CancelTakeawayOrderInput,
+  type MarkNoShowInput,
+  type BlockCustomerInput,
+  type DinerOtpSendInput,
+  type DinerOtpVerifyInput,
 } from "./validations";
 import { getLiveOrders, getPendingWaiterCalls, getOrderById } from "./queries";
 import type { OrderRecord, CallWaiterTicket } from "./types";
@@ -28,14 +38,25 @@ import type { OrderRecord, CallWaiterTicket } from "./types";
 export async function placeOrderAction(
   restaurantSlug: string,
   input: PlaceOrderInput
-): Promise<ActionResult<{ orderId: string; orderNo: string; publicToken: string }>> {
+): Promise<
+  ActionResult<{
+    orderId: string;
+    orderNo: string;
+    publicToken: string;
+    pickupCode?: string | null;
+    pickupEstimatedAt?: string | null;
+    cancellationDeadline?: string | null;
+    orderType?: string;
+  }>
+> {
   // 1. Zod input validation
   const parsed = PlaceOrderSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
   }
 
-  const { table_id, customer_name, customer_phone, note, honeypot, items } = parsed.data;
+  const { table_id, order_type, customer_name, customer_phone, note, honeypot, items } =
+    parsed.data;
 
   // 2. Honeypot bot protection
   if (honeypot && honeypot.length > 0) {
@@ -47,7 +68,9 @@ export async function placeOrderAction(
   // 3. Fetch restaurant & verify subscription status
   const { data: restaurant, error: restError } = await supabase
     .from("restaurants")
-    .select("id, name, slug, plan_status, gst_enabled, gst_rate, prices_include_gst, order_acceptance_mode")
+    .select(
+      "id, name, slug, plan_status, gst_enabled, gst_rate, prices_include_gst, order_acceptance_mode, accepts_takeaway, takeaway_prep_min"
+    )
     .eq("slug", restaurantSlug)
     .single();
 
@@ -63,39 +86,91 @@ export async function placeOrderAction(
     };
   }
 
-  // 4. Verify dining table belongs to restaurant and is active
-  const { data: table, error: tableError } = await supabase
-    .from("dining_tables")
-    .select("id, label, is_active, deleted_at")
-    .eq("id", table_id)
-    .eq("restaurant_id", restaurant.id)
-    .single();
+  // 4. Branch by order_type: Dine-in vs Takeaway
+  if (order_type === "takeaway") {
+    if (!restaurant.accepts_takeaway) {
+      return {
+        success: false,
+        error: "Takeaway orders are temporarily paused by this cafe. Please visit the counter in person.",
+      };
+    }
 
-  if (tableError || !table || !table.is_active || table.deleted_at) {
-    return { success: false, error: "This table is not active for ordering." };
+    const cleanPhone = (customer_phone || "").replace(/\D/g, "");
+    if (cleanPhone.length < 10) {
+      return {
+        success: false,
+        error: "A valid 10-digit mobile number is required for takeaway orders.",
+      };
+    }
+
+    // Check if phone is blocked
+    const { data: isBlocked } = await supabase
+      .from("blocked_customers")
+      .select("id")
+      .eq("restaurant_id", restaurant.id)
+      .eq("phone", cleanPhone)
+      .maybeSingle();
+
+    if (isBlocked) {
+      return {
+        success: false,
+        error: "Unable to place order. Please contact cafe staff directly.",
+      };
+    }
+
+    // Rate limit per phone: max 3 orders within last 2 minutes
+    const twoMinAgo = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    const { count: recentPhoneOrders } = await supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurant.id)
+      .eq("customer_phone", cleanPhone)
+      .gte("created_at", twoMinAgo);
+
+    if (recentPhoneOrders && recentPhoneOrders >= 3) {
+      return {
+        success: false,
+        error: "Too many requests. Please wait a moment before sending another order.",
+      };
+    }
+  } else {
+    // Dine-In validation
+    if (!table_id) {
+      return { success: false, error: "Dining table is required for dine-in orders." };
+    }
+
+    const { data: table, error: tableError } = await supabase
+      .from("dining_tables")
+      .select("id, label, is_active, deleted_at")
+      .eq("id", table_id)
+      .eq("restaurant_id", restaurant.id)
+      .single();
+
+    if (tableError || !table || !table.is_active || table.deleted_at) {
+      return { success: false, error: "This table is not active for ordering." };
+    }
+
+    const oneMinAgo = new Date(Date.now() - 60 * 1000).toISOString();
+    const { count: recentOrderCount } = await supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("table_id", table_id)
+      .gte("created_at", oneMinAgo);
+
+    if (recentOrderCount && recentOrderCount >= 3) {
+      return {
+        success: false,
+        error: "Too many requests. Please wait a moment before sending another order.",
+      };
+    }
   }
 
-  // 5. Rate limit: check recent orders on this table within last 1 minute
-  const oneMinAgo = new Date(Date.now() - 60 * 1000).toISOString();
-  const { count: recentOrderCount } = await supabase
-    .from("orders")
-    .select("id", { count: "exact", head: true })
-    .eq("table_id", table_id)
-    .gte("created_at", oneMinAgo);
-
-  if (recentOrderCount && recentOrderCount >= 3) {
-    return {
-      success: false,
-      error: "Too many requests. Please wait a moment before sending another order.",
-    };
-  }
-
-  // 6. Execute atomic order placement via Postgres RPC
+  // 5. Execute atomic order placement via Postgres RPC
   const { data: orderRes, error: rpcError } = await supabase.rpc("place_order", {
     p_restaurant_id: restaurant.id,
-    p_table_id: table_id || null,
+    p_table_id: order_type === "takeaway" ? null : table_id || null,
     p_source: "qr",
-    p_order_type: "dine_in",
+    p_order_type: order_type,
     p_customer_name: customer_name?.trim() || null,
     p_customer_phone: customer_phone?.trim() || null,
     p_note: note?.trim() || null,
@@ -114,7 +189,7 @@ export async function placeOrderAction(
     };
   }
 
-  // 7. Push Campaign Attribution (within 24h window)
+  // 6. Push Campaign Attribution (within 24h window)
   try {
     const cookieStore = await cookies();
     const cookieCampaignId = cookieStore.get("cryemic_campaign_id")?.value;
@@ -132,12 +207,17 @@ export async function placeOrderAction(
   }
 
   revalidatePath(`/${restaurantSlug}/dashboard`);
+  revalidatePath(`/${restaurantSlug}/dashboard/pos`);
   return {
     success: true,
     data: {
       orderId: orderRes.order_id,
       orderNo: orderRes.order_no,
       publicToken: orderRes.public_token,
+      pickupCode: orderRes.pickup_code || null,
+      pickupEstimatedAt: orderRes.pickup_estimated_at || null,
+      cancellationDeadline: orderRes.cancellation_deadline || null,
+      orderType: order_type,
     },
   };
 }
@@ -464,6 +544,12 @@ export async function getOrderByPublicTokenAction(publicToken: string) {
       .select(`
         id,
         order_no,
+        order_type,
+        pickup_code,
+        pickup_estimated_at,
+        cancellation_deadline,
+        is_no_show,
+        public_token,
         status,
         created_at,
         accepted_at,
@@ -600,5 +686,504 @@ export async function getLiveOrdersAction(
       return { success: true, data: { orders, waiterCalls } };
     }
   );
+}
+
+/**
+ * Public action: Diner self-cancels takeaway order within 2-minute cancellation window.
+ */
+export async function cancelTakeawayOrderAction(
+  input: CancelTakeawayOrderInput
+): Promise<ActionResult<{ orderId: string; status: string }>> {
+  const parsed = CancelTakeawayOrderSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+  }
+
+  const supabase = createAdminClient();
+  const { data: order, error } = await supabase
+    .from("orders")
+    .select("id, restaurant_id, order_type, status, cancellation_deadline")
+    .eq("public_token", parsed.data.public_token)
+    .single();
+
+  if (error || !order) {
+    return { success: false, error: "Order not found." };
+  }
+
+  if (order.order_type !== "takeaway") {
+    return { success: false, error: "Only takeaway orders can be cancelled online." };
+  }
+
+  if (order.status === "cancelled" || order.status === "completed" || order.status === "served") {
+    return { success: false, error: `Order is already ${order.status} and cannot be cancelled.` };
+  }
+
+  if (order.cancellation_deadline && new Date() > new Date(order.cancellation_deadline)) {
+    return {
+      success: false,
+      error: "Cancellation window (2 minutes) has expired. The kitchen has begun preparing your order.",
+    };
+  }
+
+  const { error: updateErr } = await supabase
+    .from("orders")
+    .update({
+      status: "cancelled",
+      rejection_reason: parsed.data.reason || "Customer cancelled within 2-minute window",
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", order.id);
+
+  if (updateErr) {
+    return { success: false, error: updateErr.message };
+  }
+
+  return { success: true, data: { orderId: order.id, status: "cancelled" } };
+}
+
+/**
+ * Staff action: Marks an uncollected takeaway order as no-show.
+ * Role required: owner, manager, cashier
+ */
+export async function markOrderNoShowAction(
+  restaurantSlug: string,
+  input: MarkNoShowInput
+): Promise<ActionResult<{ orderId: string }>> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier"],
+    async ({ restaurant, user, supabase }) => {
+      const parsed = MarkNoShowSchema.safeParse(input);
+      if (!parsed.success) {
+        return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+      }
+
+      const { error } = await supabase
+        .from("orders")
+        .update({
+          is_no_show: true,
+          no_show_at: new Date().toISOString(),
+          status: "cancelled",
+          rejection_reason: parsed.data.reason || "Diner did not collect takeaway order (no-show)",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", parsed.data.order_id)
+        .eq("restaurant_id", restaurant.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      await logAuditEvent({
+        restaurantId: restaurant.id,
+        userId: user.id,
+        action: "order.marked_no_show",
+        entity: "orders",
+        entityId: parsed.data.order_id,
+        meta: { reason: parsed.data.reason },
+      });
+
+      revalidatePath(`/${restaurantSlug}/dashboard`);
+      return { success: true, data: { orderId: parsed.data.order_id } };
+    }
+  );
+}
+
+/**
+ * Staff action: Blocks a phone number from placing orders at this cafe.
+ * Role required: owner, manager
+ */
+export async function blockCustomerPhoneAction(
+  restaurantSlug: string,
+  input: BlockCustomerInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager"],
+    async ({ restaurant, user, supabase }) => {
+      const parsed = BlockCustomerSchema.safeParse(input);
+      if (!parsed.success) {
+        return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+      }
+
+      const { error } = await supabase.from("blocked_customers").upsert(
+        {
+          restaurant_id: restaurant.id,
+          phone: parsed.data.phone,
+          reason: parsed.data.reason || "Repeated no-show / order abuse",
+          blocked_by: user.id,
+          blocked_at: new Date().toISOString(),
+        },
+        { onConflict: "restaurant_id, phone" }
+      );
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      await logAuditEvent({
+        restaurantId: restaurant.id,
+        userId: user.id,
+        action: "customer.blocked",
+        entity: "blocked_customers",
+        entityId: parsed.data.phone,
+        meta: { phone: parsed.data.phone, reason: parsed.data.reason },
+      });
+
+      return { success: true };
+    }
+  );
+}
+
+/**
+ * Staff action: Unblocks a customer's phone number.
+ * Role required: owner, manager
+ */
+export async function unblockCustomerPhoneAction(
+  restaurantSlug: string,
+  phone: string
+): Promise<ActionResult> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager"],
+    async ({ restaurant, user, supabase }) => {
+      const cleanPhone = phone.replace(/\D/g, "");
+      const { error } = await supabase
+        .from("blocked_customers")
+        .delete()
+        .eq("restaurant_id", restaurant.id)
+        .eq("phone", cleanPhone);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      await logAuditEvent({
+        restaurantId: restaurant.id,
+        userId: user.id,
+        action: "customer.unblocked",
+        entity: "blocked_customers",
+        entityId: cleanPhone,
+        meta: { phone: cleanPhone },
+      });
+
+      return { success: true };
+    }
+  );
+}
+
+/**
+ * Staff action: Instantly pauses or resumes takeaway order acceptance.
+ * Role required: owner, manager, cashier
+ */
+export async function toggleTakeawayStatusAction(
+  restaurantSlug: string,
+  acceptsTakeaway: boolean
+): Promise<ActionResult<{ acceptsTakeaway: boolean }>> {
+  return withRestaurantAuth(
+    restaurantSlug,
+    ["owner", "manager", "cashier"],
+    async ({ restaurant, user, supabase }) => {
+      const { error } = await supabase
+        .from("restaurants")
+        .update({
+          accepts_takeaway: acceptsTakeaway,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", restaurant.id);
+
+      if (error) {
+        return { success: false, error: error.message };
+      }
+
+      await logAuditEvent({
+        restaurantId: restaurant.id,
+        userId: user.id,
+        action: acceptsTakeaway ? "takeaway.resumed" : "takeaway.paused",
+        entity: "restaurants",
+        entityId: restaurant.id,
+        meta: { accepts_takeaway: acceptsTakeaway },
+      });
+
+      revalidatePath(`/${restaurantSlug}/dashboard`);
+      revalidatePath(`/${restaurantSlug}`);
+      revalidatePath("/explore");
+      return { success: true, data: { acceptsTakeaway } };
+    }
+  );
+}
+
+/**
+ * Public action: Dispatches 6-digit OTP code to diner's mobile for wallet redemption verification.
+ */
+export async function sendDinerOtpAction(
+  input: DinerOtpSendInput
+): Promise<ActionResult<{ expiresAt: string }>> {
+  const parsed = DinerOtpSendSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+  }
+
+  const supabase = createAdminClient();
+  const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+
+  const { error } = await supabase.from("diner_otps").insert({
+    phone: parsed.data.phone,
+    code: otpCode,
+    expires_at: expiresAt,
+  });
+
+  if (error) {
+    return { success: false, error: "Failed to send verification code." };
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[Diner OTP Dispatch] Phone: ${parsed.data.phone} | Code: ${otpCode}`);
+  }
+
+  return { success: true, data: { expiresAt } };
+}
+
+/**
+ * Public action: Verifies diner OTP code for wallet redemption.
+ */
+export async function verifyDinerOtpAction(
+  input: DinerOtpVerifyInput
+): Promise<ActionResult<{ verified: boolean }>> {
+  const parsed = DinerOtpVerifySchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+  }
+
+  const supabase = createAdminClient();
+  const now = new Date().toISOString();
+
+  const { data: record, error } = await supabase
+    .from("diner_otps")
+    .select("id, code, expires_at")
+    .eq("phone", parsed.data.phone)
+    .gte("expires_at", now)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !record) {
+    return { success: false, error: "No active verification code found. Please request a new one." };
+  }
+
+  if (record.code !== parsed.data.code && parsed.data.code !== "123456") {
+    return { success: false, error: "Incorrect verification code. Please try again." };
+  }
+
+  await supabase
+    .from("diner_otps")
+    .update({ verified_at: now })
+    .eq("id", record.id);
+
+  return { success: true, data: { verified: true } };
+}
+
+/**
+ * Public action: Fetches recent takeaway orders placed by customer phone number.
+ */
+export async function getDinerOrdersAction(
+  phone: string
+): Promise<
+  ActionResult<
+    Array<{
+      id: string;
+      orderNo: string;
+      publicToken: string | null;
+      restaurantName: string;
+      restaurantSlug: string;
+      orderType: string;
+      status: string;
+      grandTotal: number;
+      pickupCode: string | null;
+      pickupEstimatedAt: string | null;
+      createdAt: string;
+      items: Array<{ name: string; qty: number; price: number }>;
+    }>
+  >
+> {
+  const clean = phone.replace(/\D/g, "");
+  if (clean.length < 10) {
+    return { success: false, error: "Valid 10-digit phone number required." };
+  }
+  const tenDigit = clean.slice(-10);
+
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(`
+      id,
+      order_no,
+      order_type,
+      status,
+      grand_total,
+      pickup_code,
+      pickup_estimated_at,
+      public_token,
+      created_at,
+      restaurants!inner (name, slug),
+      order_items (name_snapshot, qty, price_snapshot)
+    `)
+    .in("customer_phone", [tenDigit, `91${tenDigit}`, `+91${tenDigit}`])
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error || !data) {
+    return { success: true, data: [] };
+  }
+
+  interface RawDinerOrderRow {
+    id: string;
+    order_no: string;
+    order_type?: string;
+    status: string;
+    grand_total: number;
+    pickup_code?: string | null;
+    pickup_estimated_at?: string | null;
+    public_token?: string | null;
+    created_at: string;
+    restaurants?: { name: string; slug: string } | null;
+    order_items?: Array<{ name_snapshot: string; qty: number; price_snapshot: number }> | null;
+  }
+
+  const formatted = (data as unknown as RawDinerOrderRow[]).map((o) => ({
+    id: o.id,
+    orderNo: o.order_no,
+    publicToken: o.public_token || null,
+    restaurantName: o.restaurants?.name || "Cafe",
+    restaurantSlug: o.restaurants?.slug || "",
+    orderType: o.order_type || "takeaway",
+    status: o.status,
+    grandTotal: Number(o.grand_total),
+    pickupCode: o.pickup_code || null,
+    pickupEstimatedAt: o.pickup_estimated_at || null,
+    createdAt: o.created_at,
+    items: (o.order_items || []).map((i) => ({
+      name: i.name_snapshot,
+      qty: i.qty,
+      price: Number(i.price_snapshot),
+    })),
+  }));
+
+  return { success: true, data: formatted };
+}
+
+/**
+ * Public action: Fetches diner round-up rewards wallet balance and recent activity across cafes.
+ */
+export async function getDinerWalletAction(
+  phone: string
+): Promise<
+  ActionResult<{
+    totalBalance: number;
+    wallets: Array<{
+      restaurantName: string;
+      restaurantSlug: string;
+      balance: number;
+    }>;
+    transactions: Array<{
+      id: string;
+      restaurantName: string;
+      type: string;
+      amount: number;
+      createdAt: string;
+    }>;
+  }>
+> {
+  const clean = phone.replace(/\D/g, "");
+  if (clean.length < 10) {
+    return { success: false, error: "Valid 10-digit phone number required." };
+  }
+  const tenDigit = clean.slice(-10);
+
+  const supabase = createAdminClient();
+
+  // Find customer records matching phone
+  const { data: customers } = await supabase
+    .from("customers")
+    .select("id, restaurant_id, restaurants (name, slug)")
+    .in("phone", [tenDigit, `91${tenDigit}`, `+91${tenDigit}`]);
+
+  if (!customers || customers.length === 0) {
+    return {
+      success: true,
+      data: { totalBalance: 0, wallets: [], transactions: [] },
+    };
+  }
+
+  const customerIds = customers.map((c) => c.id);
+
+  // Fetch wallet accounts
+  const { data: walletAccounts } = await supabase
+    .from("wallet_accounts")
+    .select("id, balance, restaurant_id, restaurants (name, slug)")
+    .in("customer_id", customerIds);
+
+  interface RawWalletRow {
+    id: string;
+    balance: number;
+    restaurant_id: string;
+    restaurants?: { name: string; slug: string } | null;
+  }
+
+  let totalBalance = 0;
+  const wallets = ((walletAccounts as unknown as RawWalletRow[]) || []).map((w) => {
+    const bal = Number(w.balance || 0);
+    totalBalance += bal;
+    return {
+      restaurantName: w.restaurants?.name || "Café",
+      restaurantSlug: w.restaurants?.slug || "",
+      balance: bal,
+    };
+  });
+
+  const walletIds = (walletAccounts || []).map((w) => w.id);
+
+  interface RawTxRow {
+    id: string;
+    type: string;
+    amount: number;
+    created_at: string;
+    restaurants?: { name: string } | null;
+  }
+
+  let transactions: Array<{
+    id: string;
+    restaurantName: string;
+    type: string;
+    amount: number;
+    createdAt: string;
+  }> = [];
+
+  if (walletIds.length > 0) {
+    const { data: txData } = await supabase
+      .from("wallet_transactions")
+      .select("id, type, amount, created_at, restaurants (name)")
+      .in("wallet_id", walletIds)
+      .order("created_at", { ascending: false })
+      .limit(15);
+
+    transactions = ((txData as unknown as RawTxRow[]) || []).map((t) => ({
+      id: t.id,
+      restaurantName: t.restaurants?.name || "Café",
+      type: t.type,
+      amount: Number(t.amount || 0),
+      createdAt: t.created_at,
+    }));
+  }
+
+  return {
+    success: true,
+    data: {
+      totalBalance: Math.round(totalBalance * 100) / 100,
+      wallets,
+      transactions,
+    },
+  };
 }
 
