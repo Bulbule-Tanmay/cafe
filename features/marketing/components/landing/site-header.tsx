@@ -17,10 +17,11 @@ import {
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { id: "why-push", label: "Why Push" },
-  { id: "comparison", label: "Compare" },
-  { id: "how-it-works", label: "How it works" },
-  { id: "features", label: "Features" },
+  { id: "features", label: "OS Features" },
+  { id: "tour", label: "Tour" },
+  { id: "demo", label: "Live Demos" },
+  { id: "comparison", label: "Push vs WA" },
+  { id: "gallery", label: "Screenshots" },
   { id: "pricing", label: "Pricing" },
   { id: "faq", label: "FAQ" },
 ] as const;

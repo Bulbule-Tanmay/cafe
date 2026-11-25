@@ -124,3 +124,193 @@ export const HOME_FAQS: Faq[] = [
     category: "account",
   },
 ];
+
+export interface TourStep {
+  id: string;
+  tabLabel: string;
+  role: string;
+  title: string;
+  description: string;
+  imageSrc: string;
+  aspect: "mobile" | "desktop" | "receipt";
+  callouts: Array<{
+    title: string;
+    description: string;
+    badge: string;
+  }>;
+}
+
+export const PRODUCT_TOUR_STEPS: TourStep[] = [
+  {
+    id: "diner",
+    tabLabel: "1. Diner QR Experience",
+    role: "Guest on Phone",
+    title: "Instant table QR ordering with milk & sweetness choices",
+    description:
+      "Guests point their phone camera at the tabletop QR code and see your full menu loaded instantly on 4G. No App Store download, no APK, no registration wall. They customize milk, sweetness, and add-ons in seconds.",
+    imageSrc: "/marketing/screen-diner-menu.png",
+    aspect: "mobile",
+    callouts: [
+      {
+        badge: "0 app install",
+        title: "Standard Safari & Chrome browser",
+        description: "Works on every modern smartphone without installing an application.",
+      },
+      {
+        badge: "Indian FSSAI tags",
+        title: "Veg & Non-Veg indicators",
+        description: "Compliant green circle and red triangle standard marks beside every dish.",
+      },
+      {
+        badge: "One-tap consent",
+        title: "Soft Web Push opt-in prompt",
+        description: "Diners opt-in after ordering so you can message them on their lock screen.",
+      },
+    ],
+  },
+  {
+    id: "kitchen",
+    tabLabel: "2. Kitchen Display (KDS)",
+    role: "Kitchen & Baristas",
+    title: "Real-time 4-column tickets with audio chimes",
+    description:
+      "Replace paper kitchen order tickets (KOT) with a live, color-coded screen. The kitchen hears a soft chime whenever an order arrives and advances tickets from Pending to Preparing to Ready with one tap.",
+    imageSrc: "/marketing/screen-kds-board.png",
+    aspect: "desktop",
+    callouts: [
+      {
+        badge: "Instant sync",
+        title: "Real-time ticket updates",
+        description: "Orders land on the kitchen screen in milliseconds via Supabase Realtime.",
+      },
+      {
+        badge: "Auditory alert",
+        title: "Two-tone web audio chime",
+        description: "Staff hear a friendly two-tone bell so no ticket sits unnoticed on busy shifts.",
+      },
+      {
+        badge: "Clear stages",
+        title: "Pending → Preparing → Ready → Paid",
+        description: "Keeps front-of-house and kitchen completely synchronized without yelling.",
+      },
+    ],
+  },
+  {
+    id: "counter",
+    tabLabel: "3. Counter POS & Settlement",
+    role: "Cashier & Staff",
+    title: "Fast table billing, 50/50 GST and dynamic UPI QR",
+    description:
+      "Manage dine-in tables, walk-in takeaways, and quick settlements. Automatically computes 2.5% CGST + 2.5% SGST with rupee round-off, and prints 80mm thermal receipts or shares digital bills over WhatsApp.",
+    imageSrc: "/marketing/screen-pos-billing.png",
+    aspect: "desktop",
+    callouts: [
+      {
+        badge: "Statutory GST",
+        title: "50/50 CGST & SGST Split",
+        description: "Calculated pre-discount with exact fiscal-year invoice sequencing.",
+      },
+      {
+        badge: "0% commission",
+        title: "Dynamic NPCI UPI QR code",
+        description: "Bill-specific UPI QR deposited directly to your bank via GPay, PhonePe or Paytm.",
+      },
+      {
+        badge: "80mm thermal",
+        title: "One-click USB/Bluetooth printing",
+        description: "ESC/POS compatible thermal receipt formatting for standard printers.",
+      },
+    ],
+  },
+  {
+    id: "owner",
+    tabLabel: "4. Owner Analytics & Push",
+    role: "Café Owner",
+    title: "Broadcast offers for ₹0 and measure exact ₹ sales",
+    description:
+      "When Tuesday is quiet or rain pours, write a broadcast and watch it land on regulars' lock-screens. Cryemic tracks the exact rupee orders generated within 24 hours so you see tangible ROI on every message.",
+    imageSrc: "/marketing/screen-owner-dashboard.png",
+    aspect: "desktop",
+    callouts: [
+      {
+        badge: "₹0 per message",
+        title: "Unlimited lock-screen broadcasts",
+        description: "No WhatsApp per-conversation fee (₹0.75–₹0.90) and no risk of number suspension.",
+      },
+      {
+        badge: "Attribution window",
+        title: "24-hour revenue tracking",
+        description: "Know exactly how many diners ordered and the total ₹ revenue generated per campaign.",
+      },
+      {
+        badge: "DPDP compliant",
+        title: "Quiet Hours 10 PM to 8 AM",
+        description: "Automated schedule protects diners while staying fully compliant with Indian privacy law.",
+      },
+    ],
+  },
+];
+
+export interface IllustrativeScenario {
+  id: string;
+  tag: string;
+  title: string;
+  context: string;
+  action: string;
+  result: {
+    broadcastCost: string;
+    orders: string;
+    revenue: string;
+    roi: string;
+  };
+}
+
+export const ILLUSTRATIVE_SCENARIOS: IllustrativeScenario[] = [
+  {
+    id: "tuesday",
+    tag: "Mid-week slowdown",
+    title: "Quiet Tuesday Afternoon",
+    context: "Counter is empty at 3:30 PM with 4 staff on duty and 18 tables vacant.",
+    action: "Send lock-screen push: '☕ Buy 1 Pour-Over, Get 1 Fresh Scone on us before 6 PM.'",
+    result: {
+      broadcastCost: "₹0 (unlimited push)",
+      orders: "14 tables seated",
+      revenue: "₹6,320 attributed sales",
+      roi: "Pure profit on slow hours",
+    },
+  },
+  {
+    id: "rain",
+    tag: "Monsoon shower",
+    title: "Pouring Friday Evening",
+    context: "Sudden heavy rain in Indiranagar/Koregaon Park keeps diners inside their offices.",
+    action: "Send broadcast: '🌧️ Raining outside? Warm Belgian hot chocolate + toastie combo waiting for you.'",
+    result: {
+      broadcastCost: "₹0 (vs ₹900 on WhatsApp)",
+      orders: "22 orders placed",
+      revenue: "₹9,840 attributed sales",
+      roi: "Zero template delay",
+    },
+  },
+  {
+    id: "fresh-bake",
+    tag: "Weekend batch",
+    title: "Saturday Morning Croissants",
+    context: "Fresh batch of almond croissants comes out of the oven at 9:15 AM.",
+    action: "Send broadcast: '🥐 Flaky croissants just out of the oven! 20% off for the next 45 minutes.'",
+    result: {
+      broadcastCost: "₹0 (instant delivery)",
+      orders: "Sold out in 38 mins",
+      revenue: "₹4,620 attributed sales",
+      roi: "Zero unsold food waste",
+    },
+  },
+];
+
+export const ELSEWHERE_COST_BREAKDOWN = [
+  { item: "Standard Café POS & Billing Software", cost: "₹1,500 – ₹3,000 / mo" },
+  { item: "Table QR Ordering Platform", cost: "₹1,200 – ₹2,500 / mo" },
+  { item: "WhatsApp Marketing Campaigns (10k msgs)", cost: "₹7,500 – ₹9,000 / mo" },
+  { item: "Kitchen Display System (KDS) add-on", cost: "₹800 – ₹1,500 / mo" },
+  { item: "Aggregator Marketplace Commissions (15-25%)", cost: "₹15,000 – ₹45,000 / mo" },
+];
