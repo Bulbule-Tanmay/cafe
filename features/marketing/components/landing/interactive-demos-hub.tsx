@@ -51,34 +51,36 @@ export function InteractiveDemosHub() {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex justify-start sm:justify-center overflow-x-auto lp-hide-scroll gap-2 pb-2">
-          {[
-            { id: "push" as const, label: "Live Push Composer", icon: Bell },
-            { id: "calculator" as const, label: "WhatsApp Savings Calc", icon: Calculator },
-            { id: "menu" as const, label: "Interactive Table QR", icon: QrCode },
-            { id: "kds" as const, label: "KDS Board Simulator", icon: ChefHat },
-            { id: "billing" as const, label: "GST & Dynamic UPI", icon: Receipt },
-            { id: "attribution" as const, label: "24h ROI Attribution", icon: TrendingUp },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2",
-                  isActive
-                    ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.8)] border border-primary-light"
-                    : "bg-white/10 text-white/70 hover:bg-white/15 hover:text-white border border-white/10"
-                )}
-              >
-                <Icon className="w-3.5 h-3.5 text-accent" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="w-full overflow-x-auto lp-hide-scroll -mx-4 px-4 sm:mx-0 sm:px-0 pb-2">
+          <div className="flex w-max min-w-full justify-start md:justify-center md:flex-wrap items-center gap-2 sm:gap-2.5">
+            {[
+              { id: "push" as const, label: "Live Push Composer", icon: Bell },
+              { id: "calculator" as const, label: "WhatsApp Savings Calc", icon: Calculator },
+              { id: "menu" as const, label: "Interactive Table QR", icon: QrCode },
+              { id: "kds" as const, label: "KDS Board Simulator", icon: ChefHat },
+              { id: "billing" as const, label: "GST & Dynamic UPI", icon: Receipt },
+              { id: "attribution" as const, label: "24h ROI Attribution", icon: TrendingUp },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2",
+                    isActive
+                      ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.8)] border border-primary-light"
+                      : "bg-white/10 text-white/70 hover:bg-white/15 hover:text-white border border-white/10"
+                  )}
+                >
+                  <Icon className="w-3.5 h-3.5 text-accent" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Tab content containers */}

@@ -28,25 +28,27 @@ export function ProductTour() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex justify-start sm:justify-center overflow-x-auto lp-hide-scroll gap-2 pb-2">
-          {PRODUCT_TOUR_STEPS.map((step) => {
-            const isActive = step.id === activeStepId;
-            return (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => setActiveStepId(step.id)}
-                className={cn(
-                  "shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2",
-                  isActive
-                    ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.6)]"
-                    : "bg-white text-[#554D47] border border-[#E7DFD3] hover:border-primary/40"
-                )}
-              >
-                <span>{step.tabLabel}</span>
-              </button>
-            );
-          })}
+        <div className="w-full overflow-x-auto lp-hide-scroll -mx-4 px-4 sm:mx-0 sm:px-0 pb-2">
+          <div className="flex w-max min-w-full justify-start sm:justify-center sm:flex-wrap items-center gap-2 sm:gap-2.5">
+            {PRODUCT_TOUR_STEPS.map((step) => {
+              const isActive = step.id === activeStepId;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => setActiveStepId(step.id)}
+                  className={cn(
+                    "shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2",
+                    isActive
+                      ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.6)]"
+                      : "bg-white text-[#554D47] border border-[#E7DFD3] hover:border-primary/40"
+                  )}
+                >
+                  <span>{step.tabLabel}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Active Step Presentation */}

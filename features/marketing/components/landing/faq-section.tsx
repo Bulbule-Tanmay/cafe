@@ -51,41 +51,43 @@ export function FaqSection() {
           </div>
 
           {/* Category Tabs */}
-          <div className="flex justify-start sm:justify-center overflow-x-auto lp-hide-scroll gap-2 pb-1">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={cn(
-                "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer",
-                selectedCategory === "all"
-                  ? "bg-primary text-white border-primary shadow-sm"
-                  : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
-              )}
-            >
-              All Topics ({HOME_FAQS.length})
-            </button>
-            {FAQ_CATEGORIES.map((cat) => {
-              const count = HOME_FAQS.filter((f) => f.category === cat.id).length;
-              const isActive = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={cn(
-                    "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer flex items-center gap-1.5",
-                    isActive
-                      ? "bg-primary text-white border-primary shadow-sm"
-                      : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
-                  )}
-                >
-                  <span>{cat.label}</span>
-                  <span className={cn("text-[10px] px-1.5 py-0.2 rounded-full", isActive ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-[#6F655C]")}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="w-full overflow-x-auto lp-hide-scroll -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
+            <div className="flex w-max min-w-full justify-start sm:justify-center sm:flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("all")}
+                className={cn(
+                  "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer",
+                  selectedCategory === "all"
+                    ? "bg-primary text-white border-primary shadow-sm"
+                    : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
+                )}
+              >
+                All Topics ({HOME_FAQS.length})
+              </button>
+              {FAQ_CATEGORIES.map((cat) => {
+                const count = HOME_FAQS.filter((f) => f.category === cat.id).length;
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={cn(
+                      "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer flex items-center gap-1.5",
+                      isActive
+                        ? "bg-primary text-white border-primary shadow-sm"
+                        : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
+                    )}
+                  >
+                    <span>{cat.label}</span>
+                    <span className={cn("text-[10px] px-1.5 py-0.2 rounded-full", isActive ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-[#6F655C]")}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
