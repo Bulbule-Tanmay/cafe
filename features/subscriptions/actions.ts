@@ -767,12 +767,17 @@ export async function cancelSubscriptionAction(
       return { success: false, error: "No active subscription found to cancel." };
     }
 
-    // 2. Call Razorpay API to cancel at cycle end
+    // 2. Call Razorpay API to cancel at cycle end — MUST succeed before updating DB,
+    //    otherwise the mandate stays active on Razorpay and the owner gets charged.
     try {
       await cancelRazorpaySubscription(sub.razorpay_subscription_id, true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Razorpay cancel failed";
-      console.warn("Razorpay cancellation API notice:", msg);
+      console.error("Razorpay cancellation API failed — aborting DB update to prevent silent charge:", msg);
+      return {
+        success: false,
+        error: "Could not cancel your subscription on Razorpay. Please try again, or contact the Cryemic admin at help@cryemic.com if the issue persists.",
+      };
     }
 
     // 3. Mark cancel_at_period_end in DB
