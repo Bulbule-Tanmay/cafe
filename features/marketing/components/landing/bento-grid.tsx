@@ -38,7 +38,7 @@ export function BentoGrid() {
         {/* 8-Tile Responsive Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
           {/* Tile 1: Web Push Marketing (Large 8-col on desktop) */}
-          <article className="md:col-span-8 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-8 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-8 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-8 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
@@ -89,7 +89,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 2: Table QR Ordering (4-col on desktop) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-accent/20 text-[#9E6E00] flex items-center justify-center">
                 <QrCode className="w-5 h-5" />
@@ -120,7 +120,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 3: Realtime KDS Board (4-col on desktop) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <ChefHat className="w-5 h-5" />
@@ -153,7 +153,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 4: Statutory GST Billing (4-col on desktop) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <Receipt className="w-5 h-5" />
@@ -188,7 +188,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 5: Dynamic Bharat UPI QR (4-col on desktop) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-success/15 text-success flex items-center justify-center">
                 <Smartphone className="w-5 h-5" />
@@ -218,7 +218,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 6: Recipe Inventory & Low-Stock Alerts (4-col) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <Boxes className="w-5 h-5" />
@@ -246,7 +246,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 7: 5 Staff Roles & Granular Permissions (4-col) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                 <Users className="w-5 h-5" />
@@ -282,7 +282,7 @@ export function BentoGrid() {
           </article>
 
           {/* Tile 8: AI Bulk Menu Import (4-col) */}
-          <article className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
+          <article data-spotlight className="md:col-span-4 rounded-[28px] bg-white border border-[#E7DFD3] p-6 sm:p-7 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(31,26,23,0.06)] hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_30px_60px_-25px_rgba(184,64,42,0.18)] transition-all duration-300">
             <div className="space-y-3">
               <span className="w-10 h-10 rounded-xl bg-accent/20 text-[#9E6E00] flex items-center justify-center">
                 <Wand2 className="w-5 h-5" />
