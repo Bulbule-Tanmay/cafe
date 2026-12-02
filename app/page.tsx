@@ -21,6 +21,9 @@ import { TestimonialsSection } from "@/features/marketing/components/landing/tes
 import { PricingSection } from "@/features/marketing/components/landing/pricing-section";
 import { FaqSection } from "@/features/marketing/components/landing/faq-section";
 import { CtaFooter } from "@/features/marketing/components/landing/cta-footer";
+import { AnimatedStats } from "@/features/marketing/components/landing/animated-stats";
+import { WhatIsCryemic } from "@/features/marketing/components/landing/what-is-cryemic";
+import { PageExtras } from "@/features/marketing/components/landing/page-extras";
 import { HOME_FAQS } from "@/features/marketing/components/landing/data";
 import {
   JsonLd,
@@ -157,6 +160,7 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen bg-[#FAF7F2] text-[#1F1A17] font-sans selection:bg-primary/20 selection:text-primary overflow-x-clip">
       <JsonLd graph={schemaGraph} />
+      <PageExtras />
 
       {/* 1. Sticky Navigation with blur on scroll */}
       <SiteHeader brand={APP_CONFIG.name} />
@@ -206,6 +210,10 @@ export default function HomePage() {
                 </span>{" "}
                 for <span className="text-primary">₹0</span>.
               </h1>
+
+              <p className="text-lg sm:text-xl font-semibold text-[#1F1A17] leading-snug max-w-xl">
+                In plain words: customers order from a QR on the table, your kitchen sees it instantly, the bill is GST-ready — and a free phone notification brings regulars back.
+              </p>
 
               <p className="text-base sm:text-lg text-[#554D47] leading-relaxed max-w-xl">
                 Table QR ordering, live kitchen display, statutory 50/50 GST billing, dynamic UPI QR payments, and inventory. And when Tuesday is quiet, broadcast warm offers straight to your customers&apos; phone lock-screens — with zero WhatsApp fees.
@@ -271,23 +279,7 @@ export default function HomePage() {
 
           {/* Quick Stat Bar */}
           <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-14 sm:mt-18">
-            <dl className="grid grid-cols-2 md:grid-cols-4 rounded-[26px] bg-white border border-[#E7DFD3] shadow-[0_20px_50px_-25px_rgba(31,26,23,0.15)] divide-x divide-y md:divide-y-0 divide-[#E7DFD3] overflow-hidden">
-              {[
-                { v: "₹0", l: "per push message", sub: "unlimited broadcasts" },
-                { v: "₹499", l: "flat per month", sub: "GST-inclusive" },
-                { v: "0%", l: "commission on food", sub: "direct-to-bank settlement" },
-                { v: "<5 min", l: "to go live", sub: "zero hardware to buy" },
-              ].map((s) => (
-                <div key={s.l} className="px-4 py-5 sm:py-6 text-center">
-                  <dt className="sr-only">{s.l}</dt>
-                  <dd className="font-display text-3xl sm:text-4xl font-black tracking-tight text-primary tabular-nums">
-                    {s.v}
-                  </dd>
-                  <p aria-hidden="true" className="text-xs font-bold text-[#1F1A17] mt-1">{s.l}</p>
-                  <p aria-hidden="true" className="text-[10px] text-[#6F655C] font-medium">{s.sub}</p>
-                </div>
-              ))}
-            </dl>
+            <AnimatedStats />
           </div>
         </section>
 
@@ -305,6 +297,9 @@ export default function HomePage() {
             ))}
           </div>
         </div>
+
+        {/* ───────────────────── 3b. WHAT IS CRYEMIC (plain-language explainer) ───────────────────── */}
+        <WhatIsCryemic />
 
         {/* ───────────────────────── 4. BENTO GRID ───────────────────────── */}
         <BentoGrid />

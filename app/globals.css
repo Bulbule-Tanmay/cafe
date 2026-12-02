@@ -253,7 +253,36 @@ html {
   animation: lp-glow-border 6s ease infinite;
 }
 
+/* Tab / step auto-advance progress bar */
+@keyframes lp-tab-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.lp-tab-progress { animation: lp-tab-progress linear forwards; }
+
+/* QR scan line sweeping top → bottom */
+@keyframes lp-scan {
+  0%, 100% { top: 6%; }
+  50% { top: 92%; }
+}
+.lp-scan-line { animation: lp-scan 1.6s ease-in-out infinite; }
+
+/* Cursor spotlight on cards marked data-spotlight (position set from JS) */
+[data-spotlight] { position: relative; }
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(184, 64, 42, 0.10), transparent 70%);
+}
+[data-spotlight]:hover::before { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
-  .lp-float, .lp-marquee-track, .lp-ring, .lp-blob, .lp-notif-in, .lp-bar, .lp-animated-gradient-border { animation: none !important; }
+  .lp-float, .lp-marquee-track, .lp-ring, .lp-blob, .lp-notif-in, .lp-bar, .lp-animated-gradient-border, .lp-scan-line { animation: none !important; }
+  .lp-tab-progress { animation: none !important; width: 100%; }
   .lp-reveal, .lp-reveal.lp-pre { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
