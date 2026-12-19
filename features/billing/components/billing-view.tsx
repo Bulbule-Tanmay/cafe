@@ -61,6 +61,9 @@ export function BillingView({
   // Active view tab: "active" | "history"
   const [activeTab, setActiveTab] = useState<"active" | "history">("active");
 
+  // Mobile master-detail pane state (desktop shows both side-by-side)
+  const [mobilePane, setMobilePane] = useState<"list" | "bill">("list");
+
   // Selected order for billing
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(
     initialActiveOrders[0]?.id || null
@@ -374,6 +377,7 @@ export function BillingView({
       // Select next active order
       const remaining = activeOrders.filter((o) => o.id !== currentOrder.id);
       setSelectedOrderId(remaining[0]?.id || null);
+      setMobilePane("list");
 
       // Reset billing adjustments
       setDiscountType("none");
@@ -442,26 +446,26 @@ export function BillingView({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <button
             onClick={() => setActiveTab("active")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+            className={`flex-1 sm:flex-none justify-center whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
               activeTab === "active"
                 ? "bg-[#B8402A] text-white border-[#B8402A] shadow-xs"
                 : "bg-white text-[#6F655C] border-[#E7DFD3] hover:bg-[#FAF7F2]"
             }`}
           >
-            Unbilled Tables ({activeOrders.length})
+            Unbilled ({activeOrders.length})
           </button>
           <button
             onClick={() => setActiveTab("history")}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+            className={`flex-1 sm:flex-none justify-center whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
               activeTab === "history"
                 ? "bg-[#B8402A] text-white border-[#B8402A] shadow-xs"
                 : "bg-white text-[#6F655C] border-[#E7DFD3] hover:bg-[#FAF7F2]"
             }`}
           >
-            <History className="w-3.5 h-3.5" />
+            <History className="w-3.5 h-3.5 shrink-0" />
             <span>Bill History</span>
           </button>
         </div>
@@ -469,9 +473,9 @@ export function BillingView({
 
       {activeTab === "active" ? (
         /* TWO-PANE BILLING TERMINAL */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT PANE: ACTIVE UNBILLED ORDERS (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-4">
+          <div className={`lg:col-span-5 bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-4 ${mobilePane === "bill" ? "hidden lg:block" : "block"}`}>
             {/* Search & Filter */}
             <div className="space-y-2">
               <div className="relative">
@@ -517,6 +521,7 @@ export function BillingView({
                       key={order.id}
                       onClick={() => {
                         setSelectedOrderId(order.id);
+                        setMobilePane("bill");
                         setDiscountType("none");
                         setDiscountValue(0);
                         setSettleError(null);
@@ -570,13 +575,22 @@ export function BillingView({
           </div>
 
           {/* RIGHT PANE: BILLING TERMINAL & SETTLEMENT (7 cols) */}
-          <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-5">
+          <div className={`lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[#E7DFD3] shadow-xs space-y-4 sm:space-y-5 ${mobilePane === "list" ? "hidden lg:block" : "block"}`}>
+            {/* Mobile Back Button */}
+            <button
+              type="button"
+              onClick={() => setMobilePane("list")}
+              className="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#6F655C] hover:text-[#1F1A17] pb-2 border-b border-[#E7DFD3] w-full"
+            >
+              <span>← Back to Unbilled Orders ({activeOrders.length})</span>
+            </button>
+
             {currentOrder && billBreakdown ? (
               <>
                 {/* Order Header */}
-                <div className="flex items-start justify-between border-b border-[#E7DFD3] pb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E7DFD3] pb-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <h2 className="text-base font-black text-[#1F1A17] font-display">
                         Bill for {currentOrder.table_label}
                       </h2>
@@ -636,7 +650,7 @@ export function BillingView({
 
                 {/* Discounts & Adjustments */}
                 <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3] space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#1F1A17] flex items-center gap-1.5">
                       <Percent className="w-3.5 h-3.5 text-[#B8402A]" />
                       Discount / Offer
@@ -734,7 +748,7 @@ export function BillingView({
 
                   {/* Wallet Balance Display & Redemption */}
                   {walletBalance > 0 && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex items-center justify-between text-xs animate-in fade-in">
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs animate-in fade-in">
                       <div className="space-y-0.5">
                         <span className="font-bold text-amber-900 flex items-center gap-1">
                           <Gift className="w-3.5 h-3.5 text-amber-600" />
@@ -854,40 +868,43 @@ export function BillingView({
                         <button
                           type="button"
                           onClick={() => setPaymentMode("upi")}
-                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "upi"
                               ? "bg-purple-50 border-purple-400 text-purple-900 ring-2 ring-purple-200"
                               : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
                           }`}
                         >
-                          <QrCode className="w-4 h-4 text-purple-700" />
-                          <span>100% UPI</span>
+                          <QrCode className="w-4 h-4 text-purple-700 shrink-0" />
+                          <span className="hidden sm:inline">100% UPI</span>
+                          <span className="sm:hidden">UPI</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setPaymentMode("cash")}
-                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "cash"
                               ? "bg-emerald-50 border-emerald-400 text-emerald-900 ring-2 ring-emerald-200"
                               : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
                           }`}
                         >
-                          <Banknote className="w-4 h-4 text-emerald-700" />
-                          <span>100% Cash</span>
+                          <Banknote className="w-4 h-4 text-emerald-700 shrink-0" />
+                          <span className="hidden sm:inline">100% Cash</span>
+                          <span className="sm:hidden">Cash</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setPaymentMode("split")}
-                          className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-bold transition ${
+                          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "split"
                               ? "bg-blue-50 border-blue-400 text-blue-900 ring-2 ring-blue-200"
                               : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
                           }`}
                         >
-                          <CreditCard className="w-4 h-4 text-blue-700" />
-                          <span>Split Payment</span>
+                          <CreditCard className="w-4 h-4 text-blue-700 shrink-0" />
+                          <span className="hidden sm:inline">Split Payment</span>
+                          <span className="sm:hidden">Split</span>
                         </button>
                       </div>
 
@@ -970,12 +987,12 @@ export function BillingView({
 
                         return (
                           <div className="bg-[#FAF7F2] p-3.5 rounded-xl border border-[#E7DFD3] space-y-3">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
                               <label className="text-[11px] font-bold text-[#1F1A17] flex items-center gap-1.5">
                                 <Banknote className="w-3.5 h-3.5 text-emerald-700" />
                                 Cash Tendered
                               </label>
-                              <div className="flex items-center gap-1">
+                              <div className="flex flex-wrap items-center gap-1">
                                 {quickNotes.map((note) => (
                                   <button
                                     key={note}
@@ -1069,12 +1086,12 @@ export function BillingView({
                 )}
 
                 {/* Action Buttons: Show UPI QR & Settle */}
-                <div className="flex gap-2 pt-2">
+                <div className="flex flex-col-reverse sm:flex-row gap-2 pt-2">
                   {restaurant.upi_id && (
                     <button
                       type="button"
                       onClick={() => setShowUpiModal(true)}
-                      className="px-4 py-3 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] hover:bg-slate-100 text-xs font-bold text-[#1F1A17] flex items-center gap-2 transition"
+                      className="w-full sm:w-auto justify-center px-4 py-3 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] hover:bg-slate-100 text-xs font-bold text-[#1F1A17] flex items-center gap-2 transition"
                     >
                       <QrCode className="w-4 h-4 text-purple-700" />
                       <span>Show UPI QR</span>
@@ -1085,7 +1102,7 @@ export function BillingView({
                     type="button"
                     onClick={handleSettleBill}
                     disabled={isSettling}
-                    className="flex-1 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Check className="w-4 h-4" />
                     <span>
@@ -1134,7 +1151,75 @@ export function BillingView({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List (no horizontal table scroll) */}
+          <div className="md:hidden space-y-3">
+            {filteredSettledBills.length === 0 ? (
+              <p className="py-10 text-center text-xs text-[#6F655C]">
+                No settled bills found.
+              </p>
+            ) : (
+              filteredSettledBills.map((bill) => (
+                <div
+                  key={bill.id}
+                  className="p-3.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2]/40 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-bold text-[#1F1A17] truncate">
+                        {bill.bill_number}
+                      </p>
+                      <p className="text-[11px] font-semibold text-[#6F655C] mt-0.5">
+                        {bill.table_label} • Order #{bill.order_no} • {bill.items.length} item{bill.items.length !== 1 ? "s" : ""}
+                      </p>
+                      {Number(bill.roundup_credit || 0) > 0 && (
+                        <span className="inline-block text-[10px] text-amber-700 font-semibold mt-0.5">
+                          ✨ +₹{bill.roundup_credit} reward
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-sm font-black text-[#1F1A17] tabular-nums shrink-0">
+                      {formatINR(bill.grand_total)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E7DFD3]/80">
+                    <div className="flex flex-wrap gap-1">
+                      {bill.payments && bill.payments.length > 0 ? (
+                        bill.payments.map((p, idx) => (
+                          <span
+                            key={idx}
+                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
+                              p.method === "cash"
+                                ? "bg-emerald-50 text-emerald-800"
+                                : p.method === "wallet"
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-purple-50 text-purple-800"
+                            }`}
+                          >
+                            {p.method}: {formatINR(p.amount)}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
+                          Paid
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      onClick={() => handleReprint(bill)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-white text-[11px] font-bold text-[#1F1A17] hover:bg-slate-50 transition"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-[#B8402A]" />
+                      <span>Reprint</span>
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">

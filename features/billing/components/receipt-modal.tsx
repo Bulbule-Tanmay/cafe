@@ -90,17 +90,26 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
       {/* On-Screen Container (hidden during browser print) */}
       <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative print:p-0 print:border-none print:shadow-none print:max-w-none print:w-full">
         {/* Modal Toolbar (hidden when printing) */}
-        <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] print:hidden">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-            <h3 className="text-sm font-bold text-[#1F1A17] font-display">
-              Bill Receipt Preview
-            </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#E7DFD3] print:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+              <h3 className="text-sm font-bold text-[#1F1A17] font-display">
+                Bill Receipt Preview
+              </h3>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition sm:hidden"
+              aria-label="Close receipt preview"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 w-full sm:w-auto">
             <button
               onClick={handleWhatsAppClick}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-white text-xs font-bold transition shadow-xs ${
+              className={`flex-1 sm:flex-none justify-center inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-lg text-white text-xs font-bold transition shadow-xs ${
                 whatsappSent ? "bg-emerald-700" : "bg-emerald-600 hover:bg-emerald-700"
               }`}
               title="Send bill on WhatsApp"
@@ -120,14 +129,15 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
 
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+              className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print</span>
             </button>
             <button
               onClick={onClose}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-600 transition"
+              className="hidden sm:inline-flex p-1 rounded-lg text-slate-400 hover:text-slate-600 transition"
+              aria-label="Close receipt preview"
             >
               <X className="w-5 h-5" />
             </button>

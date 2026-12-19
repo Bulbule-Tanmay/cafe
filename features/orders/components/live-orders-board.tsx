@@ -69,6 +69,15 @@ export function LiveOrdersBoard({
   const [acceptsTakeaway, setAcceptsTakeaway] = useState(restaurant.accepts_takeaway ?? true);
   const [togglingTakeaway, setTogglingTakeaway] = useState(false);
 
+  // Mobile single-column stage tab state (desktop still shows 2/4-col Kanban)
+  const [mobileStage, setMobileStage] = useState<"pending" | "preparing" | "ready" | "served">(() => {
+    if (initialOrders.some((o) => o.status === "pending")) return "pending";
+    if (initialOrders.some((o) => o.status === "accepted" || o.status === "preparing")) return "preparing";
+    if (initialOrders.some((o) => o.status === "ready")) return "ready";
+    if (initialOrders.some((o) => o.status === "served")) return "served";
+    return "pending";
+  });
+
   // Block customer modal state
   const [blockingOrder, setBlockingOrder] = useState<OrderRecord | null>(null);
   const [blockReason, setBlockReason] = useState("Repeated no-show on takeaway");
@@ -508,11 +517,11 @@ export function LiveOrdersBoard({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Refresh Button */}
           <button
             onClick={() => void syncLatestOrders(false)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17] hover:border-[#1F1A17] transition shadow-2xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17] hover:border-[#1F1A17] transition shadow-2xs whitespace-nowrap"
             title="Instant Refresh"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -527,7 +536,7 @@ export function LiveOrdersBoard({
                 soundEffects.playAcknowledgeBeep();
               }
             }}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition whitespace-nowrap ${
               soundEnabled
                 ? "bg-emerald-50 border-emerald-300 text-emerald-800"
                 : "bg-slate-100 border-slate-300 text-slate-600"
@@ -535,13 +544,15 @@ export function LiveOrdersBoard({
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="w-4 h-4 text-emerald-600" />
-                <span>Audio Alert: ON</span>
+                <Volume2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span className="hidden sm:inline">Audio Alert: ON</span>
+                <span className="sm:hidden">Sound ON</span>
               </>
             ) : (
               <>
-                <VolumeX className="w-4 h-4 text-slate-400" />
-                <span>Audio Muted</span>
+                <VolumeX className="w-4 h-4 text-slate-400 shrink-0" />
+                <span className="hidden sm:inline">Audio Muted</span>
+                <span className="sm:hidden">Muted</span>
               </>
             )}
           </button>
@@ -560,20 +571,21 @@ export function LiveOrdersBoard({
               }
             }}
             disabled={togglingTakeaway}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition whitespace-nowrap ${
               acceptsTakeaway
                 ? "bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100"
                 : "bg-slate-100 border-slate-300 text-slate-500 hover:bg-slate-200"
             }`}
             title="Toggle accepting online takeaway orders"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{acceptsTakeaway ? "Takeaway: Open" : "Takeaway: Paused"}</span>
+            <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{acceptsTakeaway ? "Takeaway: Open" : "Takeaway: Paused"}</span>
+            <span className="sm:hidden">{acceptsTakeaway ? "Takeaway ON" : "Paused"}</span>
           </button>
 
           <Link
             href={`/${restaurant.slug}/dashboard/pos`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs whitespace-nowrap ml-auto sm:ml-0"
           >
             <span>Staff POS</span>
             <ChevronRight className="w-4 h-4" />
@@ -582,12 +594,12 @@ export function LiveOrdersBoard({
       </div>
 
       {/* Filter Bar & Pickup Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
-        <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-1 rounded-xl border border-[#E7DFD3]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 sm:px-4 py-2.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+        <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E7DFD3] overflow-x-auto max-w-full">
           <button
             type="button"
             onClick={() => setOrderTypeFilter("all")}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 ${
               orderTypeFilter === "all"
                 ? "bg-white text-[#1F1A17] shadow-xs"
                 : "text-[#6F655C] hover:text-[#1F1A17]"
@@ -598,7 +610,7 @@ export function LiveOrdersBoard({
           <button
             type="button"
             onClick={() => setOrderTypeFilter("dine_in")}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 ${
               orderTypeFilter === "dine_in"
                 ? "bg-white text-[#1F1A17] shadow-xs"
                 : "text-[#6F655C] hover:text-[#1F1A17]"
@@ -609,7 +621,7 @@ export function LiveOrdersBoard({
           <button
             type="button"
             onClick={() => setOrderTypeFilter("takeaway")}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               orderTypeFilter === "takeaway"
                 ? "bg-amber-100 text-amber-950 border border-amber-300 shadow-xs"
                 : "text-[#6F655C] hover:text-[#1F1A17]"
@@ -625,7 +637,7 @@ export function LiveOrdersBoard({
         <button
           type="button"
           onClick={() => setSortByPickup(!sortByPickup)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
             sortByPickup
               ? "bg-amber-100 border-amber-300 text-amber-900 font-bold"
               : "bg-white border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17]"
@@ -637,10 +649,42 @@ export function LiveOrdersBoard({
         </button>
       </div>
 
+      {/* Mobile Stage Switcher Tabs */}
+      <div className="md:hidden grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+        {(
+          [
+            { id: "pending", label: "New", count: pendingOrders.length, dot: "bg-rose-500", activeBg: "bg-rose-50 border-rose-300 text-rose-900" },
+            { id: "preparing", label: "Prep", count: preparingOrders.length, dot: "bg-amber-500", activeBg: "bg-amber-50 border-amber-300 text-amber-900" },
+            { id: "ready", label: "Ready", count: readyOrders.length, dot: "bg-blue-500", activeBg: "bg-blue-50 border-blue-300 text-blue-900" },
+            { id: "served", label: "Served", count: servedOrders.length, dot: "bg-emerald-500", activeBg: "bg-emerald-50 border-emerald-300 text-emerald-900" },
+          ] as const
+        ).map((tab) => {
+          const active = mobileStage === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setMobileStage(tab.id)}
+              className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[11px] font-bold transition ${
+                active
+                  ? tab.activeBg
+                  : "bg-[#FAF7F2]/60 border-transparent text-[#6F655C]"
+              }`}
+            >
+              <span className="inline-flex items-center gap-1 leading-none">
+                <span className={`w-1.5 h-1.5 rounded-full ${tab.dot}`} />
+                {tab.label}
+              </span>
+              <span className="text-xs font-black mt-1 tabular-nums">{tab.count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* 4-Column Responsive Kanban Board */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* COLUMN 1: NEW / PENDING */}
-        <div className="bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex flex-col h-full min-h-[500px]">
+        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "pending" ? "flex" : "hidden md:flex"}`}>
           <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
@@ -677,7 +721,7 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 2: PREPARING */}
-        <div className="bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex flex-col h-full min-h-[500px]">
+        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "preparing" ? "flex" : "hidden md:flex"}`}>
           <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -712,7 +756,7 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 3: READY TO SERVE */}
-        <div className="bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex flex-col h-full min-h-[500px]">
+        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "ready" ? "flex" : "hidden md:flex"}`}>
           <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
@@ -747,7 +791,7 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 4: SERVED / UNPAID */}
-        <div className="bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex flex-col h-full min-h-[500px]">
+        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "served" ? "flex" : "hidden md:flex"}`}>
           <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -1060,15 +1104,15 @@ function OrderCard({
 
       {/* Card Footer: Total + Action Buttons */}
       <div className="pt-2.5 border-t border-[#E7DFD3] space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[10px] text-[#6F655C] block">Total</span>
-            <span className="text-xs font-black text-[#1F1A17]">
+            <span className="text-xs font-black text-[#1F1A17] tabular-nums">
               {formatINR(order.grand_total)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             {/* Pending Actions */}
             {onAccept && (
               <>
