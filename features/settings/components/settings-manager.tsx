@@ -352,19 +352,43 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
       setErrorMsg("Geolocation is not supported by this browser. Enter latitude and longitude manually.");
       return;
     }
+
+    const onSuccess = (pos: GeolocationPosition) => {
+      setLatVal(pos.coords.latitude.toFixed(6));
+      setLngVal(pos.coords.longitude.toFixed(6));
+      setLocatingCafe(false);
+      setSuccessMsg(
+        `Captured current location (±${Math.round(pos.coords.accuracy)} m accuracy). Click Save to apply.`
+      );
+    };
+
+    const showGeoError = (err: GeolocationPositionError) => {
+      setLocatingCafe(false);
+      if (err.code === err.PERMISSION_DENIED) {
+        setErrorMsg(
+          "Location access was denied by your browser or site policy. Allow location permission for this site (HTTPS required) or enter lat/lng manually."
+        );
+      } else if (err.code === err.TIMEOUT) {
+        setErrorMsg("Location request timed out. Try again near a window or enter lat/lng manually.");
+      } else {
+        setErrorMsg("Your device could not determine its position right now. Try again or enter lat/lng manually.");
+      }
+    };
+
     setLocatingCafe(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLatVal(pos.coords.latitude.toFixed(6));
-        setLngVal(pos.coords.longitude.toFixed(6));
-        setLocatingCafe(false);
-        setSuccessMsg(
-          `Captured current location (±${Math.round(pos.coords.accuracy)} m accuracy). Click Save to apply.`
-        );
-      },
-      () => {
-        setLocatingCafe(false);
-        setErrorMsg("Could not read your location. Allow location permission or enter lat/lng manually.");
+      onSuccess,
+      (err) => {
+        // Retry once with standard (Wi-Fi/network) accuracy indoors or on desktops
+        if (err.code === err.POSITION_UNAVAILABLE || err.code === err.TIMEOUT) {
+          navigator.geolocation.getCurrentPosition(onSuccess, showGeoError, {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 60000,
+          });
+          return;
+        }
+        showGeoError(err);
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );

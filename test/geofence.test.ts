@@ -326,6 +326,16 @@ async function runGeofenceTests() {
       actionsSrc.includes("resolveDineInGeofenceOutcome"),
       "placeOrderAction must enforce server-side geofence check"
     );
+
+    const nextConfigSrc = fs.readFileSync(path.resolve(__dirname, "../next.config.ts"), "utf-8");
+    assert(
+      !nextConfigSrc.includes("geolocation=()"),
+      "next.config.ts Permissions-Policy must not block same-origin geolocation"
+    );
+    assert(
+      nextConfigSrc.includes("geolocation=(self)"),
+      "next.config.ts Permissions-Policy must allow geolocation=(self)"
+    );
   }
   console.log("  ✓ KDS exclusion and server-side enforcement verified");
 
