@@ -2,7 +2,6 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { withRestaurantAuth, ActionResult } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { logAuditEvent } from "@/lib/audit";
 import {
   ProfileSettingsSchema,
@@ -12,7 +11,6 @@ import {
   OperationsSettingsSchema,
   RoundupRewardSettingsSchema,
   TakeawayDiscoverySettingsSchema,
-  GeofenceSettingsSchema,
   type ProfileSettingsInput,
   type BillingTaxSettingsInput,
   type PaymentSettingsInput,
@@ -20,7 +18,6 @@ import {
   type OperationsSettingsInput,
   type RoundupRewardSettingsInput,
   type TakeawayDiscoverySettingsInput,
-  type GeofenceSettingsInput,
 } from "./validations";
 import { geocodeAddressNominatim } from "@/lib/geo";
 
@@ -431,66 +428,6 @@ export async function geocodeRestaurantAddressAction(
     revalidatePath(`/explore`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     return { success: true, data: geocoded };
-  });
-}
-
-/**
- * Updates dine-in geofence guard and QR ordering pause settings.
- * Role required: owner, manager.
- * Uses scoped admin client after withRestaurantAuth because restaurants UPDATE RLS is owner-only.
- */
-export async function updateGeofenceSettingsAction(
-  restaurantSlug: string,
-  input: GeofenceSettingsInput
-): Promise<ActionResult> {
-  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user }) => {
-    const parsed = GeofenceSettingsSchema.safeParse(input);
-    if (!parsed.success) {
-      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
-    }
-
-    const { lat, lng, geofence_radius_m, geofence_enabled, qr_ordering_paused } = parsed.data;
-
-    if (geofence_enabled && (lat === null || lng === null)) {
-      return {
-        success: false,
-        error: "Save your café's latitude and longitude before enabling the geofence.",
-      };
-    }
-
-    const admin = createAdminClient();
-    const { error } = await admin
-      .from("restaurants")
-      .update({
-        lat,
-        lng,
-        geofence_radius_m,
-        geofence_enabled,
-        qr_ordering_paused,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", restaurant.id);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-
-    await logAuditEvent({
-      restaurantId: restaurant.id,
-      userId: user.id,
-      action: "settings.geofence_updated",
-      entity: "restaurants",
-      entityId: restaurant.id,
-      meta: { geofence_radius_m, geofence_enabled, qr_ordering_paused, has_coords: lat !== null && lng !== null },
-    });
-
-    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
-    revalidatePath(`/${restaurantSlug}`);
-    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
-    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
-    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
-    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
-    return { success: true };
   });
 }
 

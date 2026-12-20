@@ -52,11 +52,6 @@ const QR_ORDERING_FAQS = [
     answer:
       "Counter staff can toggle an item's availability in one tap from the dashboard. The item immediately reflects as 'Sold Out' on diner mobile screens, preventing kitchen bottlenecks.",
   },
-  {
-    question: "Can someone place fake orders using a screenshot of our table QR code?",
-    answer:
-      "When you turn on location-aware ordering, dine-in orders are accepted only from diners at your café, so shared QR screenshots can't be used from elsewhere. If a guest's phone blocks location, the order is held for quick staff confirmation instead of going straight to the kitchen.",
-  },
 ];
 
 export default function QrOrderingFeaturePage() {
@@ -161,16 +156,6 @@ export default function QrOrderingFeaturePage() {
               </h3>
               <p className="text-xs text-[#554D47] leading-relaxed">
                 Clean server-rendered markup with zero heavy bloated JavaScript frameworks. Menus load under 1 second on mobile networks.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2 shadow-xs">
-              <h3 className="font-bold text-sm text-[#1F1A17] flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Location-Aware Ordering
-              </h3>
-              <p className="text-xs text-[#554D47] leading-relaxed">
-                Orders are accepted only from diners at your café, so shared QR screenshots can&apos;t be used from elsewhere. Menu browsing always stays public.
               </p>
             </div>
 

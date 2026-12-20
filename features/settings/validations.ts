@@ -99,26 +99,6 @@ export const TakeawayDiscoverySettingsSchema = z.object({
   lng: z.coerce.number().min(-180).max(180).nullable().optional(),
 });
 
-export const GeofenceSettingsSchema = z
-  .object({
-    lat: z.coerce.number().finite().min(-90, "Latitude must be between -90 and 90").max(90, "Latitude must be between -90 and 90").nullable(),
-    lng: z.coerce.number().finite().min(-180, "Longitude must be between -180 and 180").max(180, "Longitude must be between -180 and 180").nullable(),
-    geofence_radius_m: z.coerce
-      .number()
-      .int("Radius must be a whole number of meters")
-      .min(30, "Minimum radius is 30 meters")
-      .max(500, "Maximum radius is 500 meters"),
-    geofence_enabled: z.boolean(),
-    qr_ordering_paused: z.boolean(),
-  })
-  .refine(
-    (data) => !data.geofence_enabled || (data.lat !== null && data.lng !== null),
-    {
-      message: "Save your café's latitude and longitude before enabling the geofence.",
-      path: ["geofence_enabled"],
-    }
-  );
-
 export type ProfileSettingsInput = z.infer<typeof ProfileSettingsSchema>;
 export type BillingTaxSettingsInput = z.infer<typeof BillingTaxSettingsSchema>;
 export type PaymentSettingsInput = z.infer<typeof PaymentSettingsSchema>;
@@ -126,4 +106,3 @@ export type ReceiptSettingsInput = z.infer<typeof ReceiptSettingsSchema>;
 export type OperationsSettingsInput = z.infer<typeof OperationsSettingsSchema>;
 export type RoundupRewardSettingsInput = z.infer<typeof RoundupRewardSettingsSchema>;
 export type TakeawayDiscoverySettingsInput = z.infer<typeof TakeawayDiscoverySettingsSchema>;
-export type GeofenceSettingsInput = z.infer<typeof GeofenceSettingsSchema>;

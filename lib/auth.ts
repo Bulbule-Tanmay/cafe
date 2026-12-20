@@ -40,11 +40,6 @@ export interface RestaurantRecord {
   takeaway_prep_min?: number;
   is_listed?: boolean;
   takeaway_hours?: Record<string, string> | null;
-  lat?: number | null;
-  lng?: number | null;
-  geofence_radius_m?: number;
-  geofence_enabled?: boolean;
-  qr_ordering_paused?: boolean;
   plan_status: PlanStatus;
   trial_started_at?: string | null;
   trial_ends_at?: string | null;
@@ -211,13 +206,6 @@ export const getCachedRestaurantBySlug = (slug: string) =>
           order_acceptance_mode,
           receipt_header,
           receipt_footer,
-          accepts_takeaway,
-          takeaway_prep_min,
-          lat,
-          lng,
-          geofence_radius_m,
-          geofence_enabled,
-          qr_ordering_paused,
           plan_status,
           trial_started_at,
           trial_ends_at,

@@ -10,7 +10,6 @@ import {
   updateOperationsSettingsAction,
   updateRoundupRewardSettingsAction,
   updateTakeawayDiscoverySettingsAction,
-  updateGeofenceSettingsAction,
   geocodeRestaurantAddressAction,
 } from "../actions";
 import {
@@ -40,20 +39,16 @@ import {
   Compass,
   MapPin,
   ExternalLink,
-  LocateFixed,
-  PauseCircle,
 } from "lucide-react";
 
 interface SettingsManagerProps {
   settings: RestaurantSettingsRecord;
-  userRole?: string;
 }
 
-export function SettingsManager({ settings, userRole = "owner" }: SettingsManagerProps) {
-  const isOwner = userRole === "owner" || userRole === "super_admin";
+export function SettingsManager({ settings }: SettingsManagerProps) {
   const [activeTab, setActiveTab] = useState<
-    "profile" | "tax" | "payments" | "receipts" | "operations" | "rewards" | "discovery" | "geofence"
-  >(isOwner ? "profile" : "geofence");
+    "profile" | "tax" | "payments" | "receipts" | "operations" | "rewards" | "discovery"
+  >("profile");
 
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -127,18 +122,6 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
     settings.geo_verified_at || null
   );
   const [geocoding, setGeocoding] = useState(false);
-
-  // Geofence & QR Ordering Guard state
-  const [geofenceEnabled, setGeofenceEnabled] = useState<boolean>(
-    settings.geofence_enabled ?? false
-  );
-  const [geofenceRadiusM, setGeofenceRadiusM] = useState<number>(
-    settings.geofence_radius_m ?? 120
-  );
-  const [qrOrderingPaused, setQrOrderingPaused] = useState<boolean>(
-    settings.qr_ordering_paused ?? false
-  );
-  const [locatingCafe, setLocatingCafe] = useState(false);
 
   const clearMessages = () => {
     setSuccessMsg(null);
@@ -345,85 +328,6 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
     }
   };
 
-  // Capture café coordinates via browser geolocation
-  const handleUseCurrentLocation = () => {
-    clearMessages();
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setErrorMsg("Geolocation is not supported by this browser. Enter latitude and longitude manually.");
-      return;
-    }
-
-    const onSuccess = (pos: GeolocationPosition) => {
-      setLatVal(pos.coords.latitude.toFixed(6));
-      setLngVal(pos.coords.longitude.toFixed(6));
-      setLocatingCafe(false);
-      setSuccessMsg(
-        `Captured current location (±${Math.round(pos.coords.accuracy)} m accuracy). Click Save to apply.`
-      );
-    };
-
-    const showGeoError = (err: GeolocationPositionError) => {
-      setLocatingCafe(false);
-      if (err.code === err.PERMISSION_DENIED) {
-        setErrorMsg(
-          "Location access was denied by your browser or site policy. Allow location permission for this site (HTTPS required) or enter lat/lng manually."
-        );
-      } else if (err.code === err.TIMEOUT) {
-        setErrorMsg("Location request timed out. Try again near a window or enter lat/lng manually.");
-      } else {
-        setErrorMsg("Your device could not determine its position right now. Try again or enter lat/lng manually.");
-      }
-    };
-
-    setLocatingCafe(true);
-    navigator.geolocation.getCurrentPosition(
-      onSuccess,
-      (err) => {
-        // Retry once with standard (Wi-Fi/network) accuracy indoors or on desktops
-        if (err.code === err.POSITION_UNAVAILABLE || err.code === err.TIMEOUT) {
-          navigator.geolocation.getCurrentPosition(onSuccess, showGeoError, {
-            enableHighAccuracy: false,
-            timeout: 10000,
-            maximumAge: 60000,
-          });
-          return;
-        }
-        showGeoError(err);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
-  };
-
-  // Geofence & QR Guard Save
-  const handleSaveGeofence = async (e: React.FormEvent) => {
-    e.preventDefault();
-    clearMessages();
-    const parsedLat = latVal.trim() !== "" ? parseFloat(latVal) : null;
-    const parsedLng = lngVal.trim() !== "" ? parseFloat(lngVal) : null;
-    const safeLat = parsedLat !== null && !isNaN(parsedLat) ? parsedLat : null;
-    const safeLng = parsedLng !== null && !isNaN(parsedLng) ? parsedLng : null;
-
-    if (geofenceEnabled && (safeLat === null || safeLng === null)) {
-      setErrorMsg("Save your café's latitude and longitude before enabling the geofence.");
-      return;
-    }
-
-    setSaving(true);
-    const res = await updateGeofenceSettingsAction(settings.slug, {
-      lat: safeLat,
-      lng: safeLng,
-      geofence_radius_m: Number(geofenceRadiusM),
-      geofence_enabled: geofenceEnabled,
-      qr_ordering_paused: qrOrderingPaused,
-    });
-    setSaving(false);
-    if (res.success) {
-      setSuccessMsg("QR ordering guard settings saved.");
-    } else {
-      setErrorMsg(res.error || "Failed to update geofence settings.");
-    }
-  };
-
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Notifications */}
@@ -443,9 +347,7 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
 
       {/* Settings Navigation Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-line">
-        {isOwner && (
-          <>
-            <button
+        <button
           onClick={() => {
             setActiveTab("profile");
             clearMessages();
@@ -542,22 +444,6 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
         >
           <Compass className="w-4 h-4" />
           <span>Discovery & Takeaway</span>
-        </button>
-          </>
-        )}
-
-        <button
-          onClick={() => {
-            setActiveTab("geofence");
-            clearMessages();
-          }}
-          className={`px-3.5 py-2 text-xs font-semibold rounded-[8px] flex items-center gap-2 cursor-pointer transition-colors ${activeTab === "geofence"
-              ? "bg-primary text-white"
-              : "bg-surface hover:bg-bg text-muted border border-line"
-            }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          <span>QR Guard & Geofence</span>
         </button>
       </div>
 
@@ -1433,221 +1319,6 @@ export function SettingsManager({ settings, userRole = "owner" }: SettingsManage
                       <>
                         <Save className="w-4 h-4" />
                         <span>Save Discovery & Takeaway Settings</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-      {/* Tab 8: QR Guard & Geofence */}
-      {activeTab === "geofence" && (
-        <div className="space-y-6">
-          <Card className="p-6">
-            <CardHeader className="p-0 pb-4">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-primary" />
-                <CardTitle>Dine-In Geofence & QR Ordering Guard</CardTitle>
-              </div>
-              <CardDescription>
-                Check that dine-in QR orders come from guests physically at your café so shared QR screenshots cannot flood your kitchen.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="p-0 pt-4 border-t border-line/60">
-              <form onSubmit={handleSaveGeofence} className="space-y-6">
-                {/* Toggle: Pause QR Ordering */}
-                <div className="flex items-start justify-between gap-4 p-4 rounded-[10px] bg-surface border border-line">
-                  <div className="space-y-1">
-                    <label className="text-sm font-semibold text-ink flex items-center gap-2">
-                      <PauseCircle className="w-4 h-4 text-amber-600" />
-                      <span>Pause QR Ordering</span>
-                      {qrOrderingPaused && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
-                          Paused
-                        </span>
-                      )}
-                    </label>
-                    <p className="text-xs text-muted max-w-xl">
-                      Immediately refuse all new QR table orders while keeping the menu viewable. Useful during rush hours or maintenance.
-                    </p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
-                    <input
-                      type="checkbox"
-                      checked={qrOrderingPaused}
-                      onChange={(e) => setQrOrderingPaused(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-rose-600"></div>
-                  </label>
-                </div>
-
-                {/* Café Location Coordinates */}
-                <div className="p-4 rounded-[10px] bg-surface border border-line space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <label className="text-sm font-semibold text-ink flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-primary" />
-                        <span>Café Coordinates</span>
-                      </label>
-                      <p className="text-xs text-muted mt-0.5">
-                        Stand inside the café and tap &quot;Use my current location&quot;, or enter latitude and longitude manually.
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleUseCurrentLocation}
-                      disabled={locatingCafe}
-                      className="shrink-0 gap-2 border-primary/30 text-primary hover:bg-primary/5 cursor-pointer text-xs"
-                    >
-                      {locatingCafe ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Locating...</span>
-                        </>
-                      ) : (
-                        <>
-                          <LocateFixed className="w-3.5 h-3.5" />
-                          <span>Use my current location</span>
-                        </>
-                      )}
-                    </Button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium text-ink mb-1">Latitude</label>
-                      <Input
-                        type="number"
-                        step="any"
-                        value={latVal}
-                        onChange={(e) => {
-                          setLatVal(e.target.value);
-                          if (!e.target.value.trim()) setGeofenceEnabled(false);
-                        }}
-                        placeholder="e.g. 18.520430"
-                        className="font-mono text-xs"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-ink mb-1">Longitude</label>
-                      <Input
-                        type="number"
-                        step="any"
-                        value={lngVal}
-                        onChange={(e) => {
-                          setLngVal(e.target.value);
-                          if (!e.target.value.trim()) setGeofenceEnabled(false);
-                        }}
-                        placeholder="e.g. 73.856743"
-                        className="font-mono text-xs"
-                      />
-                    </div>
-                  </div>
-
-                  {latVal && lngVal && (
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${latVal}&mlon=${lngVal}#map=18/${latVal}/${lngVal}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
-                    >
-                      <span>Verify pin on OpenStreetMap</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-
-                {/* Toggle: Enable Geofence */}
-                <div className="flex items-start justify-between gap-4 p-4 rounded-[10px] bg-surface border border-line">
-                  <div className="space-y-1">
-                    <label className="text-sm font-semibold text-ink flex items-center gap-2">
-                      <span>Enable Location-Aware Ordering</span>
-                      {geofenceEnabled ? (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                          Active
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700 border border-zinc-200">
-                          Off
-                        </span>
-                      )}
-                    </label>
-                    <p className="text-xs text-muted max-w-xl">
-                      Orders clearly outside the radius are rejected. Orders where location is denied or borderline are held for staff confirmation instead of going straight to the KDS.
-                      {(!latVal.trim() || !lngVal.trim()) && (
-                        <span className="block text-amber-700 font-medium mt-1">
-                          Save latitude and longitude above before turning this on.
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
-                    <input
-                      type="checkbox"
-                      checked={geofenceEnabled}
-                      disabled={!latVal.trim() || !lngVal.trim()}
-                      onChange={(e) => setGeofenceEnabled(e.target.checked)}
-                      className="sr-only peer"
-                    />
-                    <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-disabled:opacity-40 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                  </label>
-                </div>
-
-                {/* Radius Control */}
-                <div className="p-4 rounded-[10px] bg-surface border border-line space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-semibold text-ink">
-                      Geofence Radius (Meters)
-                    </label>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-md bg-primary/10 text-primary tabular-nums">
-                      {geofenceRadiusM} m
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted">
-                    100 to 150 m works best indoors. Allowed range: 30 to 500 m.
-                  </p>
-                  <div className="flex items-center gap-4 pt-1">
-                    <input
-                      type="range"
-                      min="30"
-                      max="500"
-                      step="10"
-                      value={geofenceRadiusM}
-                      onChange={(e) => setGeofenceRadiusM(Number(e.target.value))}
-                      className="w-full accent-primary cursor-pointer"
-                    />
-                    <Input
-                      type="number"
-                      min="30"
-                      max="500"
-                      value={geofenceRadiusM}
-                      onChange={(e) => setGeofenceRadiusM(Number(e.target.value))}
-                      className="w-24 text-center font-bold tabular-nums"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-2 flex justify-end">
-                  <Button
-                    type="submit"
-                    disabled={saving}
-                    className="gap-2 cursor-pointer bg-primary text-white hover:bg-primary-hover font-semibold px-6"
-                  >
-                    {saving ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Saving...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4" />
-                        <span>Save QR Guard Settings</span>
                       </>
                     )}
                   </Button>

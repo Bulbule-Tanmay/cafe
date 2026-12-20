@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireRestaurantAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getLiveOrders, getAwaitingConfirmationOrders, getPendingWaiterCalls } from "@/features/orders/queries";
+import { getLiveOrders, getPendingWaiterCalls } from "@/features/orders/queries";
 import { LiveOrdersBoard } from "@/features/orders/components/live-orders-board";
 import { OnboardingChecklist } from "@/features/onboarding/components/onboarding-checklist";
 
@@ -26,10 +26,9 @@ export default async function DashboardLiveOrdersPage({
 
   const supabase = await createClient();
 
-  // 2. Query live orders, awaiting confirmation orders, waiter calls, and onboarding counts concurrently
-  const [liveOrders, awaitingOrders, pendingWaiterCalls, onboardingCountsRes] = await Promise.all([
+  // 2. Query live orders, waiter calls, and onboarding counts concurrently
+  const [liveOrders, pendingWaiterCalls, onboardingCountsRes] = await Promise.all([
     getLiveOrders(restaurant.id),
-    getAwaitingConfirmationOrders(restaurant.id),
     getPendingWaiterCalls(restaurant.id),
     supabase.rpc("get_restaurant_onboarding_counts", { p_restaurant_id: restaurant.id }),
   ]);
@@ -86,7 +85,6 @@ export default async function DashboardLiveOrdersPage({
           accepts_takeaway: restaurant.accepts_takeaway ?? true,
         }}
         initialOrders={liveOrders}
-        initialAwaitingOrders={awaitingOrders}
         initialWaiterCalls={pendingWaiterCalls}
       />
     </div>

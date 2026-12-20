@@ -88,7 +88,6 @@ const HOW_TO_STEPS = [
 
 const MARQUEE_ITEMS = [
   "Table QR ordering (zero app download)",
-  "Location-aware ordering guard",
   "Real-time 4-column KDS board",
   "Statutory 50/50 CGST & SGST billing",
   "Dynamic UPI QR (0% commission)",

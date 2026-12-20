@@ -5,7 +5,6 @@ import { FoodMark } from "@/components/ui/food-mark";
 import { Button } from "@/components/ui/button";
 import { formatINR, calculateBill } from "@/lib/money";
 import { CartItem } from "../types";
-import { TurnstileWidget } from "./turnstile-widget";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -53,10 +52,6 @@ interface CartDrawerProps {
   onPlaceOrder: () => void;
   honeypot: string;
   setHoneypot: (v: string) => void;
-  geofenceEnabled?: boolean;
-  qrOrderingPaused?: boolean;
-  onTurnstileVerify?: (token: string) => void;
-  onTurnstileExpire?: () => void;
 }
 
 export function CartDrawer({
@@ -92,10 +87,6 @@ export function CartDrawer({
   onPlaceOrder,
   honeypot,
   setHoneypot,
-  geofenceEnabled = false,
-  qrOrderingPaused = false,
-  onTurnstileVerify,
-  onTurnstileExpire,
 }: CartDrawerProps) {
   if (!isOpen) return null;
 
@@ -421,29 +412,13 @@ export function CartDrawer({
               ? "Payment is Pay at Pickup at the café counter via Cash, UPI, or Card."
               : "Payment is not charged online. Pay directly at the counter or to your server via cash or UPI."}
           </p>
-
-          {!isTakeaway && geofenceEnabled && (
-            <p className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-[8px] px-3 py-2 text-center">
-              When you tap Place Order, we&apos;ll ask for your location once to confirm you&apos;re at the café. If location is unavailable, staff will confirm your order.
-            </p>
-          )}
-
-          {qrOrderingPaused && (
-            <p className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-[8px] px-3 py-2 text-center">
-              QR ordering is temporarily paused at this café. Please order at the counter.
-            </p>
-          )}
-
-          {onTurnstileVerify && (
-            <TurnstileWidget onVerify={onTurnstileVerify} onExpire={onTurnstileExpire} />
-          )}
         </div>
 
         {/* Place Order CTA */}
         <div className="p-4 border-t border-line bg-surface">
           <Button
             onClick={onPlaceOrder}
-            disabled={placingOrder || cart.length === 0 || qrOrderingPaused || (isTakeaway && isPhoneInvalidForTakeaway)}
+            disabled={placingOrder || cart.length === 0 || (isTakeaway && isPhoneInvalidForTakeaway)}
             className="w-full h-11 text-sm font-semibold"
           >
             {placingOrder ? (

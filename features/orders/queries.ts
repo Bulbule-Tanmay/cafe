@@ -24,9 +24,6 @@ interface DbOrderQueryRow {
   pickup_estimated_at?: string | null;
   cancellation_deadline?: string | null;
   is_no_show?: boolean;
-  location_status?: "verified" | "outside" | "uncertain" | "not_checked";
-  location_distance_m?: number | null;
-  rejection_reason?: string | null;
   public_token?: string;
   dining_tables?: { label: string } | null;
   order_items?: Array<{
@@ -88,9 +85,6 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
       pickup_estimated_at,
       cancellation_deadline,
       is_no_show,
-      location_status,
-      location_distance_m,
-      rejection_reason,
       public_token,
       dining_tables (
         label
@@ -133,104 +127,6 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
     pickup_estimated_at: o.pickup_estimated_at || null,
     cancellation_deadline: o.cancellation_deadline || null,
     is_no_show: Boolean(o.is_no_show),
-    location_status: o.location_status || "not_checked",
-    location_distance_m: o.location_distance_m ?? null,
-    rejection_reason: o.rejection_reason ?? null,
-    public_token: o.public_token || undefined,
-    items: (o.order_items || []).map((i) => ({
-      ...i,
-      menu_item_id: i.menu_item_id ?? null,
-      price_snapshot: Number(i.price_snapshot),
-      modifiers_snapshot: i.modifiers_snapshot || [],
-      item_note: i.item_note ?? null,
-      status: i.status ?? "pending",
-      created_at: i.created_at,
-    })),
-  })) as OrderRecord[];
-}
-
-/**
- * Fetches dine-in orders awaiting staff confirmation (borderline or unavailable location).
- * Strictly excluded from getLiveOrders / KDS until confirmed to 'pending'.
- */
-export async function getAwaitingConfirmationOrders(
-  restaurantId: string
-): Promise<OrderRecord[]> {
-  const supabase = createAdminClient();
-
-  const { data: orders, error } = await supabase
-    .from("orders")
-    .select(`
-      id,
-      restaurant_id,
-      table_id,
-      order_no,
-      source,
-      status,
-      customer_name,
-      customer_phone,
-      note,
-      subtotal,
-      tax_total,
-      discount_total,
-      round_off,
-      grand_total,
-      payment_status,
-      bill_number,
-      created_at,
-      order_type,
-      pickup_code,
-      pickup_estimated_at,
-      cancellation_deadline,
-      is_no_show,
-      location_status,
-      location_distance_m,
-      rejection_reason,
-      public_token,
-      dining_tables (
-        label
-      ),
-      order_items (
-        id,
-        order_id,
-        menu_item_id,
-        name_snapshot,
-        price_snapshot,
-        qty,
-        modifiers_snapshot,
-        item_note,
-        status,
-        created_at
-      )
-    `)
-    .eq("restaurant_id", restaurantId)
-    .eq("status", "awaiting_confirmation")
-    .order("created_at", { ascending: true });
-
-  if (error || !orders) {
-    console.error("Error fetching awaiting confirmation orders:", error);
-    return [];
-  }
-
-  const rows = orders as unknown as DbOrderQueryRow[];
-
-  return rows.map((o) => ({
-    ...o,
-    order_no: String(o.order_no),
-    subtotal: Number(o.subtotal),
-    tax_total: Number(o.tax_total),
-    discount_total: Number(o.discount_total),
-    round_off: Number(o.round_off),
-    grand_total: Number(o.grand_total),
-    table_label: o.dining_tables?.label || (o.order_type === "takeaway" ? `Takeaway #${o.pickup_code || ""}` : "Table"),
-    order_type: o.order_type || (o.table_id ? "dine_in" : "takeaway"),
-    pickup_code: o.pickup_code || null,
-    pickup_estimated_at: o.pickup_estimated_at || null,
-    cancellation_deadline: o.cancellation_deadline || null,
-    is_no_show: Boolean(o.is_no_show),
-    location_status: o.location_status || "uncertain",
-    location_distance_m: o.location_distance_m ?? null,
-    rejection_reason: o.rejection_reason ?? null,
     public_token: o.public_token || undefined,
     items: (o.order_items || []).map((i) => ({
       ...i,
@@ -275,9 +171,6 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
       pickup_estimated_at,
       cancellation_deadline,
       is_no_show,
-      location_status,
-      location_distance_m,
-      rejection_reason,
       public_token,
       dining_tables (
         label
@@ -318,9 +211,6 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
     pickup_estimated_at: o.pickup_estimated_at || null,
     cancellation_deadline: o.cancellation_deadline || null,
     is_no_show: Boolean(o.is_no_show),
-    location_status: o.location_status || "not_checked",
-    location_distance_m: o.location_distance_m ?? null,
-    rejection_reason: o.rejection_reason ?? null,
     public_token: o.public_token || undefined,
     items: (o.order_items || []).map((i) => ({
       ...i,

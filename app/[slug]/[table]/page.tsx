@@ -35,7 +35,7 @@ export default async function CustomerTableOrderPage({
     return notFound();
   }
 
-  // 2. Check Plan Status or QR Ordering Pause
+  // 2. Check Plan Status
   if (restaurant.plan_status === "expired" || restaurant.plan_status === "suspended") {
     return (
       <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
@@ -125,8 +125,6 @@ export default async function CustomerTableOrderPage({
         gst_rate: Number(restaurant.gst_rate),
         prices_include_gst: restaurant.prices_include_gst,
         upi_id: restaurant.upi_id ?? null,
-        geofence_enabled: restaurant.geofence_enabled ?? false,
-        qr_ordering_paused: restaurant.qr_ordering_paused ?? false,
       }}
       table={{
         id: table.id,
