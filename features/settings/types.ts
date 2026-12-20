@@ -31,4 +31,7 @@ export interface RestaurantSettingsRecord {
   lat?: number | null;
   lng?: number | null;
   geo_verified_at?: string | null;
+  geofence_radius_m?: number;
+  geofence_enabled?: boolean;
+  qr_ordering_paused?: boolean;
 }

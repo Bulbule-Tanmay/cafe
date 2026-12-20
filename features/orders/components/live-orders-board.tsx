@@ -14,6 +14,7 @@ import {
   blockCustomerPhoneAction,
 } from "../actions";
 import { OrderRecord, OrderStatus, CallWaiterTicket } from "../types";
+import { AwaitingConfirmationTray } from "./awaiting-confirmation-tray";
 import {
   Bell,
   BellOff,
@@ -50,15 +51,18 @@ interface LiveOrdersBoardProps {
     accepts_takeaway?: boolean;
   };
   initialOrders: OrderRecord[];
+  initialAwaitingOrders?: OrderRecord[];
   initialWaiterCalls: CallWaiterTicket[];
 }
 
 export function LiveOrdersBoard({
   restaurant,
   initialOrders,
+  initialAwaitingOrders = [],
   initialWaiterCalls,
 }: LiveOrdersBoardProps) {
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
+  const [awaitingOrders, setAwaitingOrders] = useState<OrderRecord[]>(initialAwaitingOrders);
   const [waiterCalls, setWaiterCalls] = useState<CallWaiterTicket[]>(initialWaiterCalls);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -148,6 +152,12 @@ export function LiveOrdersBoard({
 
   useEffect(() => {
     queueMicrotask(() => {
+      setAwaitingOrders(initialAwaitingOrders);
+    });
+  }, [initialAwaitingOrders]);
+
+  useEffect(() => {
+    queueMicrotask(() => {
       setWaiterCalls(initialWaiterCalls);
     });
   }, [initialWaiterCalls]);
@@ -159,7 +169,18 @@ export function LiveOrdersBoard({
         const res = await getLiveOrdersAction(restaurant.slug);
         if (res.success && res.data) {
           const incomingOrders = res.data.orders;
+          const incomingAwaiting = res.data.awaitingOrders || [];
           const incomingWaiters = res.data.waiterCalls;
+
+          setAwaitingOrders((prev) => {
+            if (playSoundOnNew) {
+              const prevIds = new Set(prev.map((o) => o.id));
+              if (incomingAwaiting.some((o) => !prevIds.has(o.id))) {
+                soundEffects.playNewOrderChime();
+              }
+            }
+            return incomingAwaiting;
+          });
 
           setOrders((prev) => {
             if (playSoundOnNew) {
@@ -592,6 +613,14 @@ export function LiveOrdersBoard({
           </Link>
         </div>
       </div>
+
+      {/* Pending Staff Confirmation Tray (borderline / unavailable diner location) */}
+      <AwaitingConfirmationTray
+        restaurantId={restaurant.id}
+        restaurantSlug={restaurant.slug}
+        orders={awaitingOrders}
+        onChanged={() => void syncLatestOrders(false)}
+      />
 
       {/* Filter Bar & Pickup Sort */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 sm:px-4 py-2.5 rounded-2xl border border-[#E7DFD3] shadow-xs">

@@ -16,8 +16,12 @@ export default async function SettingsPage({
 }) {
   const { slug } = await params;
 
-  // Guard: Owner-only access
-  await requireRestaurantAccess(slug, ["owner"]);
+  // Guard: Owner & manager access (manager can manage geofence & QR guard)
+  const { membership, isSuperAdmin, isImpersonating } = await requireRestaurantAccess(slug, [
+    "owner",
+    "manager",
+  ]);
+  const userRole = isSuperAdmin || isImpersonating ? "owner" : (membership?.role ?? "manager");
 
   const settings = await getRestaurantSettings(slug);
   if (!settings) {
@@ -35,12 +39,12 @@ export default async function SettingsPage({
             Restaurant Settings
           </h1>
           <p className="text-xs text-muted">
-            Manage your store profile, Indian GST tax parameters, Bharat UPI QR payments, and receipt branding.
+            Manage your store profile, Indian GST tax parameters, Bharat UPI QR payments, QR ordering guard, and receipt branding.
           </p>
         </div>
       </div>
 
-      <SettingsManager settings={settings} />
+      <SettingsManager settings={settings} userRole={userRole} />
     </div>
   );
 }

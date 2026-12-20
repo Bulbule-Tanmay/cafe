@@ -430,6 +430,21 @@ export function CustomerOrderStatusView({
               </div>
             </div>
           </div>
+        ) : order.status === "awaiting_confirmation" ? (
+          <div className="bg-amber-50 rounded-2xl p-5 border-2 border-amber-300 shadow-sm text-amber-950">
+            <div className="flex items-start gap-3">
+              <Clock className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-base font-bold">Waiting for Staff Confirmation</h2>
+                <p className="text-xs text-amber-900 mt-1">
+                  We couldn&apos;t verify your table location automatically, so our counter team has been alerted to confirm your order before sending it to the kitchen.
+                </p>
+                <p className="text-[11px] text-amber-800 mt-2 font-medium">
+                  This page updates automatically as soon as staff confirm it.
+                </p>
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm">
             <div className="relative mb-6">

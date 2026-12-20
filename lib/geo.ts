@@ -11,6 +11,216 @@ export interface GeoLocation {
   lng: number;
 }
 
+export interface ReportedGeoLocation extends GeoLocation {
+  accuracy_m?: number | null;
+}
+
+export type LocationStatus = "verified" | "outside" | "uncertain" | "not_checked";
+
+export interface LocationEvaluation {
+  status: Exclude<LocationStatus, "not_checked">;
+  distanceMeters: number | null;
+  reason: "within_radius" | "outside_radius" | "borderline" | "low_accuracy" | "location_unavailable";
+}
+
+export const GEOFENCE_DEFAULT_RADIUS_M = 120;
+export const GEOFENCE_MIN_RADIUS_M = 30;
+export const GEOFENCE_MAX_RADIUS_M = 500;
+export const GEOFENCE_MAX_ACCURACY_M = 150;
+export const GEOFENCE_OUTSIDE_MULTIPLIER = 1.5;
+
+function assertValidCoord(point: GeoLocation, label: string): void {
+  if (
+    !point ||
+    typeof point.lat !== "number" ||
+    typeof point.lng !== "number" ||
+    !Number.isFinite(point.lat) ||
+    !Number.isFinite(point.lng) ||
+    point.lat < -90 ||
+    point.lat > 90 ||
+    point.lng < -180 ||
+    point.lng > 180
+  ) {
+    throw new RangeError(`Invalid ${label} coordinates.`);
+  }
+}
+
+/**
+ * Calculates Great-Circle distance in meters between two lat/lng pairs via Haversine formula.
+ * Throws RangeError on invalid/impossible coordinates.
+ */
+export function haversineMeters(a: GeoLocation, b: GeoLocation): number {
+  assertValidCoord(a, "origin");
+  assertValidCoord(b, "destination");
+
+  const R = 6371000; // Earth mean radius in meters
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const lat1 = (a.lat * Math.PI) / 180;
+  const lat2 = (b.lat * Math.PI) / 180;
+
+  const h =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(Math.min(1, h)), Math.sqrt(Math.max(0, 1 - h)));
+  return Math.round(R * c);
+}
+
+/**
+ * Evaluates a diner's reported location against a restaurant geofence.
+ * - verified: (distance - accuracy) <= radius (or distance <= radius when accuracy omitted)
+ * - outside: (distance - accuracy) > radius * 1.5
+ * - uncertain: location unavailable/denied, accuracy > 150 m, or borderline
+ * Throws RangeError on impossible coordinates or negative/non-finite accuracy.
+ */
+export function evaluateLocation(input: {
+  restaurant: { lat: number; lng: number; geofence_radius_m: number };
+  reported: ReportedGeoLocation | null | undefined;
+}): LocationEvaluation {
+  const { restaurant, reported } = input;
+  assertValidCoord(restaurant, "restaurant");
+
+  const radius = restaurant.geofence_radius_m;
+  if (typeof radius !== "number" || !Number.isFinite(radius) || radius < GEOFENCE_MIN_RADIUS_M || radius > GEOFENCE_MAX_RADIUS_M) {
+    throw new RangeError("Invalid geofence radius.");
+  }
+
+  if (!reported) {
+    return {
+      status: "uncertain",
+      distanceMeters: null,
+      reason: "location_unavailable",
+    };
+  }
+
+  assertValidCoord(reported, "reported");
+
+  const accuracy = reported.accuracy_m;
+  if (accuracy !== undefined && accuracy !== null) {
+    if (typeof accuracy !== "number" || !Number.isFinite(accuracy) || accuracy < 0) {
+      throw new RangeError("Invalid reported accuracy.");
+    }
+  }
+
+  const distance = haversineMeters(restaurant, reported);
+
+  if (accuracy !== undefined && accuracy !== null && accuracy > GEOFENCE_MAX_ACCURACY_M) {
+    return {
+      status: "uncertain",
+      distanceMeters: distance,
+      reason: "low_accuracy",
+    };
+  }
+
+  const effectiveDistance =
+    accuracy !== undefined && accuracy !== null ? Math.max(0, distance - accuracy) : distance;
+
+  if (effectiveDistance <= radius) {
+    return {
+      status: "verified",
+      distanceMeters: distance,
+      reason: "within_radius",
+    };
+  }
+
+  if (effectiveDistance > radius * GEOFENCE_OUTSIDE_MULTIPLIER) {
+    return {
+      status: "outside",
+      distanceMeters: distance,
+      reason: "outside_radius",
+    };
+  }
+
+  return {
+    status: "uncertain",
+    distanceMeters: distance,
+    reason: "borderline",
+  };
+}
+
+export type DineInGeofenceOutcome =
+  | { action: "allow"; locationStatus: "verified" | "not_checked"; distanceMeters: number | null }
+  | { action: "hold"; locationStatus: "uncertain"; distanceMeters: number | null }
+  | { action: "reject"; locationStatus: "outside" | "not_checked"; distanceMeters: number | null; error: string };
+
+/**
+ * Resolves the server-side dine-in ordering decision from restaurant flags and reported location.
+ */
+export function resolveDineInGeofenceOutcome(input: {
+  qr_ordering_paused?: boolean | null;
+  geofence_enabled?: boolean | null;
+  geofence_radius_m?: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  reported?: ReportedGeoLocation | null;
+}): DineInGeofenceOutcome {
+  if (input.qr_ordering_paused) {
+    return {
+      action: "reject",
+      locationStatus: "not_checked",
+      distanceMeters: null,
+      error: "QR ordering is temporarily paused at this café. Please order at the counter.",
+    };
+  }
+
+  if (!input.geofence_enabled) {
+    return {
+      action: "allow",
+      locationStatus: "not_checked",
+      distanceMeters: null,
+    };
+  }
+
+  if (
+    input.lat === null ||
+    input.lat === undefined ||
+    input.lng === null ||
+    input.lng === undefined ||
+    !Number.isFinite(Number(input.lat)) ||
+    !Number.isFinite(Number(input.lng))
+  ) {
+    // Restaurant coordinates missing despite flag; avoid locking out diners silently
+    return {
+      action: "allow",
+      locationStatus: "not_checked",
+      distanceMeters: null,
+    };
+  }
+
+  const evaluation = evaluateLocation({
+    restaurant: {
+      lat: Number(input.lat),
+      lng: Number(input.lng),
+      geofence_radius_m: Number(input.geofence_radius_m ?? GEOFENCE_DEFAULT_RADIUS_M),
+    },
+    reported: input.reported ?? null,
+  });
+
+  if (evaluation.status === "verified") {
+    return {
+      action: "allow",
+      locationStatus: "verified",
+      distanceMeters: evaluation.distanceMeters,
+    };
+  }
+
+  if (evaluation.status === "outside") {
+    return {
+      action: "reject",
+      locationStatus: "outside",
+      distanceMeters: evaluation.distanceMeters,
+      error: "You seem to be away from the café. Please place dine-in orders from your table.",
+    };
+  }
+
+  return {
+    action: "hold",
+    locationStatus: "uncertain",
+    distanceMeters: evaluation.distanceMeters,
+  };
+}
+
 export interface GeocodedAddress {
   lat: number;
   lng: number;

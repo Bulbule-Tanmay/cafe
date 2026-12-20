@@ -50,6 +50,9 @@ async function fetchRestaurantSettings(
     lat: restaurant.lat !== null && restaurant.lat !== undefined ? Number(restaurant.lat) : null,
     lng: restaurant.lng !== null && restaurant.lng !== undefined ? Number(restaurant.lng) : null,
     geo_verified_at: restaurant.geo_verified_at || null,
+    geofence_radius_m: Number(restaurant.geofence_radius_m ?? 120),
+    geofence_enabled: Boolean(restaurant.geofence_enabled ?? false),
+    qr_ordering_paused: Boolean(restaurant.qr_ordering_paused ?? false),
   };
 }
 

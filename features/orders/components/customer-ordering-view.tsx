@@ -55,6 +55,8 @@ interface CustomerOrderingViewProps {
     upi_id: string | null;
     accepts_takeaway?: boolean;
     takeaway_prep_min?: number;
+    geofence_enabled?: boolean;
+    qr_ordering_paused?: boolean;
   };
   table?: {
     id: string;
@@ -345,6 +347,33 @@ export function CustomerOrderingView({
     setPlacingOrder(true);
     setOrderError(null);
 
+    // Request diner location ONLY at order-submit time for dine-in when geofence is enabled.
+    let reportedLat: number | null | undefined = undefined;
+    let reportedLng: number | null | undefined = undefined;
+    let reportedAccuracy: number | null | undefined = undefined;
+
+    if (orderType === "dine_in" && restaurant.geofence_enabled) {
+      try {
+        if (typeof navigator !== "undefined" && navigator.geolocation) {
+          const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              enableHighAccuracy: true,
+              timeout: 8000,
+              maximumAge: 30000,
+            });
+          });
+          reportedLat = pos.coords.latitude;
+          reportedLng = pos.coords.longitude;
+          reportedAccuracy = pos.coords.accuracy;
+        }
+      } catch {
+        // Location denied or unavailable — server will hold as awaiting_confirmation
+        reportedLat = null;
+        reportedLng = null;
+        reportedAccuracy = null;
+      }
+    }
+
     const payload = {
       table_id: orderType === "dine_in" && table ? table.id : undefined,
       order_type: orderType,
@@ -352,6 +381,9 @@ export function CustomerOrderingView({
       customer_phone: customerPhone,
       note: orderNote,
       honeypot,
+      lat: reportedLat,
+      lng: reportedLng,
+      accuracy_m: reportedAccuracy,
       items: cart.map((c) => ({
         menu_item_id: c.menuItemId,
         qty: c.qty,
@@ -740,6 +772,8 @@ export function CustomerOrderingView({
           onPlaceOrder={handlePlaceOrder}
           honeypot={honeypot}
           setHoneypot={setHoneypot}
+          geofenceEnabled={Boolean(restaurant.geofence_enabled)}
+          qrOrderingPaused={Boolean(restaurant.qr_ordering_paused)}
         />
 
         {/* Push Notification Opt-in Modal (Platform USP) - manual trigger only on cold menu browsing */}

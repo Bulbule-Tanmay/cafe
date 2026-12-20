@@ -1,4 +1,6 @@
 export type OrderStatus =
+  | "awaiting_confirmation"
+  | "pending_payment"
   | "pending"
   | "accepted"
   | "preparing"
@@ -59,6 +61,9 @@ export interface OrderRecord {
   cancellation_deadline?: string | null;
   is_no_show?: boolean;
   no_show_at?: string | null;
+  location_status?: "verified" | "outside" | "uncertain" | "not_checked";
+  location_distance_m?: number | null;
+  rejection_reason?: string | null;
   public_token?: string;
   items?: OrderItemRecord[];
 }

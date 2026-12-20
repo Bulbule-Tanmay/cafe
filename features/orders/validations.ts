@@ -28,6 +28,9 @@ export const PlaceOrderSchema = z
     note: z.string().max(300, "Order note too long").optional().or(z.literal("")),
     campaign_id: PostgresUUID.optional().nullable(),
     honeypot: z.string().max(0, "Bot detected").optional().or(z.literal("")),
+    lat: z.number().finite().min(-90, "Invalid latitude").max(90, "Invalid latitude").nullable().optional(),
+    lng: z.number().finite().min(-180, "Invalid longitude").max(180, "Invalid longitude").nullable().optional(),
+    accuracy_m: z.number().finite().min(0, "Invalid location accuracy").nullable().optional(),
     items: z.array(OrderItemInputSchema).min(1, "Order must contain at least 1 item").max(40),
   })
   .refine(
@@ -97,6 +100,8 @@ export const DinerOtpVerifySchema = z.object({
 export const UpdateOrderStatusSchema = z.object({
   order_id: PostgresUUID,
   status: z.enum([
+    "awaiting_confirmation",
+    "pending_payment",
     "pending",
     "accepted",
     "preparing",
