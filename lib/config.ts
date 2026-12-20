@@ -27,6 +27,24 @@ export const APP_CONFIG = {
 } as const;
 
 /**
+ * Order abuse protection & retention defaults.
+ */
+export const ORDER_PROTECTION = {
+  ipLimit: 10,
+  ipWindowSeconds: 600,
+  tableLimit: 5,
+  tableWindowSeconds: 600,
+  restaurantLimit: 200,
+  restaurantWindowSeconds: 600,
+  maxPendingOrdersPerTable: 4,
+  tableCooldownSeconds: 15,
+  maxQtyPerItem: 20,
+  maxItemsPerCart: 40,
+  rateLimitRetentionDays: 1,
+  phoneRetentionDays: 90,
+} as const;
+
+/**
  * Returns a canonical full URL for a given relative path.
  */
 export function getAppUrl(path: string = ""): string {

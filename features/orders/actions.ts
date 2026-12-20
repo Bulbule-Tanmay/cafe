@@ -1,14 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
+import { ORDER_PROTECTION } from "@/lib/config";
 import { withRestaurantAuth, getRestaurantEntitlement } from "@/lib/auth";
 import type { ActionResult } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { resolveDineInGeofenceOutcome } from "@/lib/geo";
+import { checkRateLimit, hashIpForRateLimit, verifyTurnstileToken } from "@/lib/rate-limit";
 import { sendPushToSubscription, type PushSubscriptionRecord } from "@/features/marketing/push-sender";
 import {
   PlaceOrderSchema,
@@ -58,8 +60,20 @@ export async function placeOrderAction(
     return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
   }
 
-  const { table_id, order_type, customer_name, customer_phone, note, honeypot, lat, lng, accuracy_m, items } =
-    parsed.data;
+  const {
+    table_id,
+    order_type,
+    customer_name,
+    customer_phone,
+    note,
+    honeypot,
+    turnstile_token,
+    idempotency_key,
+    lat,
+    lng,
+    accuracy_m,
+    items,
+  } = parsed.data;
 
   // 2. Honeypot bot protection
   if (honeypot && honeypot.length > 0) {
@@ -67,6 +81,23 @@ export async function placeOrderAction(
   }
 
   const supabase = createAdminClient();
+
+  // 2b. Client IP extraction (hashed before storing) & Turnstile server verification
+  let rawClientIp = "unknown";
+  try {
+    const reqHeaders = await headers();
+    rawClientIp =
+      reqHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      reqHeaders.get("x-real-ip")?.trim() ||
+      "unknown";
+  } catch {
+    // Non-request contexts (e.g. tests)
+  }
+
+  const turnstileCheck = await verifyTurnstileToken(turnstile_token, { remoteIp: rawClientIp });
+  if (!turnstileCheck.success) {
+    return { success: false, error: turnstileCheck.error || "Bot verification failed." };
+  }
 
   // 3. Fetch restaurant & verify subscription status
   const { data: restaurant, error: restError } = await supabase
@@ -79,6 +110,59 @@ export async function placeOrderAction(
 
   if (restError || !restaurant) {
     return { success: false, error: "Restaurant not found." };
+  }
+
+  // 3b. Idempotency replay check (stops double-taps & replays before hitting rate limits)
+  if (idempotency_key) {
+    const { data: existingOrder } = await supabase
+      .from("orders")
+      .select("id, order_no, public_token, pickup_code, pickup_estimated_at, cancellation_deadline, order_type, status, location_status")
+      .eq("restaurant_id", restaurant.id)
+      .eq("idempotency_key", idempotency_key)
+      .maybeSingle();
+
+    if (existingOrder) {
+      return {
+        success: true,
+        data: {
+          orderId: existingOrder.id,
+          orderNo: String(existingOrder.order_no),
+          publicToken: existingOrder.public_token,
+          pickupCode: existingOrder.pickup_code || null,
+          pickupEstimatedAt: existingOrder.pickup_estimated_at || null,
+          cancellationDeadline: existingOrder.cancellation_deadline || null,
+          orderType: existingOrder.order_type || order_type,
+          status: existingOrder.status,
+          locationStatus: existingOrder.location_status || "not_checked",
+        },
+      };
+    }
+  }
+
+  // 3c. Rate limits: hashed IP, table, and restaurant circuit breaker
+  const ipHash = hashIpForRateLimit(rawClientIp);
+  const ipLimitRes = await checkRateLimit(
+    `order:ip:${ipHash}`,
+    ORDER_PROTECTION.ipLimit,
+    ORDER_PROTECTION.ipWindowSeconds
+  );
+  if (!ipLimitRes.allowed) {
+    return {
+      success: false,
+      error: "Too many order attempts from your device. Please wait a few minutes and try again.",
+    };
+  }
+
+  const restLimitRes = await checkRateLimit(
+    `order:rest:${restaurant.id}`,
+    ORDER_PROTECTION.restaurantLimit,
+    ORDER_PROTECTION.restaurantWindowSeconds
+  );
+  if (!restLimitRes.allowed) {
+    return {
+      success: false,
+      error: "This café is receiving unusually high traffic right now. Please order at the counter.",
+    };
   }
 
   const entitlement = getRestaurantEntitlement(restaurant.plan_status);
@@ -164,17 +248,46 @@ export async function placeOrderAction(
       return { success: false, error: "This table is not active for ordering." };
     }
 
-    const oneMinAgo = new Date(Date.now() - 60 * 1000).toISOString();
-    const { count: recentOrderCount } = await supabase
+    const tableLimitRes = await checkRateLimit(
+      `order:table:${table_id}`,
+      ORDER_PROTECTION.tableLimit,
+      ORDER_PROTECTION.tableWindowSeconds
+    );
+    if (!tableLimitRes.allowed) {
+      return {
+        success: false,
+        error: "Too many orders from this table right now. Please wait a few minutes.",
+      };
+    }
+
+    // Cooldown between orders from the same table
+    const cooldownCutoff = new Date(
+      Date.now() - ORDER_PROTECTION.tableCooldownSeconds * 1000
+    ).toISOString();
+    const { count: cooldownCount } = await supabase
       .from("orders")
       .select("id", { count: "exact", head: true })
       .eq("table_id", table_id)
-      .gte("created_at", oneMinAgo);
+      .gte("created_at", cooldownCutoff);
 
-    if (recentOrderCount && recentOrderCount >= 3) {
+    if (cooldownCount && cooldownCount > 0) {
       return {
         success: false,
-        error: "Too many requests. Please wait a moment before sending another order.",
+        error: "Please wait a few seconds before placing another order for this table.",
+      };
+    }
+
+    // Max pending / awaiting_confirmation orders per table
+    const { count: pendingTableCount } = await supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("table_id", table_id)
+      .in("status", ["pending", "awaiting_confirmation"]);
+
+    if (pendingTableCount && pendingTableCount >= ORDER_PROTECTION.maxPendingOrdersPerTable) {
+      return {
+        success: false,
+        error: "This table already has several orders waiting for confirmation. Please check with your server.",
       };
     }
 
@@ -231,24 +344,30 @@ export async function placeOrderAction(
     };
   }
 
-  // 5b. Persist location audit result (status & distance only — never raw coordinates)
+  // 5b. Persist idempotency key & location audit result (status & distance only — never raw coordinates)
   // and hold uncertain dine-in orders in awaiting_confirmation so they stay off the KDS.
   let finalOrderStatus: string = orderRes.status;
-  if (order_type === "dine_in" && orderRes.order_id) {
+  if (orderRes.order_id && (idempotency_key || order_type === "dine_in")) {
     const auditUpdate: {
-      location_status: string;
-      location_distance_m: number | null;
+      idempotency_key?: string;
+      location_status?: string;
+      location_distance_m?: number | null;
       status?: string;
       accepted_at?: null;
-    } = {
-      location_status: dineInLocationStatus,
-      location_distance_m: dineInLocationDistanceM,
-    };
+    } = {};
 
-    if (holdForConfirmation) {
-      auditUpdate.status = "awaiting_confirmation";
-      auditUpdate.accepted_at = null;
-      finalOrderStatus = "awaiting_confirmation";
+    if (idempotency_key) {
+      auditUpdate.idempotency_key = idempotency_key;
+    }
+
+    if (order_type === "dine_in") {
+      auditUpdate.location_status = dineInLocationStatus;
+      auditUpdate.location_distance_m = dineInLocationDistanceM;
+      if (holdForConfirmation) {
+        auditUpdate.status = "awaiting_confirmation";
+        auditUpdate.accepted_at = null;
+        finalOrderStatus = "awaiting_confirmation";
+      }
     }
 
     const { error: auditErr } = await supabase
@@ -258,7 +377,7 @@ export async function placeOrderAction(
       .eq("restaurant_id", restaurant.id);
 
     if (auditErr) {
-      console.error("Failed to persist location audit status on order:", auditErr);
+      console.error("Failed to persist order guard metadata:", auditErr);
       if (holdForConfirmation) {
         // Fail safe: cancel rather than leaking an unconfirmed order to the KDS
         await supabase

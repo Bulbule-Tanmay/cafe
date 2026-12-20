@@ -18,6 +18,7 @@
 - **Inventory & Wastage Tracking**: Raw materials management with low-stock alerts and movement logs.
 - **Razorpay Monthly Subscriptions**: Automated recurring subscription billing (Starter Plan at ₹499/month).
 - **Two-Layer Tenant Isolation**: Enforced via server-side session guards (`withRestaurantAuth`) and PostgreSQL Row-Level Security (RLS).
+- **Order Abuse Protection**: Optional dine-in geofence guard with staff confirmation (`awaiting_confirmation`), QR pause toggle, Cloudflare Turnstile, Supabase-backed rate limits, and idempotency keys.
 
 ---
 

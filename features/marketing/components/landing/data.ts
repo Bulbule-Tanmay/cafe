@@ -76,6 +76,12 @@ export const HOME_FAQS: Faq[] = [
     category: "ordering",
   },
   {
+    question: "Can someone order remotely using a photo or screenshot of a table QR code?",
+    answer:
+      "No, when you enable Cryemic's optional geo-based guard. Location-aware ordering accepts orders only from diners at your café, so shared QR screenshots can't be used from elsewhere. Menus stay viewable from anywhere, and orders where location is unavailable are held for one-tap staff confirmation.",
+    category: "ordering",
+  },
+  {
     question: "Can customers still order at the counter if they prefer not to use QR?",
     answer:
       "Yes. Cryemic includes a full Counter Point of Sale (POS) interface. Cashiers can key in walk-in dine-in orders or takeaway parcels with two taps, print kitchen tickets (KOT), and settle via cash, card, or dynamic UPI QR.",

@@ -33,6 +33,10 @@ This document provides the complete, step-by-step checklist to deploy **Cryemic*
    - `00001_initial_schema.sql` through `00013_fix_rls_policies.sql`
    - `00014_security_safety_net.sql` (Privacy hardening, eliminates public reads on `orders`/`order_items`, sanitizes `public_restaurants`, and provisions `public_cafe_discovery` + `get_order_status_by_public_token` RPC).
    - `00015_trial_autopay_mandate.sql` (7-day free trial with Razorpay auto-debit mandate, anti-repeat trial claims table, and atomic sequential Indian fiscal year B2B invoice generator).
+   - `00016_roundup_rewards_wallet.sql` through `00019_takeaway_ordering.sql` (round-up rewards, super-admin metrics, nearby café discovery, initial takeaway schema).
+   - `00020_fix_diner_otps_rls.sql` (locks `diner_otps` exclusively to `service_role`).
+   - `00021_geofence_and_staff_confirm.sql` (dine-in geofence columns reusing `lat`/`lng`, QR pause switch, `location_status`/`location_distance_m`/`rejection_reason` on `orders`, `awaiting_confirmation` & `pending_payment` statuses).
+   - `00022_spam_protection.sql` (`rate_limit_events`, atomic `check_rate_limit` RPC, `orders.idempotency_key`, revokes `anon` execute on `place_order`).
 3. Verify created tables and views:
    - Tables: `restaurants`, `memberships`, `categories`, `modifier_groups`, `modifiers`, `menu_items`, `menu_item_modifier_groups`, `dining_tables`, `orders`, `order_items`, `payments`, `inventory_items`, `stock_movements`, `recipes`, `customers`, `subscription_log`, `audit_log`, `call_waiter_requests`, `order_counters`, `bill_counters`, `trial_claims`, `invoice_counters`.
    - Views: `public_restaurants` (safe public view with zero sensitive fields), `public_cafe_discovery` (diner explore and nearby listing view).
@@ -69,6 +73,9 @@ Configure the following environment variables in Vercel (**Settings → Environm
 | `RAZORPAY_KEY_SECRET` | Server-Only | Razorpay Key Secret |
 | `RAZORPAY_WEBHOOK_SECRET` | Server-Only | Razorpay webhook secret for signature verification |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public | Razorpay Key ID for client-side checkout |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public | Cloudflare Turnstile site key for order-submit bot protection |
+| `TURNSTILE_SECRET_KEY` | Server-Only | Cloudflare Turnstile secret key verified server-side on order submit |
+| `RATE_LIMIT_SECRET` | Server-Only | Secret used to HMAC-hash client IPs before storing in `rate_limit_events` |
 | `RESEND_API_KEY` | Server-Only | Resend API key for transactional emails |
 | `SENTRY_DSN` | Server & Client | Sentry error tracking DSN |
 
@@ -126,6 +133,10 @@ Cron schedules configured in [`vercel.json`](./vercel.json):
        - Method: `GET`
        - Header: `Authorization: Bearer <CRON_SECRET>`
        - Schedule: Every 5 or 10 minutes (09:00 - 21:00 IST).
+4. **Cleanup & DPDP Data Retention**:
+   - Route: `/api/cron/cleanup`
+   - Schedule: `0 3 * * *` (Daily at 03:00 UTC / 08:30 IST)
+   - Deletes `rate_limit_events` older than 1 day and anonymizes `orders.customer_phone` / `customer_name` older than 90 days.
 
 ---
 

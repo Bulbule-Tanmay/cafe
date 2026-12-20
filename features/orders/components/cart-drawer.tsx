@@ -5,6 +5,7 @@ import { FoodMark } from "@/components/ui/food-mark";
 import { Button } from "@/components/ui/button";
 import { formatINR, calculateBill } from "@/lib/money";
 import { CartItem } from "../types";
+import { TurnstileWidget } from "./turnstile-widget";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -54,6 +55,8 @@ interface CartDrawerProps {
   setHoneypot: (v: string) => void;
   geofenceEnabled?: boolean;
   qrOrderingPaused?: boolean;
+  onTurnstileVerify?: (token: string) => void;
+  onTurnstileExpire?: () => void;
 }
 
 export function CartDrawer({
@@ -91,6 +94,8 @@ export function CartDrawer({
   setHoneypot,
   geofenceEnabled = false,
   qrOrderingPaused = false,
+  onTurnstileVerify,
+  onTurnstileExpire,
 }: CartDrawerProps) {
   if (!isOpen) return null;
 
@@ -427,6 +432,10 @@ export function CartDrawer({
             <p className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-[8px] px-3 py-2 text-center">
               QR ordering is temporarily paused at this café. Please order at the counter.
             </p>
+          )}
+
+          {onTurnstileVerify && (
+            <TurnstileWidget onVerify={onTurnstileVerify} onExpire={onTurnstileExpire} />
           )}
         </div>
 

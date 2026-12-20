@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   UtensilsCrossed,
@@ -107,8 +107,13 @@ export function CustomerOrderingView({
   const [customerPhone, setCustomerPhone] = useState("");
   const [orderNote, setOrderNote] = useState("");
   const [honeypot, setHoneypot] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
+  const idempotencyKeyRef = useRef<string | null>(null);
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
+
+  const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+  const handleTurnstileExpire = useCallback(() => setTurnstileToken(""), []);
 
   // Coupon state
   const [couponCode, setCouponCode] = useState("");
@@ -374,6 +379,14 @@ export function CustomerOrderingView({
       }
     }
 
+    // Generate one idempotency key per cart submit attempt to stop double taps/replays
+    if (!idempotencyKeyRef.current) {
+      idempotencyKeyRef.current =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
     const payload = {
       table_id: orderType === "dine_in" && table ? table.id : undefined,
       order_type: orderType,
@@ -381,6 +394,8 @@ export function CustomerOrderingView({
       customer_phone: customerPhone,
       note: orderNote,
       honeypot,
+      turnstile_token: turnstileToken || null,
+      idempotency_key: idempotencyKeyRef.current,
       lat: reportedLat,
       lng: reportedLng,
       accuracy_m: reportedAccuracy,
@@ -396,7 +411,8 @@ export function CustomerOrderingView({
     setPlacingOrder(false);
 
     if (res.success && res.data) {
-      // Clear cart
+      // Clear cart & reset idempotency key
+      idempotencyKeyRef.current = null;
       setCart([]);
       try {
         localStorage.removeItem(cartStorageKey);
@@ -774,6 +790,8 @@ export function CustomerOrderingView({
           setHoneypot={setHoneypot}
           geofenceEnabled={Boolean(restaurant.geofence_enabled)}
           qrOrderingPaused={Boolean(restaurant.qr_ordering_paused)}
+          onTurnstileVerify={handleTurnstileVerify}
+          onTurnstileExpire={handleTurnstileExpire}
         />
 
         {/* Push Notification Opt-in Modal (Platform USP) - manual trigger only on cold menu browsing */}

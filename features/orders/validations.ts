@@ -28,6 +28,8 @@ export const PlaceOrderSchema = z
     note: z.string().max(300, "Order note too long").optional().or(z.literal("")),
     campaign_id: PostgresUUID.optional().nullable(),
     honeypot: z.string().max(0, "Bot detected").optional().or(z.literal("")),
+    turnstile_token: z.string().max(4096).optional().nullable(),
+    idempotency_key: z.string().trim().min(8).max(128).optional().nullable(),
     lat: z.number().finite().min(-90, "Invalid latitude").max(90, "Invalid latitude").nullable().optional(),
     lng: z.number().finite().min(-180, "Invalid longitude").max(180, "Invalid longitude").nullable().optional(),
     accuracy_m: z.number().finite().min(0, "Invalid location accuracy").nullable().optional(),
