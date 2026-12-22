@@ -16,7 +16,7 @@ const PRECACHE_ASSETS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(STATIC_CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
+      return Promise.allSettled(PRECACHE_ASSETS.map((url) => cache.add(url)));
     })
   );
   self.skipWaiting();

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isISTQuietHours } from "../features/marketing/push-sender";
+import { isISTQuietHours, parseISTScheduledAt } from "../features/marketing/push-sender";
 import { CampaignInputSchema, PushSubscriptionInputSchema } from "../features/marketing/validations";
 import { PlaceOrderSchema } from "../features/orders/validations";
 
@@ -117,5 +117,33 @@ assert(
   "Migration 10 adds campaign_id attribution column to orders"
 );
 console.log("✓ Database Migration 00010: RLS, Queue, Atomic Clicks, and Attribution verified!");
+
+// 7. Verify IST Scheduled Campaign Parsing
+assert(
+  parseISTScheduledAt("2026-12-22T16:00") === "2026-12-22T10:30:00.000Z",
+  "Naive datetime-local must be interpreted as IST (+05:30)"
+);
+assert(
+  parseISTScheduledAt("2026-12-22T16:00:00Z") === "2026-12-22T16:00:00.000Z",
+  "Explicit UTC timestamps must remain unchanged"
+);
+assert(
+  parseISTScheduledAt("2026-12-22T16:00:00+05:30") === "2026-12-22T10:30:00.000Z",
+  "Explicit IST offsets must parse accurately"
+);
+console.log("✓ IST scheduled_at parsing verified!");
+
+// 8. Verify Test Push passes targetEndpoint as 6th arg (not imageUrl)
+const marketingDashSource = fs.readFileSync(
+  path.join(process.cwd(), "features", "marketing", "components", "marketing-dashboard.tsx"),
+  "utf-8"
+);
+assert(
+  /sendTestNotificationAction\(\s*slug,\s*"[^"]+",\s*"[^"]+",\s*undefined,\s*undefined,\s*currentEndpoint\s*\)/.test(
+    marketingDashSource
+  ),
+  "sendTestNotificationAction must pass currentEndpoint as the 6th argument (targetEndpoint)"
+);
+console.log("✓ Test Push argument ordering verified!");
 
 console.log("🎉 All Phase 1 Push Notification USP unit tests passed successfully!");

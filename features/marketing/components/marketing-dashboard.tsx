@@ -200,6 +200,8 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
         slug,
         "Special Offer from Cryemic",
         "This is a live test of your Web Push notification system!",
+        undefined,
+        undefined,
         currentEndpoint
       );
 

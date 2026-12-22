@@ -404,7 +404,7 @@ export async function updateOrderStatusAction(
 
           if (targetSubscriptions.length > 0) {
             const trackingUrl = currentOrder.public_token
-              ? `/${restaurant.slug}/bill/${currentOrder.public_token}`
+              ? `/${restaurant.slug}/order/${currentOrder.public_token}`
               : `/${restaurant.slug}`;
 
             for (const sub of targetSubscriptions) {
@@ -543,6 +543,7 @@ export async function getOrderByPublicTokenAction(publicToken: string) {
       .from("orders")
       .select(`
         id,
+        restaurant_id,
         order_no,
         order_type,
         pickup_code,

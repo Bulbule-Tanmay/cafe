@@ -42,6 +42,21 @@ export function ensureVapidConfigured(): boolean {
 }
 
 /**
+ * Parses a naive datetime-local string (e.g. "2026-12-22T16:00") as IST (+05:30).
+ * Leaves strings with an explicit timezone offset (Z or ±HH:MM) untouched.
+ */
+export function parseISTScheduledAt(value: string): string {
+  const trimmed = value.trim();
+  const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  const normalized = hasOffset ? trimmed : `${trimmed}+05:30`;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error("Invalid scheduled date/time.");
+  }
+  return parsed.toISOString();
+}
+
+/**
  * Evaluates whether a given date falls within IST quiet hours (10:00 PM – 08:00 AM IST).
  * IST is UTC+05:30.
  */

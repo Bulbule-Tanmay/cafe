@@ -21,6 +21,7 @@ import {
   broadcastCampaign,
   sendPushToSubscription,
   isISTQuietHours,
+  parseISTScheduledAt,
   enqueueCampaign,
   processCampaignRecipients,
   retryFailedRecipients,
@@ -353,7 +354,14 @@ export async function createCampaignAction(
 
     // Quiet Hours Policy: 10:00 PM to 08:00 AM IST
     let effectiveScheduleMode = schedule_mode;
-    let effectiveScheduledAt = scheduled_at ? new Date(scheduled_at).toISOString() : null;
+    let effectiveScheduledAt: string | null = null;
+    if (scheduled_at) {
+      try {
+        effectiveScheduledAt = parseISTScheduledAt(scheduled_at);
+      } catch {
+        return { success: false, error: "Invalid scheduled date/time." };
+      }
+    }
     let autoDelayed = false;
     let quietHoursNotice: string | undefined;
 

@@ -102,6 +102,10 @@ async function runPhase3Tests() {
     swSource.includes("cache.match(OFFLINE_URL)"),
     "Service Worker navigate fallback must return cached offline.html"
   );
+  assert(
+    swSource.includes("Promise.allSettled("),
+    "Service Worker precaching must use Promise.allSettled so one 404 never blocks SW install"
+  );
   console.log("  ✓ Service Worker safely bypasses mutations, Server Actions, RSC, APIs, and serves offline fallback");
 
   // -------------------------------------------------------------------------
@@ -126,6 +130,16 @@ async function runPhase3Tests() {
   assert(
     orderActionsSource.includes("Your order is ready! ☕") || orderActionsSource.toLowerCase().includes("ready"),
     "Push alert must specify Order Ready message"
+  );
+  assert(
+    orderActionsSource.includes("/order/${currentOrder.public_token}"),
+    "Order Ready push notification must link to /order/[token], not /bill/[token]"
+  );
+  const tokenFnStart = orderActionsSource.indexOf("export async function getOrderByPublicTokenAction");
+  const tokenFnSlice = orderActionsSource.slice(tokenFnStart, tokenFnStart + 900);
+  assert(
+    tokenFnSlice.includes("restaurant_id"),
+    "getOrderByPublicTokenAction must select restaurant_id so /order/[token] does not 404"
   );
   console.log("  ✓ Order ready status transition dispatches lock-screen Web Push chime");
 
