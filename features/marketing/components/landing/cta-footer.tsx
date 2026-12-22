@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, ArrowUpRight, Mail, Phone, Sparkles } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 import { CryemicLogo } from "@/components/ui/cryemic-logo";
+import { LazyVideo } from "./lazy-video";
 
 const FOOTER_COLS = [
   {
@@ -138,18 +139,11 @@ export function CtaFooter() {
               role="img"
               aria-label="Barista mascot relaxed at a desk sipping coffee"
             >
-              <video
+              <LazyVideo
                 src="/mascot/chill.mp4"
                 poster="/mascot/chill-poster.webp"
                 width={1040}
                 height={924}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                disablePictureInPicture
-                aria-hidden="true"
                 className="w-full h-auto aspect-[1040/924] block rounded-[20px]"
               />
             </div>

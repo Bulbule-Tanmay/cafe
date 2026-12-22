@@ -1,4 +1,5 @@
 import { FileWarning, MessageCircleOff, Split, TrendingDown } from "lucide-react";
+import { LazyVideo } from "./lazy-video";
 
 const PROBLEMS = [
   {
@@ -63,18 +64,11 @@ export function ProblemsSection() {
               aria-hidden="true"
               className="absolute inset-x-[9%] top-[12%] bottom-0 rounded-t-[999px] rounded-b-[28px] bg-wash border border-[#2b9a0024]"
             />
-            <video
+            <LazyVideo
               src="/mascot/stressed.mp4"
               poster="/mascot/stressed.webp"
               width={918}
               height={1034}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              aria-hidden="true"
               className="relative w-full h-auto aspect-[612/690] block mix-blend-multiply"
             />
           </div>

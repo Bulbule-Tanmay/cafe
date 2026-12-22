@@ -79,10 +79,11 @@ export function AboutProofSection() {
               className="mp-hero-glow absolute -inset-16 sm:-inset-24 rounded-full pointer-events-none"
             />
             <img
-              src="/mascot/showcase-cryemic.jpg"
+              src="/mascot/showcase-cryemic.webp"
               alt="Cryemic barista mascot in sunglasses pointing at a tablet showing the Cryemic Café OS logo"
-              width={820}
-              height={1250}
+              width={720}
+              height={1080}
+              loading="lazy"
               decoding="async"
               className="relative h-[260px] sm:h-[380px] lg:h-[490px] w-auto object-contain block mix-blend-multiply"
             />

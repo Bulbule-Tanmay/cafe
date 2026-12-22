@@ -20,7 +20,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Interactive Table QR Menu",
     tag: "Mobile Diner View",
     description: "Veg-only filter, instant search, Call Waiter, FSSAI veg/non-veg marks, and 1-tap ordering in Safari/Chrome.",
-    src: "/marketing/screen-diner-menu-v2.png",
+    src: "/marketing/screen-diner-menu-v2.webp",
     device: "mobile",
   },
   {
@@ -28,7 +28,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Kitchen Display System (KDS)",
     tag: "Kitchen Staff",
     description: "Real-time 4-column tickets (Pending, Preparing, Ready, Paid) with audio chimes on any tablet or screen.",
-    src: "/marketing/screen-kds-board-v2.png",
+    src: "/marketing/screen-kds-board-v2.webp",
     device: "desktop",
   },
   {
@@ -36,7 +36,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Counter POS & Settlement",
     tag: "Cashier & Staff",
     description: "Active orders, table management, 50/50 CGST & SGST computation, and cash/UPI settlement.",
-    src: "/marketing/screen-pos-billing-v2.png",
+    src: "/marketing/screen-pos-billing-v2.webp",
     device: "desktop",
   },
   {
@@ -44,7 +44,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Statutory 80mm GST Receipt",
     tag: "Digital & Thermal",
     description: "Sequential tax invoice with CGST/SGST breakdown, round-off, barcode, and round-up rewards credit.",
-    src: "/marketing/screen-gst-receipt-v2.png",
+    src: "/marketing/screen-gst-receipt-v2.webp",
     device: "mobile",
   },
   {
@@ -52,7 +52,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Owner Reports & Analytics",
     tag: "Sales & GST Ledger",
     description: "Live turnover, completed orders, UPI vs Cash collection split, 50/50 GST ledger, and CSV export.",
-    src: "/marketing/screen-owner-reports-v2.png",
+    src: "/marketing/screen-owner-reports-v2.webp",
     device: "desktop",
   },
   {
@@ -60,7 +60,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Marketing & Promotions Hub",
     tag: "Web Push & Coupons",
     description: "Track push subscribers, 100% delivery rate, 24h attributed revenue in ₹, coupons, and sent broadcasts.",
-    src: "/marketing/screen-marketing-hub-v2.png",
+    src: "/marketing/screen-marketing-hub-v2.webp",
     device: "desktop",
   },
   {
@@ -68,7 +68,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Push Campaign Composer",
     tag: "One-Tap Broadcasts",
     description: "Pick templates, target audiences, preview Android & iOS lock-screens live, and auto-respect IST quiet hours.",
-    src: "/marketing/screen-campaign-composer-v2.png",
+    src: "/marketing/screen-campaign-composer-v2.webp",
     device: "desktop",
   },
   {
@@ -76,7 +76,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Printable Offers QR Tent",
     tag: "In-Store Growth",
     description: "Print cardstock table tents and counter stickers that convert everyday walk-ins into push subscribers.",
-    src: "/marketing/screen-offers-tent-v2.png",
+    src: "/marketing/screen-offers-tent-v2.webp",
     device: "desktop",
   },
   {
@@ -84,7 +84,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
     title: "Tables & QR Standee Manager",
     tag: "Floor Setup",
     description: "Manage table seating capacity, generate table-specific QR codes, and export A4 print sheets.",
-    src: "/marketing/screen-tables-qr-v2.png",
+    src: "/marketing/screen-tables-qr-v2.webp",
     device: "desktop",
   },
 ];
@@ -156,6 +156,7 @@ export function ScreenshotsGallery() {
                   alt={item.title}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  unoptimized
                   className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
                 />
                 <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-rule text-ink flex items-center justify-center shadow-sm group-hover:bg-brand transition-colors">
@@ -251,6 +252,7 @@ export function ScreenshotsGallery() {
                 alt={activeItem.title}
                 fill
                 sizes="100vw"
+                unoptimized
                 className="object-contain"
                 priority
               />

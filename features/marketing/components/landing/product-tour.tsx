@@ -51,6 +51,7 @@ export function ProductTour() {
                           alt={step.title}
                           fill
                           sizes="(max-width: 768px) 330px, 360px"
+                          unoptimized
                           className="object-cover object-top"
                         />
                       </div>
@@ -63,6 +64,7 @@ export function ProductTour() {
                           alt={step.title}
                           fill
                           sizes="(max-width: 768px) 100vw, 760px"
+                          unoptimized
                           className="object-cover object-top"
                         />
                       </div>

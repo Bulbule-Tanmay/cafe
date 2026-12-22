@@ -148,7 +148,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Instant table QR ordering with milk & sweetness choices",
     description:
       "Guests point their phone camera at the tabletop QR code and see your full menu loaded instantly on 4G. No App Store download, no APK, no registration wall. They customize milk, sweetness, and add-ons in seconds.",
-    imageSrc: "/marketing/screen-diner-menu-v2.png",
+    imageSrc: "/marketing/screen-diner-menu-v2.webp",
     aspect: "mobile",
     callouts: [
       {
@@ -175,7 +175,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Real-time 4-column tickets with audio chimes",
     description:
       "Replace paper kitchen order tickets (KOT) with a live, color-coded screen. The kitchen hears a soft chime whenever an order arrives and advances tickets from Pending to Preparing to Ready with one tap.",
-    imageSrc: "/marketing/screen-kds-board-v2.png",
+    imageSrc: "/marketing/screen-kds-board-v2.webp",
     aspect: "desktop",
     callouts: [
       {
@@ -202,7 +202,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Fast table billing, 50/50 GST and dynamic UPI QR",
     description:
       "Manage dine-in tables, walk-in takeaways, and quick settlements. Automatically computes 2.5% CGST + 2.5% SGST with rupee round-off, and prints 80mm thermal receipts or shares digital bills over WhatsApp.",
-    imageSrc: "/marketing/screen-pos-billing-v2.png",
+    imageSrc: "/marketing/screen-pos-billing-v2.webp",
     aspect: "desktop",
     callouts: [
       {
@@ -229,7 +229,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Live turnover, UPI vs Cash split, and GST ledger",
     description:
       "See gross revenue, completed orders, average order value, payment method split, and your statutory 50/50 CGST/SGST tax summary ledger in real time—exportable to CSV in one click.",
-    imageSrc: "/marketing/screen-owner-reports-v2.png",
+    imageSrc: "/marketing/screen-owner-reports-v2.webp",
     aspect: "desktop",
     callouts: [
       {
@@ -256,7 +256,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Broadcast offers for ₹0 and measure exact ₹ sales",
     description:
       "When Tuesday is quiet or rain pours, launch a Web Push broadcast straight to regulars' lock screens. Track subscribers, delivery rate, clicks, orders, and 24-hour attributed revenue in ₹.",
-    imageSrc: "/marketing/screen-marketing-hub-v2.png",
+    imageSrc: "/marketing/screen-marketing-hub-v2.webp",
     aspect: "desktop",
     callouts: [
       {
@@ -283,7 +283,7 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
     title: "Pick a template, preview the lock screen, hit send",
     description:
       "Launch Happy Hour, Weekend Offer, New Item, or Festive Treat alerts in seconds with a live Android & iOS lock-screen preview, audience targeting, deep links, and automated IST quiet hours.",
-    imageSrc: "/marketing/screen-campaign-composer-v2.png",
+    imageSrc: "/marketing/screen-campaign-composer-v2.webp",
     aspect: "desktop",
     callouts: [
       {

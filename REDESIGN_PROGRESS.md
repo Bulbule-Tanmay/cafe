@@ -2,7 +2,7 @@
 
 > Design reference: `C:\Users\satya\.gemini\antigravity\scratch\mobpie-design\design.md`  
 > Layout/CSS reference: `C:\Users\satya\Downloads\mobpie.online-html`  
-> IP Policy: Design language, layout architecture, typography, tactile receipt patterns, and motion principles applied to Cryemic's branding. Per user request, the barista mascot stages from `mobpie.online-html` are wired into Hero (`intro.webm` + `shine.webm` + `poster.webp`), Problems (`stressed.mp4` + `stressed.webp`), and Contact (`chill.mp4` + `chill-poster.webp`); the "Why Cryemic" tablet image (`public/mascot/showcase-cryemic.jpg`) was re-branded to display the Cryemic Café OS logo. Remember to confirm/replace mascot media rights before public launch.
+> IP Policy: Design language, layout architecture, typography, tactile receipt patterns, and motion principles applied to Cryemic's branding. Per user request, the barista mascot stages from `mobpie.online-html` are wired into Hero (`intro.webm` + `shine.webm` + `poster.webp`), Problems (`stressed.mp4` + `stressed.webp`), and Contact (`chill.mp4` + `chill-poster.webp`); the "Why Cryemic" tablet image (`public/mascot/showcase-cryemic.webp`) was re-branded to display the Cryemic Café OS logo. Remember to confirm/replace mascot media rights before public launch.
 
 ## Design Tokens Adopted
 - Primary Canvas: `#FFFFFF` (`--bg`)
@@ -36,7 +36,7 @@
   - `npx tsc --noEmit` — PASSED (0 errors)
   - `pnpm build` — PASSED (75/75 static pages generated)
   - Playwright real browser check (Chrome/Edge, `1440×900` & `390×844`) — PASSED (`overflowDesktop: 0`, `overflowMobile: 0`, `errors: []`, receipt toggle & lightbox verified visually).
-  - Refreshed all 9 retina (2x) marketing screenshots as cache-busted `public/marketing/screen-*-v2.png` files (6-step `#tour`, 9-card 3×3 `#gallery` including restored `owner-reports`, relative KDS timestamps) using the redesigned UI and live demo café session (`aarambh`, with credentials passed strictly via env vars and never committed).
+  - Refreshed all 9 retina (2x) marketing screenshots as cache-busted `public/marketing/screen-*-v2.webp` files (6-step `#tour`, 9-card 3×3 `#gallery` including restored `owner-reports`, relative KDS timestamps) using the redesigned UI and live demo café session (`aarambh`, with credentials passed strictly via env vars and never committed).
 
 ### Phase 2: Restaurant Dashboard
 - Status: **Completed**
