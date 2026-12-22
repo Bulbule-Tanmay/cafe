@@ -45,7 +45,7 @@ const mockTakeawayOrder: OrderRecord = {
   bill_number: null,
   accepted_at: "2026-11-23T18:56:00.000Z",
   completed_at: null,
-  created_at: "2026-11-23T18:55:00.000Z",
+  created_at: new Date(Date.now() - 12 * 60_000).toISOString(),
   items: [
     {
       id: "item_ord_1",
@@ -57,7 +57,7 @@ const mockTakeawayOrder: OrderRecord = {
       modifiers_snapshot: [],
       item_note: "Light ice",
       status: "preparing",
-      created_at: "2026-11-23T18:55:00.000Z",
+      created_at: new Date(Date.now() - 12 * 60_000).toISOString(),
     },
     {
       id: "item_ord_2",
@@ -69,7 +69,7 @@ const mockTakeawayOrder: OrderRecord = {
       modifiers_snapshot: [],
       item_note: "Warm up slightly",
       status: "preparing",
-      created_at: "2026-11-23T18:55:00.000Z",
+      created_at: new Date(Date.now() - 12 * 60_000).toISOString(),
     },
   ],
 };
@@ -101,7 +101,7 @@ const mockTakeawayReadyOrder: OrderRecord = {
   bill_number: null,
   accepted_at: "2026-11-23T18:49:00.000Z",
   completed_at: null,
-  created_at: "2026-11-23T18:48:00.000Z",
+  created_at: new Date(Date.now() - 18 * 60_000).toISOString(),
   items: [
     {
       id: "item_ord_3",
@@ -113,7 +113,7 @@ const mockTakeawayReadyOrder: OrderRecord = {
       modifiers_snapshot: [],
       item_note: null,
       status: "ready",
-      created_at: "2026-11-23T18:48:00.000Z",
+      created_at: new Date(Date.now() - 18 * 60_000).toISOString(),
     },
     {
       id: "item_ord_4",
@@ -125,7 +125,7 @@ const mockTakeawayReadyOrder: OrderRecord = {
       modifiers_snapshot: [],
       item_note: null,
       status: "ready",
-      created_at: "2026-11-23T18:48:00.000Z",
+      created_at: new Date(Date.now() - 18 * 60_000).toISOString(),
     },
   ],
 };
@@ -157,7 +157,7 @@ const mockDineInOrder: OrderRecord = {
   bill_number: null,
   accepted_at: null,
   completed_at: null,
-  created_at: "2026-11-23T19:01:00.000Z",
+  created_at: new Date(Date.now() - 3 * 60_000).toISOString(),
   items: [
     {
       id: "item_ord_5",
@@ -169,7 +169,7 @@ const mockDineInOrder: OrderRecord = {
       modifiers_snapshot: [],
       item_note: "Medium spicy",
       status: "pending",
-      created_at: "2026-11-23T19:01:00.000Z",
+      created_at: new Date(Date.now() - 3 * 60_000).toISOString(),
     },
   ],
 };
