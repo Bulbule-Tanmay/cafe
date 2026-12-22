@@ -38,14 +38,14 @@ export default async function CustomerTableOrderPage({
   // 2. Check Plan Status
   if (restaurant.plan_status === "expired" || restaurant.plan_status === "suspended") {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#E7DFD3] text-center space-y-4 shadow-sm">
+      <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#d7e3d0] text-center space-y-4 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-lg font-bold font-display">{restaurant.name}</h1>
-            <p className="text-xs text-[#6F655C] mt-1">
+            <p className="text-xs text-[#3b4836] mt-1">
               QR Ordering is temporarily unavailable. Please place your order directly with the staff at the counter.
             </p>
           </div>
@@ -68,14 +68,14 @@ export default async function CustomerTableOrderPage({
 
   if (!table) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#E7DFD3] text-center space-y-4 shadow-sm">
+      <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#d7e3d0] text-center space-y-4 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto">
             <UtensilsCrossed className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-lg font-bold font-display">Table Not Found</h1>
-            <p className="text-xs text-[#6F655C] mt-1">
+            <p className="text-xs text-[#3b4836] mt-1">
               We couldn&apos;t find an active table corresponding to this QR code. Please ask your server or rescan the QR on your table.
             </p>
           </div>

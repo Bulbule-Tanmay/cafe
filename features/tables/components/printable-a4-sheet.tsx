@@ -23,7 +23,7 @@ export function PrintableA4Sheet({
   };
 
   return (
-    <div className="min-h-screen bg-[#F4EDE2] p-4 sm:p-8 print:p-0 print:bg-white text-ink font-sans">
+    <div className="min-h-screen bg-[#eef7e7] p-4 sm:p-8 print:p-0 print:bg-white text-ink font-sans">
       {/* Top Action Bar (Hidden in Print) */}
       <div className="max-w-[210mm] mx-auto mb-6 p-4 rounded-[12px] bg-surface border border-line shadow-sm flex items-center justify-between no-print">
         <div className="flex items-center gap-3">
@@ -46,7 +46,7 @@ export function PrintableA4Sheet({
           </div>
         </div>
 
-        <Button onClick={handlePrint} size="sm" className="bg-[#B8402A] hover:bg-[#9E3522] text-white font-bold">
+        <Button onClick={handlePrint} size="sm" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold">
           <Printer className="w-4 h-4 mr-1.5" />
           Print / Save PDF
         </Button>
@@ -77,7 +77,7 @@ export function PrintableA4Sheet({
             return (
               <div
                 key={table.id}
-                className="rounded-[18px] border-2 border-dashed border-gray-400 p-4 flex flex-col items-center justify-between text-center bg-[#FAF7F2] page-break-inside-avoid relative overflow-hidden print:bg-[#FAF7F2]"
+                className="rounded-[18px] border-2 border-dashed border-gray-400 p-4 flex flex-col items-center justify-between text-center bg-[#eef7e7] page-break-inside-avoid relative overflow-hidden print:bg-[#eef7e7]"
               >
                 {/* Scissors cut-out indicator */}
                 <div className="absolute top-2 right-2 text-gray-400 opacity-60">
@@ -96,7 +96,7 @@ export function PrintableA4Sheet({
 
                 {/* Table Badge */}
                 <div className="my-2">
-                  <div className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#B8402A] text-white font-display font-black text-xs shadow-xs">
+                  <div className="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-[#167a00] text-white font-display font-black text-xs shadow-xs">
                     {table.label.toUpperCase()}
                     {table.section && (
                       <span className="ml-1 font-semibold opacity-90 text-[10px]">
@@ -107,7 +107,7 @@ export function PrintableA4Sheet({
                 </div>
 
                 {/* QR Code Container */}
-                <div className="w-full bg-white rounded-[14px] p-2.5 border border-[#E7DFD3] shadow-xs my-1">
+                <div className="w-full bg-white rounded-[14px] p-2.5 border border-[#d7e3d0] shadow-xs my-1">
                   <div className="flex items-center justify-center gap-1 text-[9px] font-bold text-primary mb-1">
                     <Camera className="w-2.5 h-2.5" />
                     <span>POINT CAMERA TO SCAN</span>
@@ -132,14 +132,14 @@ export function PrintableA4Sheet({
                 </div>
 
                 {/* 3-Step Ordering Instructions */}
-                <div className="w-full mt-2 p-2 rounded-[10px] bg-white border border-[#E7DFD3] space-y-1">
-                  <p className="text-[8px] font-black uppercase text-[#B8402A] tracking-wider">
+                <div className="w-full mt-2 p-2 rounded-[10px] bg-white border border-[#d7e3d0] space-y-1">
+                  <p className="text-[8px] font-black uppercase text-[#167a00] tracking-wider">
                     How To Order (3 Steps)
                   </p>
                   <div className="grid grid-cols-3 gap-1 text-center">
                     {ORDER_STEPS.map((step) => (
                       <div key={step.num} className="space-y-0.5">
-                        <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#B8402A] text-white text-[8px] font-black leading-[14px]">
+                        <span className="inline-block w-3.5 h-3.5 rounded-full bg-[#167a00] text-white text-[8px] font-black leading-[14px]">
                           {step.num}
                         </span>
                         <p className="text-[8px] font-bold text-ink leading-tight">
@@ -154,7 +154,7 @@ export function PrintableA4Sheet({
                 </div>
 
                 {/* Footer Co-Branding */}
-                <div className="w-full mt-2 pt-1.5 border-t border-[#E7DFD3] text-[8px] text-muted flex items-center justify-between">
+                <div className="w-full mt-2 pt-1.5 border-t border-[#d7e3d0] text-[8px] text-muted flex items-center justify-between">
                   <span className="font-bold text-ink">Powered by Cryemic POS</span>
                   <span>0% Commission</span>
                 </div>

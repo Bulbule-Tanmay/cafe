@@ -145,7 +145,7 @@ export function SubscriptionsView({
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-5 py-3">Restaurant</th>
                     <th className="px-5 py-3">Plan</th>
@@ -165,7 +165,7 @@ export function SubscriptionsView({
                     </tr>
                   ) : (
                     activeSubscriptions.map((s) => (
-                      <tr key={s.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                      <tr key={s.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                         <td className="px-5 py-3 font-bold text-ink">
                           <Link
                             href={`/admin/restaurants/${s.restaurant_id}`}
@@ -241,7 +241,7 @@ export function SubscriptionsView({
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-5 py-3">Restaurant</th>
                     <th className="px-5 py-3">Amount</th>
@@ -328,7 +328,7 @@ export function SubscriptionsView({
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-5 py-3">Restaurant</th>
                     <th className="px-5 py-3">Amount</th>
@@ -346,7 +346,7 @@ export function SubscriptionsView({
                     </tr>
                   ) : (
                     upcomingCharges.map((u) => (
-                      <tr key={u.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                      <tr key={u.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                         <td className="px-5 py-3 font-bold text-ink">{u.restaurant_name}</td>
                         <td className="px-5 py-3 font-bold text-ink tabular-nums">
                           {formatINR(u.price_inr)}
@@ -392,7 +392,7 @@ export function SubscriptionsView({
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-5 py-3">Restaurant</th>
                     <th className="px-5 py-3">Trial Ends At</th>

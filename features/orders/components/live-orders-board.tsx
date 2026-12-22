@@ -460,7 +460,7 @@ export function LiveOrdersBoard({
                       key={ticket.id}
                       className="inline-flex items-center gap-2 bg-white text-xs font-semibold px-2.5 py-1 rounded-lg border border-amber-300 shadow-xs"
                     >
-                      <span className="font-bold text-[#1F1A17]">{ticket.table_label}:</span>
+                      <span className="font-bold text-[#0f1a0c]">{ticket.table_label}:</span>
                       <span className="text-amber-800">
                         {ticket.type === "request_bill" ? "Bill Requested" : "Called Waiter"}
                       </span>
@@ -496,14 +496,14 @@ export function LiveOrdersBoard({
       )}
 
       {/* Control Header & Sound Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] flex items-center justify-center text-[#B8402A]">
+          <div className="w-10 h-10 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] flex items-center justify-center text-[#167a00]">
             <Utensils className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-[#1F1A17] font-display">
+              <h2 className="text-lg font-bold text-[#0f1a0c] font-display">
                 Kitchen & Live Orders
               </h2>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
@@ -511,7 +511,7 @@ export function LiveOrdersBoard({
                 Live Sync
               </span>
             </div>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               {orders.length} active order{orders.length !== 1 ? "s" : ""} on floor
             </p>
           </div>
@@ -521,7 +521,7 @@ export function LiveOrdersBoard({
           {/* Refresh Button */}
           <button
             onClick={() => void syncLatestOrders(false)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17] hover:border-[#1F1A17] transition shadow-2xs whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-[#d7e3d0] text-[#3b4836] hover:text-[#0f1a0c] hover:border-[#0f1a0c] transition shadow-2xs whitespace-nowrap"
             title="Instant Refresh"
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -585,7 +585,7 @@ export function LiveOrdersBoard({
 
           <Link
             href={`/${restaurant.slug}/dashboard/pos`}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs whitespace-nowrap ml-auto sm:ml-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs whitespace-nowrap ml-auto sm:ml-0"
           >
             <span>Staff POS</span>
             <ChevronRight className="w-4 h-4" />
@@ -594,15 +594,15 @@ export function LiveOrdersBoard({
       </div>
 
       {/* Filter Bar & Pickup Sort */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 sm:px-4 py-2.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
-        <div className="flex items-center gap-1 bg-[#FAF7F2] p-1 rounded-xl border border-[#E7DFD3] overflow-x-auto max-w-full">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white px-3 sm:px-4 py-2.5 rounded-2xl border border-[#d7e3d0] shadow-xs">
+        <div className="flex items-center gap-1 bg-[#eef7e7] p-1 rounded-xl border border-[#d7e3d0] overflow-x-auto max-w-full">
           <button
             type="button"
             onClick={() => setOrderTypeFilter("all")}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 ${
               orderTypeFilter === "all"
-                ? "bg-white text-[#1F1A17] shadow-xs"
-                : "text-[#6F655C] hover:text-[#1F1A17]"
+                ? "bg-white text-[#0f1a0c] shadow-xs"
+                : "text-[#3b4836] hover:text-[#0f1a0c]"
             }`}
           >
             All ({orders.length})
@@ -612,8 +612,8 @@ export function LiveOrdersBoard({
             onClick={() => setOrderTypeFilter("dine_in")}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap shrink-0 ${
               orderTypeFilter === "dine_in"
-                ? "bg-white text-[#1F1A17] shadow-xs"
-                : "text-[#6F655C] hover:text-[#1F1A17]"
+                ? "bg-white text-[#0f1a0c] shadow-xs"
+                : "text-[#3b4836] hover:text-[#0f1a0c]"
             }`}
           >
             Dine-In ({orders.filter((o) => o.order_type !== "takeaway").length})
@@ -624,7 +624,7 @@ export function LiveOrdersBoard({
             className={`px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               orderTypeFilter === "takeaway"
                 ? "bg-amber-100 text-amber-950 border border-amber-300 shadow-xs"
-                : "text-[#6F655C] hover:text-[#1F1A17]"
+                : "text-[#3b4836] hover:text-[#0f1a0c]"
             }`}
           >
             <span>🥡 Takeaway</span>
@@ -640,7 +640,7 @@ export function LiveOrdersBoard({
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition whitespace-nowrap ${
             sortByPickup
               ? "bg-amber-100 border-amber-300 text-amber-900 font-bold"
-              : "bg-white border-[#E7DFD3] text-[#6F655C] hover:text-[#1F1A17]"
+              : "bg-white border-[#d7e3d0] text-[#3b4836] hover:text-[#0f1a0c]"
           }`}
           title="Sort takeaway orders by pickup estimated time"
         >
@@ -650,7 +650,7 @@ export function LiveOrdersBoard({
       </div>
 
       {/* Mobile Stage Switcher Tabs */}
-      <div className="md:hidden grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+      <div className="md:hidden grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#d7e3d0] shadow-xs">
         {(
           [
             { id: "pending", label: "New", count: pendingOrders.length, dot: "bg-rose-500", activeBg: "bg-rose-50 border-rose-300 text-rose-900" },
@@ -668,7 +668,7 @@ export function LiveOrdersBoard({
               className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[11px] font-bold transition ${
                 active
                   ? tab.activeBg
-                  : "bg-[#FAF7F2]/60 border-transparent text-[#6F655C]"
+                  : "bg-[#eef7e7]/60 border-transparent text-[#3b4836]"
               }`}
             >
               <span className="inline-flex items-center gap-1 leading-none">
@@ -684,11 +684,11 @@ export function LiveOrdersBoard({
       {/* 4-Column Responsive Kanban Board */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* COLUMN 1: NEW / PENDING */}
-        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "pending" ? "flex" : "hidden md:flex"}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
+        <div className={`bg-[#eef7e7]/60 rounded-2xl p-3 border border-[#d7e3d0] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "pending" ? "flex" : "hidden md:flex"}`}>
+          <div className="flex items-center justify-between pb-3 border-b border-[#d7e3d0] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1A17]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0f1a0c]">
                 New Orders
               </h3>
             </div>
@@ -699,7 +699,7 @@ export function LiveOrdersBoard({
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {pendingOrders.length === 0 ? (
-              <div className="text-center py-12 text-[#6F655C] text-xs">
+              <div className="text-center py-12 text-[#3b4836] text-xs">
                 No new orders waiting
               </div>
             ) : (
@@ -721,11 +721,11 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 2: PREPARING */}
-        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "preparing" ? "flex" : "hidden md:flex"}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
+        <div className={`bg-[#eef7e7]/60 rounded-2xl p-3 border border-[#d7e3d0] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "preparing" ? "flex" : "hidden md:flex"}`}>
+          <div className="flex items-center justify-between pb-3 border-b border-[#d7e3d0] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1A17]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0f1a0c]">
                 Preparing
               </h3>
             </div>
@@ -736,7 +736,7 @@ export function LiveOrdersBoard({
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {preparingOrders.length === 0 ? (
-              <div className="text-center py-12 text-[#6F655C] text-xs">
+              <div className="text-center py-12 text-[#3b4836] text-xs">
                 Kitchen is all caught up!
               </div>
             ) : (
@@ -756,11 +756,11 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 3: READY TO SERVE */}
-        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "ready" ? "flex" : "hidden md:flex"}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
+        <div className={`bg-[#eef7e7]/60 rounded-2xl p-3 border border-[#d7e3d0] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "ready" ? "flex" : "hidden md:flex"}`}>
+          <div className="flex items-center justify-between pb-3 border-b border-[#d7e3d0] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1A17]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0f1a0c]">
                 Ready to Serve / Pickup
               </h3>
             </div>
@@ -771,7 +771,7 @@ export function LiveOrdersBoard({
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {readyOrders.length === 0 ? (
-              <div className="text-center py-12 text-[#6F655C] text-xs">
+              <div className="text-center py-12 text-[#3b4836] text-xs">
                 No orders waiting on pickup
               </div>
             ) : (
@@ -791,11 +791,11 @@ export function LiveOrdersBoard({
         </div>
 
         {/* COLUMN 4: SERVED / UNPAID */}
-        <div className={`bg-[#FAF7F2]/60 rounded-2xl p-3 border border-[#E7DFD3] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "served" ? "flex" : "hidden md:flex"}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3] mb-3 px-1">
+        <div className={`bg-[#eef7e7]/60 rounded-2xl p-3 border border-[#d7e3d0] flex-col h-full min-h-[220px] md:min-h-[500px] ${mobileStage === "served" ? "flex" : "hidden md:flex"}`}>
+          <div className="flex items-center justify-between pb-3 border-b border-[#d7e3d0] mb-3 px-1">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1F1A17]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0f1a0c]">
                 Served / Bill Due
               </h3>
             </div>
@@ -806,7 +806,7 @@ export function LiveOrdersBoard({
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {servedOrders.length === 0 ? (
-              <div className="text-center py-12 text-[#6F655C] text-xs">
+              <div className="text-center py-12 text-[#3b4836] text-xs">
                 No unpaid served tables
               </div>
             ) : (
@@ -829,7 +829,7 @@ export function LiveOrdersBoard({
       {/* Reject Order Modal */}
       {rejectingOrderId && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-rose-950 font-display">
                 Reject Order #{orders.find((o) => o.id === rejectingOrderId)?.order_no}
@@ -842,7 +842,7 @@ export function LiveOrdersBoard({
               </button>
             </div>
 
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Select a reason to let the customer know why their order could not be fulfilled:
             </p>
 
@@ -863,7 +863,7 @@ export function LiveOrdersBoard({
                   className={`w-full text-left text-xs font-medium px-3 py-2.5 rounded-xl border transition ${
                     rejectReason === reason
                       ? "bg-rose-50 border-rose-400 text-rose-900 font-bold"
-                      : "bg-[#FAF7F2] border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                      : "bg-[#eef7e7] border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50"
                   }`}
                 >
                   {reason}
@@ -878,7 +878,7 @@ export function LiveOrdersBoard({
                   setRejectReason("");
                 }}
                 placeholder="Or type custom reason..."
-                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
               />
             </div>
 
@@ -886,7 +886,7 @@ export function LiveOrdersBoard({
               <button
                 type="button"
                 onClick={() => setRejectingOrderId(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C] hover:bg-slate-50"
+                className="flex-1 py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836] hover:bg-slate-50"
               >
                 Back
               </button>
@@ -905,7 +905,7 @@ export function LiveOrdersBoard({
       {/* Block Customer Modal */}
       {blockingOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <UserX className="w-5 h-5 text-rose-600" />
@@ -921,18 +921,18 @@ export function LiveOrdersBoard({
               </button>
             </div>
 
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Block <strong>{blockingOrder.customer_phone}</strong> from placing further takeaway orders at this café:
             </p>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-[#1F1A17] block">Reason</label>
+              <label className="text-[11px] font-bold text-[#0f1a0c] block">Reason</label>
               <input
                 type="text"
                 value={blockReason}
                 onChange={(e) => setBlockReason(e.target.value)}
                 placeholder="e.g. Repeated no-show / abuse"
-                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                className="w-full text-xs px-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"
               />
             </div>
 
@@ -940,7 +940,7 @@ export function LiveOrdersBoard({
               <button
                 type="button"
                 onClick={() => setBlockingOrder(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C] hover:bg-slate-50"
+                className="flex-1 py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836] hover:bg-slate-50"
               >
                 Cancel
               </button>
@@ -994,7 +994,7 @@ function OrderCard({
   const isTakeaway = order.order_type === "takeaway";
 
   return (
-    <div className="bg-white rounded-xl p-3.5 border border-[#E7DFD3] shadow-xs hover:shadow-sm transition flex flex-col justify-between">
+    <div className="bg-white rounded-xl p-3.5 border border-[#d7e3d0] shadow-xs hover:shadow-sm transition flex flex-col justify-between">
       <div>
         {/* Takeaway Pickup Banner */}
         {isTakeaway && (
@@ -1014,13 +1014,13 @@ function OrderCard({
         )}
 
         {/* Card Header: Table + Order # + Source + Timer */}
-        <div className="flex items-start justify-between gap-2 mb-2 pb-2 border-b border-[#E7DFD3]/80">
+        <div className="flex items-start justify-between gap-2 mb-2 pb-2 border-b border-[#d7e3d0]/80">
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-black text-[#1F1A17] font-display">
+              <span className="text-xs font-black text-[#0f1a0c] font-display">
                 {order.table_label || (isTakeaway ? "🥡 Takeaway" : "Table")}
               </span>
-              <span className="text-[11px] font-bold text-[#6F655C]">
+              <span className="text-[11px] font-bold text-[#3b4836]">
                 #{order.order_no}
               </span>
               {order.is_no_show && (
@@ -1031,7 +1031,7 @@ function OrderCard({
             </div>
             {order.customer_name && (
               <div className="flex items-center gap-1 mt-0.5">
-                <span className="text-[10px] text-[#6F655C]">
+                <span className="text-[10px] text-[#3b4836]">
                   {order.customer_name}
                   {order.customer_phone ? ` (${order.customer_phone})` : ""}
                 </span>
@@ -1050,7 +1050,7 @@ function OrderCard({
           </div>
 
           <div className="text-right flex flex-col items-end">
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#6F655C]">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#3b4836]">
               <Clock className="w-3 h-3" />
               {elapsedText}
             </span>
@@ -1072,15 +1072,15 @@ function OrderCard({
         <div className="space-y-1.5 mb-3">
           {order.items?.map((item, idx) => (
             <div key={item.id || idx} className="text-xs">
-              <div className="flex items-baseline justify-between font-medium text-[#1F1A17]">
+              <div className="flex items-baseline justify-between font-medium text-[#0f1a0c]">
                 <span>
-                  <strong className="text-[#B8402A] mr-1.5">{item.qty}×</strong>
+                  <strong className="text-[#167a00] mr-1.5">{item.qty}×</strong>
                   {item.name_snapshot}
                 </span>
               </div>
 
               {item.modifiers_snapshot && item.modifiers_snapshot.length > 0 && (
-                <div className="text-[10px] text-[#6F655C] pl-4">
+                <div className="text-[10px] text-[#3b4836] pl-4">
                   {item.modifiers_snapshot.map((m) => m.name).join(", ")}
                 </div>
               )}
@@ -1103,11 +1103,11 @@ function OrderCard({
       </div>
 
       {/* Card Footer: Total + Action Buttons */}
-      <div className="pt-2.5 border-t border-[#E7DFD3] space-y-2">
+      <div className="pt-2.5 border-t border-[#d7e3d0] space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] text-[#6F655C] block">Total</span>
-            <span className="text-xs font-black text-[#1F1A17] tabular-nums">
+            <span className="text-[10px] text-[#3b4836] block">Total</span>
+            <span className="text-xs font-black text-[#0f1a0c] tabular-nums">
               {formatINR(order.grand_total)}
             </span>
           </div>
@@ -1126,7 +1126,7 @@ function OrderCard({
                 <button
                   type="button"
                   onClick={onAccept}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs active:scale-95 cursor-pointer"
                 >
                   Accept
                 </button>
@@ -1172,7 +1172,7 @@ function OrderCard({
               <div className="flex items-center gap-1">
                 <Link
                   href={`/${restaurantSlug}/dashboard/pos?table=${order.table_id || ""}`}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] text-[11px] font-bold hover:bg-white transition active:scale-95"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c] text-[11px] font-bold hover:bg-white transition active:scale-95"
                 >
                   POS Bill
                 </Link>
@@ -1190,8 +1190,8 @@ function OrderCard({
 
         {/* Quick Direct Actions Bar (Direct Ready / Direct Served) */}
         {(onDirectReady || onDirectServed) && (
-          <div className="flex items-center gap-1.5 pt-1.5 border-t border-dashed border-[#E7DFD3]">
-            <span className="text-[10px] font-bold text-[#8C827A] uppercase tracking-wider shrink-0">
+          <div className="flex items-center gap-1.5 pt-1.5 border-t border-dashed border-[#d7e3d0]">
+            <span className="text-[10px] font-bold text-[#3b4836] uppercase tracking-wider shrink-0">
               Quick:
             </span>
             {onDirectReady && (

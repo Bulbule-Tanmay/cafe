@@ -108,7 +108,7 @@ export function MenuManager({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/${slug}/dashboard/menu/import`}
-            className="inline-flex items-center justify-center font-medium transition-colors border border-line bg-surface text-ink hover:bg-bg hover:border-[#D5CABE] h-8 px-3 text-xs rounded-[6px] gap-1.5 shadow-xs"
+            className="inline-flex items-center justify-center font-medium transition-colors border border-line bg-surface text-ink hover:bg-bg hover:border-[#c2d4b8] h-8 px-3 text-xs rounded-[6px] gap-1.5 shadow-xs"
           >
             <Upload className="w-3.5 h-3.5 text-primary" />
             <span>Bulk Import</span>
@@ -252,7 +252,7 @@ export function MenuManager({
                 <Card
                   key={item.id}
                   className={`p-4 transition-all ${
-                    !item.is_available ? "opacity-60 bg-[#FAF7F2]/60" : "hover:border-[#D5CABE]"
+                    !item.is_available ? "opacity-60 bg-[#eef7e7]/60" : "hover:border-[#c2d4b8]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -300,7 +300,7 @@ export function MenuManager({
                           {item.modifier_groups.map((mg) => (
                             <span
                               key={mg.id}
-                              className="px-1.5 py-0.5 rounded-[4px] bg-[#FAF7F2] border border-line text-[10px] text-muted"
+                              className="px-1.5 py-0.5 rounded-[4px] bg-[#eef7e7] border border-line text-[10px] text-muted"
                             >
                               + {mg.name}
                             </span>
@@ -379,7 +379,7 @@ export function MenuManager({
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="px-5 py-3.5 flex items-center justify-between hover:bg-[#FAF7F2]/60 transition-colors"
+                  className="px-5 py-3.5 flex items-center justify-between hover:bg-[#eef7e7]/60 transition-colors"
                 >
                   <div>
                     <h4 className="font-semibold text-sm text-ink">{cat.name}</h4>
@@ -443,7 +443,7 @@ export function MenuManager({
                   {mg.modifiers?.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between text-xs py-1 px-2 rounded-[4px] bg-[#FAF7F2]"
+                      className="flex items-center justify-between text-xs py-1 px-2 rounded-[4px] bg-[#eef7e7]"
                     >
                       <span className="text-ink font-medium">{m.name}</span>
                       <span className="text-primary font-bold tabular-nums">

@@ -217,7 +217,7 @@ export function CommandPalette({ isOpen, onClose, searchAction }: CommandPalette
         </div>
 
         {/* Footer shortcuts hint */}
-        <div className="px-4 py-2 border-t border-line bg-[#FAF7F2] text-[11px] text-muted flex items-center justify-between">
+        <div className="px-4 py-2 border-t border-line bg-[#eef7e7] text-[11px] text-muted flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span>
               <kbd className="px-1 py-0.5 bg-surface border border-line rounded text-[10px]">↑↓</kbd> navigate

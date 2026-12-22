@@ -56,7 +56,7 @@ export default function WhatsAppPushCalculatorPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildOrganizationSchema(),
@@ -65,23 +65,23 @@ export default function WhatsAppPushCalculatorPage() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#6F655C]">
-            <Link href="/" className="hover:text-[#1F1A17]">Home</Link>
-            <Link href="/pricing" className="hover:text-[#1F1A17]">Pricing</Link>
-            <Link href="/tools" className="text-[#B8402A] font-bold">Tools</Link>
-            <Link href="/glossary" className="hover:text-[#1F1A17]">Glossary</Link>
-            <Link href="/contact" className="hover:text-[#1F1A17]">Contact</Link>
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#3b4836]">
+            <Link href="/" className="hover:text-[#0f1a0c]">Home</Link>
+            <Link href="/pricing" className="hover:text-[#0f1a0c]">Pricing</Link>
+            <Link href="/tools" className="text-[#167a00] font-bold">Tools</Link>
+            <Link href="/glossary" className="hover:text-[#0f1a0c]">Glossary</Link>
+            <Link href="/contact" className="hover:text-[#0f1a0c]">Contact</Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -89,7 +89,7 @@ export default function WhatsAppPushCalculatorPage() {
               <Button variant="ghost" size="sm" className="text-xs font-semibold">Staff Login</Button>
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -101,16 +101,16 @@ export default function WhatsAppPushCalculatorPage() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <section className="space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B8402A]/10 border border-[#B8402A]/20 text-[#B8402A] text-xs font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#167a00]/10 border border-[#167a00]/20 text-[#167a00] text-xs font-bold">
             <Calculator className="w-3.5 h-3.5" />
             <span>Interactive ROI Model · Verified 2026 Meta Rates</span>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight">
             WhatsApp Marketing vs. Web Push Cost Calculator
           </h1>
 
-          <p className="text-sm text-[#554D47] leading-relaxed">
+          <p className="text-sm text-[#3b4836] leading-relaxed">
             Meta charges ₹0.75 to ₹0.90 per marketing message in India. Estimate your café&apos;s annual savings when switching from WhatsApp Business API broadcasts to Cryemic&apos;s ₹0/message Web Push channel.
           </p>
         </section>
@@ -119,8 +119,8 @@ export default function WhatsAppPushCalculatorPage() {
         <WhatsAppPushCalculatorClient />
 
         {/* Educational Breakdown */}
-        <section className="bg-white p-8 rounded-3xl border border-[#E7DFD3] shadow-xs space-y-4 text-xs text-[#554D47] leading-relaxed">
-          <h2 className="font-display text-xl font-bold text-[#1F1A17]">
+        <section className="bg-white p-8 rounded-3xl border border-[#d7e3d0] shadow-xs space-y-4 text-xs text-[#3b4836] leading-relaxed">
+          <h2 className="font-display text-xl font-bold text-[#0f1a0c]">
             Understanding WhatsApp Marketing Unit Economics in India
           </h2>
           <p>
@@ -136,17 +136,17 @@ export default function WhatsAppPushCalculatorPage() {
 
         {/* FAQs */}
         <section className="space-y-6">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {CALCULATOR_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -155,16 +155,16 @@ export default function WhatsAppPushCalculatorPage() {
         </section>
 
         {/* CTA */}
-        <section className="text-center space-y-4 bg-white p-8 rounded-3xl border border-[#E7DFD3] shadow-xs">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="text-center space-y-4 bg-white p-8 rounded-3xl border border-[#d7e3d0] shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Stop paying per message. Start owning your regulars.
           </h2>
-          <p className="text-xs text-[#6F655C] max-w-md mx-auto">
+          <p className="text-xs text-[#3b4836] max-w-md mx-auto">
             Unlimited Web Push campaigns, QR table ordering, and GST billing for ₹499/month flat.
           </p>
           <div className="pt-2">
             <Link href="/signup">
-              <Button className="text-xs font-bold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button className="text-xs font-bold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Your Café Station
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
@@ -173,8 +173,8 @@ export default function WhatsAppPushCalculatorPage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
+      <footer className="border-t border-[#d7e3d0] bg-white py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#3b4836]">
           © 2026 Cryemic. Made in India.
         </div>
       </footer>

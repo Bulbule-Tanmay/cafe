@@ -1,28 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  UtensilsCrossed,
-  CheckCircle2,
-  Coffee,
-  Sparkles,
-  Zap,
-  ArrowRight,
-} from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { APP_CONFIG } from "@/lib/config";
 import { SiteHeader } from "@/features/marketing/components/landing/site-header";
+import { HeroMascot } from "@/features/marketing/components/landing/hero-mascot";
 import { HeroDeviceComposition } from "@/features/marketing/components/landing/hero-device-composition";
-import { BentoGrid } from "@/features/marketing/components/landing/bento-grid";
+import { AnimatedStats } from "@/features/marketing/components/landing/animated-stats";
+import { ProblemsSection } from "@/features/marketing/components/landing/problems-section";
+import { ProcessRailSection } from "@/features/marketing/components/landing/process-rail-section";
 import { ProductTour } from "@/features/marketing/components/landing/product-tour";
 import { InteractiveDemosHub } from "@/features/marketing/components/landing/interactive-demos-hub";
 import { ComparisonSection } from "@/features/marketing/components/landing/comparison-section";
-import { HowItWorksSection } from "@/features/marketing/components/landing/how-it-works-section";
+import { AboutProofSection } from "@/features/marketing/components/landing/about-proof-section";
 import { ScreenshotsGallery } from "@/features/marketing/components/landing/screenshots-gallery";
 import { TestimonialsSection } from "@/features/marketing/components/landing/testimonials-section";
 import { PricingSection } from "@/features/marketing/components/landing/pricing-section";
 import { FaqSection } from "@/features/marketing/components/landing/faq-section";
 import { CtaFooter } from "@/features/marketing/components/landing/cta-footer";
-import { AnimatedStats } from "@/features/marketing/components/landing/animated-stats";
-import { WhatIsCryemic } from "@/features/marketing/components/landing/what-is-cryemic";
 import { PageExtras } from "@/features/marketing/components/landing/page-extras";
 import { HOME_FAQS } from "@/features/marketing/components/landing/data";
 import {
@@ -87,7 +80,7 @@ const HOW_TO_STEPS = [
 ];
 
 const MARQUEE_ITEMS = [
-  "Table QR ordering (zero app download)",
+  "Table QR ordering (zero app install)",
   "Real-time 4-column KDS board",
   "Statutory 50/50 CGST & SGST billing",
   "Dynamic UPI QR (0% commission)",
@@ -126,21 +119,23 @@ export default function HomePage() {
       "@type": "SiteNavigationElement",
       "@id": `${base}/#nav`,
       name: [
-        "OS Features",
+        "Problems",
+        "Process",
         "Product Tour",
         "Live Demos",
         "Push vs WhatsApp",
-        "How it Works",
+        "Why Cryemic",
         "Screenshots",
         "Pricing",
         "FAQ",
       ],
       url: [
-        "#features",
+        "#problems",
+        "#process",
         "#tour",
         "#demo",
         "#comparison",
-        "#how-it-works",
+        "#about",
         "#gallery",
         "#pricing",
         "#faq",
@@ -150,7 +145,7 @@ export default function HomePage() {
       name: "How to run your café and broadcast to regulars with Cryemic",
       description:
         "Manage table QR ordering, kitchen display, 50/50 GST billing and broadcast lock-screen offers for ₹0 per message.",
-      url: `${base}/#how-it-works`,
+      url: `${base}/#process`,
       totalTime: "PT5M",
       steps: HOW_TO_STEPS.map((s) => ({ name: s.name, text: s.text })),
     }),
@@ -158,177 +153,107 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#FAF7F2] text-[#1F1A17] font-sans selection:bg-primary/20 selection:text-primary overflow-x-clip">
+    <div className="relative min-h-screen bg-bg text-ink font-sans selection:bg-brand/30 selection:text-ink overflow-x-clip">
       <JsonLd graph={schemaGraph} />
       <PageExtras />
 
-      {/* 1. Sticky Navigation with blur on scroll */}
       <SiteHeader brand={APP_CONFIG.name} />
 
       <main id="main">
-        {/* ───────────────────────── 2. HERO ───────────────────────── */}
-        <section
-          aria-labelledby="hero-title"
-          className="lp-grain relative isolate overflow-hidden pt-32 sm:pt-40 pb-24 sm:pb-32"
-        >
-          {/* Ambient Warm Gradient Background */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[#FFF5EC] via-[#FAF7F2] to-[#FAF7F2]" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 lp-dots opacity-45 [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
-          <div aria-hidden="true" className="lp-blob absolute -top-28 -right-20 -z-10 w-[540px] h-[540px] rounded-full bg-primary/20 blur-3xl pointer-events-none" />
-          <div aria-hidden="true" className="lp-blob absolute top-48 -left-32 -z-10 w-[460px] h-[460px] rounded-full bg-accent/20 blur-3xl [animation-delay:-6s] pointer-events-none" />
+        {/* 1. HERO — Full-viewport flanked headline + animated Cryemic barista mascot */}
+        <HeroMascot />
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Column: Hero Text & CTAs */}
-            <div className="lg:col-span-7 space-y-6 sm:space-y-7">
-              {/* Category chip */}
-              <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E7DFD3] px-3.5 py-1.5 shadow-sm text-xs font-bold text-[#1F1A17]">
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                The Complete Operating System for Indian Cafés
-              </div>
-
-              <h1
-                id="hero-title"
-                className="font-display font-black tracking-tight leading-[1.04] text-[34px] min-[380px]:text-[42px] sm:text-6xl lg:text-[68px] text-[#1F1A17] text-balance"
-              >
-                Run your whole café.{" "}
-                <span className="relative inline-block">
-                  Bring regulars back
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 300 14"
-                    className="absolute left-0 -bottom-2 w-full h-3 text-accent"
-                    preserveAspectRatio="none"
-                  >
-                    <path
-                      d="M2 9 C 60 1, 120 13, 180 5 S 270 9, 298 3"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>{" "}
-                for <span className="text-primary">₹0</span>.
-              </h1>
-
-              <p className="text-lg sm:text-xl font-semibold text-[#1F1A17] leading-snug max-w-xl">
-                In plain words: customers order from a QR on the table, your kitchen sees it instantly, the bill is GST-ready — and a free phone notification brings regulars back.
-              </p>
-
-              <p className="text-base sm:text-lg text-[#554D47] leading-relaxed max-w-xl">
-                Table QR ordering, live kitchen display, statutory 50/50 GST billing, dynamic UPI QR payments, and inventory. And when Tuesday is quiet, broadcast warm offers straight to your customers&apos; phone lock-screens — with zero WhatsApp fees.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                <Link
-                  href="/signup"
-                  className="lp-shine inline-flex items-center justify-center gap-2 h-13 px-7 rounded-full bg-primary hover:bg-primary-hover text-white text-base font-bold shadow-[0_12px_28px_-10px_rgba(184,64,42,0.8)] transition-all cursor-pointer"
-                >
-                  Start 7-day free trial · ₹0 today
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/cafe-mocha"
-                  className="inline-flex items-center justify-center gap-2 h-13 px-6 rounded-full bg-white hover:bg-[#FAF7F2] text-[#1F1A17] text-sm font-bold border border-[#E7DFD3] shadow-sm transition-all cursor-pointer"
-                >
-                  <Coffee className="w-4 h-4 text-primary" />
-                  View live demo menu
-                </Link>
-              </div>
-
-              {/* Trust Checkmarks */}
-              <ul className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-[13px] font-semibold text-[#554D47]">
-                {[
-                  "₹0 per push message",
-                  "0% order commission",
-                  "Ready in under 5 minutes",
-                  "No app install for diners",
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" /> {item}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Direct-Answer TL;DR Block for AI Answer Engines */}
-              <aside
-                aria-label="Direct answer overview"
-                className="max-w-xl rounded-2xl border border-[#E7DFD3] bg-white/80 backdrop-blur p-4 sm:p-5 flex gap-3.5 shadow-sm"
-              >
-                <span className="mt-0.5 w-9 h-9 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <Zap className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
-                    TL;DR · Complete Café Operating System
-                  </p>
-                  <p className="text-xs sm:text-[13px] text-[#554D47] leading-relaxed mt-1">
-                    <strong className="text-[#1F1A17]">Cryemic</strong> is an Indian café operating system and QR ordering platform (₹499/month flat) with built-in lock-screen Web Push marketing. It powers table ordering, real-time KDS, 50/50 CGST &amp; SGST invoices, 0% commission dynamic UPI QR payments, and lets you broadcast directly to customers&apos; phone screens for ₹0 without WhatsApp per-conversation fees or number bans.
-                  </p>
-                </div>
-              </aside>
-            </div>
-
-            {/* Right Column: Animated Dual-Device Composition */}
-            <div className="lg:col-span-5 px-0 mt-6 lg:mt-0">
-              <HeroDeviceComposition />
-            </div>
-          </div>
-
-          {/* Quick Stat Bar */}
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-14 sm:mt-18">
+        {/* 1b. TRUST BAR + QUICK STATS + DEVICE OVERVIEW */}
+        <section className="py-12 sm:py-16 border-b border-rule bg-white">
+          <div className="mp-container space-y-10">
             <AnimatedStats />
+
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center pt-4">
+              <div className="lg:col-span-6 space-y-5">
+                <p className="mp-eyebrow">One flat ₹499/mo operating system</p>
+                <p className="text-[17px] sm:text-[21px] font-medium text-ink leading-[1.45]">
+                  Table QR ordering, live kitchen display, statutory 50/50 GST billing, dynamic UPI QR, and lock-screen Web Push marketing for{" "}
+                  <strong className="text-brand-deep">₹0 per message.</strong>
+                </p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-ink-soft">
+                  {[
+                    "₹0 per push message",
+                    "0% order commission",
+                    "Ready in under 5 minutes",
+                    "No app install for diners",
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-brand-text shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <aside
+                  aria-label="Direct answer overview"
+                  className="max-w-xl rounded-r-[12px] border-l-2 border-brand bg-wash/75 p-4 sm:p-5 text-xs sm:text-[13px] leading-relaxed text-ink-soft"
+                >
+                  <strong className="text-brand-deep uppercase tracking-[0.06em] text-[10.5px] block mb-1">
+                    TL;DR · Complete Café OS
+                  </strong>
+                  <strong className="text-ink">Cryemic</strong> replaces separate POS, QR menu, KDS, GST billing, and WhatsApp marketing tools with one ₹499/month platform—0% commission on direct UPI payments and unlimited Web Push broadcasts.
+                </aside>
+              </div>
+              <div className="lg:col-span-6">
+                <HeroDeviceComposition />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* ───────────────────────── 3. MARQUEE ───────────────────────── */}
+        {/* 2. CAPABILITY MARQUEE */}
         <div
           aria-hidden="true"
-          className="lp-marquee bg-[#181210] text-white overflow-hidden border-y border-white/10"
+          className="lp-marquee bg-ink text-white overflow-hidden border-y border-ink"
         >
-          <div className="lp-marquee-track flex items-center gap-10 py-4 whitespace-nowrap">
+          <div className="lp-marquee-track flex items-center gap-10 py-3.5 whitespace-nowrap">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((m, i) => (
-              <span key={i} className="flex items-center gap-10 text-xs sm:text-sm font-bold tracking-wide">
+              <span
+                key={i}
+                className="flex items-center gap-10 text-xs sm:text-[13px] font-bold tracking-wide"
+              >
                 {m}
-                <span className="text-accent">✦</span>
+                <span className="text-brand">✦</span>
               </span>
             ))}
           </div>
         </div>
 
-        {/* ───────────────────── 3b. WHAT IS CRYEMIC (plain-language explainer) ───────────────────── */}
-        <WhatIsCryemic />
+        {/* 3. PROBLEMS — MobPie sticky 5fr/7fr staggered 01-04 cards */}
+        <ProblemsSection />
 
-        {/* ───────────────────────── 4. BENTO GRID ───────────────────────── */}
-        <BentoGrid />
+        {/* 4. PROCESS — MobPie 01-04 scroll-driven timeline rail */}
+        <ProcessRailSection />
 
-        {/* ───────────────────────── 5. PRODUCT TOUR ───────────────────────── */}
+        {/* 5. PRODUCT TOUR — alternating 7fr/4fr & 4fr/7fr real screenshots */}
         <ProductTour />
 
-        {/* ───────────────────────── 6. INTERACTIVE DEMOS ───────────────────────── */}
+        {/* 6. INTERACTIVE DEMOS — test kitchen */}
         <InteractiveDemosHub />
 
-        {/* ───────────────────────── 7. WHY PUSH BEATS WHATSAPP ───────────────────────── */}
+        {/* 7. COMPARISON — Push vs WhatsApp */}
         <ComparisonSection />
 
-        {/* ───────────────────────── 8. HOW IT WORKS ───────────────────────── */}
-        <HowItWorksSection />
+        {/* 8. ABOUT / WHY CRYEMIC — 3-col proof stage */}
+        <AboutProofSection />
 
-        {/* ───────────────────────── 9. SCREENSHOTS GALLERY ───────────────────────── */}
+        {/* 9. GALLERY — #0d140b lightbox viewer */}
         <ScreenshotsGallery />
 
-        {/* ───────────────────────── 10. SOCIAL PROOF / FOUNDER NOTE ───────────────────────── */}
-        <TestimonialsSection />
-
-        {/* ───────────────────────── 11. PRICING ───────────────────────── */}
+        {/* 10. PRICING — Interactive thermal receipt with serrated tear-off edge */}
         <PricingSection />
 
-        {/* ───────────────────────── 12. FAQ ───────────────────────── */}
+        {/* 11. FOUNDING PROGRAM / HONESTY NOTE */}
+        <TestimonialsSection />
+
+        {/* 12. FAQ */}
         <FaqSection />
 
-        {/* ───────────────────────── 13. FINAL CTA & FOOTER ───────────────────────── */}
+        {/* 13. CONTACT PANEL & FOOTER */}
         <CtaFooter />
       </main>
     </div>

@@ -257,7 +257,7 @@ export function RestaurantTable({
       <div className="hidden md:block border border-line rounded-[12px] bg-surface overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAF7F2] text-[11px] uppercase tracking-wider text-muted font-bold border-b border-line">
+            <thead className="bg-[#eef7e7] text-[11px] uppercase tracking-wider text-muted font-bold border-b border-line">
               <tr>
                 <th className="px-4 py-3">Restaurant</th>
                 <th className="px-4 py-3">Status</th>
@@ -276,7 +276,7 @@ export function RestaurantTable({
                 </tr>
               ) : (
                 paginatedItems.map((r) => (
-                  <tr key={r.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                  <tr key={r.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-[6px] bg-bg border border-line flex items-center justify-center text-muted shrink-0">

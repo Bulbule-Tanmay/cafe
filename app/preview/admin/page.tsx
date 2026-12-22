@@ -284,16 +284,16 @@ export default function PreviewAdminPage() {
     <AdminShell userEmail="founder@cryemic.in">
       <div className="space-y-4">
         {/* Preview Viewport Switcher */}
-        <div className="bg-ink text-white p-2.5 rounded-[10px] flex items-center justify-between text-xs">
-          <span className="font-bold">Super-Admin Preview Stage:</span>
-          <div className="flex items-center gap-1.5">
+        <div className="bg-ink text-white p-2.5 sm:px-4 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-bold">Super-Admin Preview Stage</span>
+          <div className="flex flex-wrap items-center gap-1.5">
             {(["overview", "cafes", "subscriptions", "health"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setActiveTab(t)}
-                className={`px-3 py-1 rounded-[6px] capitalize font-semibold transition-colors ${
-                  activeTab === t ? "bg-primary text-white" : "bg-white/10 hover:bg-white/20 text-white/80"
+                className={`px-3 py-1 rounded-full capitalize font-bold transition-colors cursor-pointer ${
+                  activeTab === t ? "bg-brand text-ink" : "bg-white/10 hover:bg-white/20 text-white/85"
                 }`}
               >
                 {t}

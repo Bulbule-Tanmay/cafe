@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { UtensilsCrossed } from "lucide-react";
+import { CryemicLogo } from "@/components/ui/cryemic-logo";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { SignupForm } from "@/features/auth/components/signup-form";
 import { APP_CONFIG } from "@/lib/config";
@@ -16,28 +16,28 @@ export const metadata: Metadata = {
 
 export default function SignupPage() {
   return (
-    <main className="min-h-screen bg-bg flex flex-col justify-center items-center p-4 py-12">
+    <main className="relative isolate min-h-screen bg-white flex flex-col justify-center items-center p-4 py-12 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="mp-hero-glow absolute -top-40 left-1/2 -translate-x-1/2 -z-10 w-[760px] h-[760px] rounded-full pointer-events-none"
+      />
       <h1 className="sr-only">Register Your Restaurant on Cryemic</h1>
       <div className="w-full max-w-lg space-y-6">
-        {/* Brand Header */}
         <header className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-[10px] bg-primary flex items-center justify-center text-white shadow-xs">
-              <UtensilsCrossed className="w-5 h-5" />
-            </div>
-            <span className="font-display text-2xl font-bold tracking-tight text-ink">
+            <CryemicLogo size={42} />
+            <span className="font-display text-2xl font-extrabold [font-stretch:88%] tracking-[-0.025em] text-ink">
               {APP_CONFIG.name}
             </span>
           </Link>
-          <p className="text-xs text-muted">
-            Independent Restaurant POS &amp; QR Table Ordering
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand-text">
+            Independent Café POS &amp; QR Table Ordering
           </p>
         </header>
 
-        {/* Signup Form Card */}
-        <Card className="shadow-xs">
+        <Card className="rounded-[24px] p-1">
           <CardHeader>
-            <CardTitle>Launch Your Restaurant Station</CardTitle>
+            <CardTitle className="text-xl">Launch your café station</CardTitle>
             <CardDescription>
               Set up your digital menu, tables, and billing in under 5 minutes.
             </CardDescription>
@@ -47,19 +47,18 @@ export default function SignupPage() {
           </CardContent>
         </Card>
 
-        {/* Footer Links */}
-        <footer className="text-center space-y-2 text-xs text-muted">
+        <footer className="text-center space-y-2 text-xs text-ink-soft">
           <p>
             Already have an active account?{" "}
-            <Link href="/login" className="text-primary font-medium hover:underline">
+            <Link href="/login" className="text-brand-deep font-bold hover:underline">
               Sign in to your station
             </Link>
           </p>
           <p className="text-[11px]">
             By continuing, you agree to Cryemic&apos;s{" "}
-            <Link href="/terms" className="hover:underline text-ink">Terms of Service</Link>
+            <Link href="/terms" className="hover:underline text-ink font-medium">Terms of Service</Link>
             {" "}and{" "}
-            <Link href="/privacy" className="hover:underline text-ink">Privacy Policy</Link>.
+            <Link href="/privacy" className="hover:underline text-ink font-medium">Privacy Policy</Link>.
           </p>
         </footer>
       </div>

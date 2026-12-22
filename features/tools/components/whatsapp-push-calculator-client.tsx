@@ -16,10 +16,10 @@ export function WhatsAppPushCalculatorClient() {
   const annualSavings = monthlySavings * 12;
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E7DFD3] shadow-xs space-y-8">
+    <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#d7e3d0] shadow-xs space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label className="block text-xs font-bold text-[#1F1A17] mb-1.5">
+          <label className="block text-xs font-bold text-[#0f1a0c] mb-1.5">
             Diner Database Size
           </label>
           <div className="space-y-1">
@@ -30,18 +30,18 @@ export function WhatsAppPushCalculatorClient() {
               step={500}
               value={subscribers}
               onChange={(e) => setSubscribers(Number(e.target.value))}
-              className="w-full accent-[#B8402A]"
+              className="w-full accent-[#167a00]"
             />
-            <div className="flex justify-between text-xs font-semibold text-[#1F1A17]">
+            <div className="flex justify-between text-xs font-semibold text-[#0f1a0c]">
               <span>500</span>
-              <span className="text-[#B8402A] font-bold">{subscribers.toLocaleString("en-IN")} diners</span>
+              <span className="text-[#167a00] font-bold">{subscribers.toLocaleString("en-IN")} diners</span>
               <span>25,000</span>
             </div>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#1F1A17] mb-1.5">
+          <label className="block text-xs font-bold text-[#0f1a0c] mb-1.5">
             Broadcasts per Month
           </label>
           <div className="space-y-1">
@@ -52,24 +52,24 @@ export function WhatsAppPushCalculatorClient() {
               step={1}
               value={campaignsPerMonth}
               onChange={(e) => setCampaignsPerMonth(Number(e.target.value))}
-              className="w-full accent-[#B8402A]"
+              className="w-full accent-[#167a00]"
             />
-            <div className="flex justify-between text-xs font-semibold text-[#1F1A17]">
+            <div className="flex justify-between text-xs font-semibold text-[#0f1a0c]">
               <span>1/mo</span>
-              <span className="text-[#B8402A] font-bold">{campaignsPerMonth} alerts/month</span>
+              <span className="text-[#167a00] font-bold">{campaignsPerMonth} alerts/month</span>
               <span>16/mo</span>
             </div>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-[#1F1A17] mb-1.5">
+          <label className="block text-xs font-bold text-[#0f1a0c] mb-1.5">
             WhatsApp Rate / Msg
           </label>
           <select
             value={whatsappCostPerMsg}
             onChange={(e) => setWhatsappCostPerMsg(Number(e.target.value))}
-            className="w-full px-3 py-2 text-xs rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] font-semibold text-[#1F1A17]"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-[#d7e3d0] bg-[#eef7e7] font-semibold text-[#0f1a0c]"
           >
             <option value={0.78}>₹0.78 (Standard Meta Marketing Rate)</option>
             <option value={0.85}>₹0.85 (Meta + Typical BSP Fee)</option>
@@ -79,24 +79,24 @@ export function WhatsAppPushCalculatorClient() {
       </div>
 
       {/* Results Matrix */}
-      <div className="pt-4 border-t border-[#E7DFD3] grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-[#FAF7F2] p-5 rounded-2xl border border-[#E7DFD3] space-y-1">
-          <span className="text-[11px] font-semibold text-[#6F655C] uppercase tracking-wide">
+      <div className="pt-4 border-t border-[#d7e3d0] grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-[#eef7e7] p-5 rounded-2xl border border-[#d7e3d0] space-y-1">
+          <span className="text-[11px] font-semibold text-[#3b4836] uppercase tracking-wide">
             Monthly WhatsApp API Bill
           </span>
           <p className="font-display text-2xl font-black text-rose-700 tabular-nums">
             {formatINR(monthlyWhatsAppSpend)}
           </p>
-          <p className="text-[10px] text-[#8C827A]">
+          <p className="text-[10px] text-[#3b4836]">
             {totalMonthlyMessages.toLocaleString("en-IN")} messages × ₹{whatsappCostPerMsg}
           </p>
         </div>
 
-        <div className="bg-[#FAF7F2] p-5 rounded-2xl border border-[#E7DFD3] space-y-1">
-          <span className="text-[11px] font-semibold text-[#6F655C] uppercase tracking-wide">
+        <div className="bg-[#eef7e7] p-5 rounded-2xl border border-[#d7e3d0] space-y-1">
+          <span className="text-[11px] font-semibold text-[#3b4836] uppercase tracking-wide">
             Cryemic Web Push
           </span>
-          <p className="font-display text-2xl font-black text-[#1F1A17] tabular-nums">
+          <p className="font-display text-2xl font-black text-[#0f1a0c] tabular-nums">
             ₹499
           </p>
           <p className="text-[10px] text-emerald-700 font-semibold">

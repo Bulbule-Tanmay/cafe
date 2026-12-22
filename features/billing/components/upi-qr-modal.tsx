@@ -66,7 +66,7 @@ export function UPIQRModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#E7DFD3] space-y-5 animate-in fade-in zoom-in-95 duration-150 relative">
+      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#d7e3d0] space-y-5 animate-in fade-in zoom-in-95 duration-150 relative">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 transition"
@@ -76,27 +76,27 @@ export function UPIQRModal({
 
         {/* Modal Header */}
         <div className="text-center space-y-1">
-          <div className="w-10 h-10 rounded-full bg-[#B8402A]/10 text-[#B8402A] flex items-center justify-center mx-auto">
+          <div className="w-10 h-10 rounded-full bg-[#167a00]/10 text-[#167a00] flex items-center justify-center mx-auto">
             <QrCode className="w-5 h-5" />
           </div>
-          <h2 className="text-lg font-bold text-[#1F1A17] font-display">
+          <h2 className="text-lg font-bold text-[#0f1a0c] font-display">
             Scan & Pay with UPI
           </h2>
-          <p className="text-xs text-[#6F655C]">
+          <p className="text-xs text-[#3b4836]">
             GPay • PhonePe • Paytm • BHIM • Cred
           </p>
         </div>
 
         {/* QR Code Container */}
-        <div className="bg-[#FAF7F2] p-4 rounded-xl border border-[#E7DFD3] flex flex-col items-center justify-center min-h-[260px]">
+        <div className="bg-[#eef7e7] p-4 rounded-xl border border-[#d7e3d0] flex flex-col items-center justify-center min-h-[260px]">
           {loading ? (
-            <div className="flex flex-col items-center gap-2 text-xs text-[#6F655C]">
-              <Loader2 className="w-6 h-6 animate-spin text-[#B8402A]" />
+            <div className="flex flex-col items-center gap-2 text-xs text-[#3b4836]">
+              <Loader2 className="w-6 h-6 animate-spin text-[#167a00]" />
               <span>Generating UPI QR...</span>
             </div>
           ) : qrDataUrl ? (
             <div className="space-y-3 text-center">
-              <div className="bg-white p-2 rounded-xl border border-[#E7DFD3] shadow-xs inline-block">
+              <div className="bg-white p-2 rounded-xl border border-[#d7e3d0] shadow-xs inline-block">
                 <img
                   src={qrDataUrl}
                   alt="UPI QR Code"
@@ -107,15 +107,15 @@ export function UPIQRModal({
               </div>
 
               <div className="space-y-0.5">
-                <p className="text-2xl font-black text-[#B8402A] font-display">
+                <p className="text-2xl font-black text-[#167a00] font-display">
                   {formatINR(amount)}
                 </p>
-                <p className="text-xs font-semibold text-[#1F1A17]">{payeeName}</p>
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#6F655C]">
+                <p className="text-xs font-semibold text-[#0f1a0c]">{payeeName}</p>
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#3b4836]">
                   <span>VPA: {upiId}</span>
                   <button
                     onClick={handleCopyUPI}
-                    className="p-0.5 text-slate-500 hover:text-[#B8402A] transition"
+                    className="p-0.5 text-slate-500 hover:text-[#167a00] transition"
                     title="Copy UPI ID"
                   >
                     {copied ? (
@@ -151,7 +151,7 @@ export function UPIQRModal({
 
           <button
             onClick={onClose}
-            className="w-full py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C] hover:bg-slate-50 transition"
+            className="w-full py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836] hover:bg-slate-50 transition"
           >
             Close
           </button>

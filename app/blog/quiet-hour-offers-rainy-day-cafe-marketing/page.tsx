@@ -57,7 +57,7 @@ export default function QuietHourOffersArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function QuietHourOffersArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function QuietHourOffersArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Retention Playbooks
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Monsoon &amp; Quiet Hour Offers: Turning Slumps into Packed Tables
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function QuietHourOffersArticle() {
             <span>6 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Café revenues dip significantly during weekday afternoon lulls (2:30 PM to 5:00 PM) and sudden urban monsoon downpours. By triggering instant browser Web Push notifications with time-delimited offers, cafés can mobilize local remote workers and nearby residents in real time. Crucially, operators must enforce <strong>strict quiet hours between 10:00 PM and 8:00 AM IST</strong> to safeguard brand goodwill and stay compliant with Indian consumer protection standards.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Why are afternoon café slumps so painful for unit economics?
             </h2>
             <p>
@@ -141,7 +141,7 @@ export default function QuietHourOffersArticle() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Rain Trigger: Capitalizing on Bengaluru and Mumbai Monsoon Weather
             </h2>
             <p>
@@ -150,7 +150,7 @@ export default function QuietHourOffersArticle() {
             <p>
               If a café tries to capitalize on rain via traditional channels, it fails:
             </p>
-            <ul className="text-xs text-[#6F655C] space-y-1.5 list-disc pl-5">
+            <ul className="text-xs text-[#3b4836] space-y-1.5 list-disc pl-5">
               <li><strong>WhatsApp Business API:</strong> Requires pre-approved templates from Meta; if your rainy-day copy wasn&apos;t approved days earlier, you cannot send it. Sending it to 3,000 customers costs ~₹2,500.</li>
               <li><strong>Food Aggregators:</strong> Heavy rains trigger aggregator surge pricing, delivery partner shortages, and 28% commissions that erase your margins.</li>
               <li><strong>Web Push:</strong> Dispatches instantly with no template approval, costs ₹0 per message, and appears directly on the diner&apos;s mobile lock screen within 2 seconds.</li>
@@ -158,7 +158,7 @@ export default function QuietHourOffersArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Respecting Indian Regulatory Quiet Hours (10 PM to 8 AM IST)
             </h2>
             <p>
@@ -170,32 +170,32 @@ export default function QuietHourOffersArticle() {
           </section>
 
           <section className="space-y-4">
-            <h3 className="font-display text-xl font-bold text-[#1F1A17]">
+            <h3 className="font-display text-xl font-bold text-[#0f1a0c]">
               High-Converting Micro-Campaign Templates for Local Coffee Shops
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
-                <div className="flex items-center gap-2 text-[#B8402A] font-bold text-xs uppercase tracking-wider">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
+                <div className="flex items-center gap-2 text-[#167a00] font-bold text-xs uppercase tracking-wider">
                   <CloudRain className="w-4 h-4" />
                   <span>The 3:00 PM Monsoon Warmth</span>
                 </div>
-                <p className="font-semibold text-xs text-[#1F1A17]">
+                <p className="font-semibold text-xs text-[#0f1a0c]">
                   &quot;Rainy afternoon in Koramangala? 🌧️ Hot spiced mocha &amp; almond croissant combo for ₹280 until 5 PM today. Table seats open!&quot;
                 </p>
-                <p className="text-[11px] text-[#6F655C]">
+                <p className="text-[11px] text-[#3b4836]">
                   Target: Subscribers within walking radius. Incentive: Bundled comfort item.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
                 <div className="flex items-center gap-2 text-[#52796F] font-bold text-xs uppercase tracking-wider">
                   <Sun className="w-4 h-4" />
                   <span>The Tuesday Remote Work Refuel</span>
                 </div>
-                <p className="font-semibold text-xs text-[#1F1A17]">
+                <p className="font-semibold text-xs text-[#0f1a0c]">
                   &quot;Midweek desk slump? Bring your laptop over. Unlimited batch brew filter coffee refills with any sandwich order between 2 PM and 5 PM.&quot;
                 </p>
-                <p className="text-[11px] text-[#6F655C]">
+                <p className="text-[11px] text-[#3b4836]">
                   Target: Remote workers and freelancers seeking high-speed Wi-Fi and power outlets.
                 </p>
               </div>
@@ -204,18 +204,18 @@ export default function QuietHourOffersArticle() {
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -224,7 +224,7 @@ export default function QuietHourOffersArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Fill Afternoon Tables with Zero-Cost Push Notifications
           </h3>
@@ -233,7 +233,7 @@ export default function QuietHourOffersArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

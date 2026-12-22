@@ -57,7 +57,7 @@ export function PrintableOffersTent({
         {/* Grid of Two Tents / Stickers on one A4 sheet */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 print:grid-cols-2">
           {/* Card 1: Foldable Table Tent Style */}
-          <div className="border-2 border-dashed border-neutral-300 rounded-3xl p-6 text-center flex flex-col items-center justify-between space-y-4 bg-[#FAF7F2]">
+          <div className="border-2 border-dashed border-neutral-300 rounded-3xl p-6 text-center flex flex-col items-center justify-between space-y-4 bg-[#eef7e7]">
             <div className="space-y-1">
               <span className="text-[10px] font-black uppercase tracking-widest text-primary px-2 py-0.5 rounded-full bg-primary/10">
                 Exclusive Regulars Club
@@ -110,7 +110,7 @@ export function PrintableOffersTent({
             </div>
 
             {/* QR Code Container */}
-            <div className="p-3 bg-[#FAF7F2] border-2 border-neutral-900 rounded-2xl shadow-md">
+            <div className="p-3 bg-[#eef7e7] border-2 border-neutral-900 rounded-2xl shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={qrDataUrl}

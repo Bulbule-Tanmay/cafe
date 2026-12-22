@@ -134,35 +134,35 @@ export default function GlossaryPage() {
   const breadcrumbItems = [{ name: "Glossary", href: "/glossary" }];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd graph={buildOrganizationSchema()} />
 
       {/* Header */}
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#6F655C]">
-            <Link href="/" className="hover:text-[#1F1A17] transition-colors">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#3b4836]">
+            <Link href="/" className="hover:text-[#0f1a0c] transition-colors">
               Home
             </Link>
-            <Link href="/pricing" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/pricing" className="hover:text-[#0f1a0c] transition-colors">
               Pricing
             </Link>
-            <Link href="/glossary" className="text-[#B8402A] font-bold">
+            <Link href="/glossary" className="text-[#167a00] font-bold">
               Glossary
             </Link>
-            <Link href="/about" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/about" className="hover:text-[#0f1a0c] transition-colors">
               About
             </Link>
-            <Link href="/contact" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/contact" className="hover:text-[#0f1a0c] transition-colors">
               Contact
             </Link>
           </nav>
@@ -174,7 +174,7 @@ export default function GlossaryPage() {
               </Button>
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white shadow-xs">
                 Register Café
               </Button>
             </Link>
@@ -188,16 +188,16 @@ export default function GlossaryPage() {
 
         {/* Hero Section */}
         <section className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8402A]/10 border border-[#B8402A]/20 text-[#B8402A] text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#167a00]/10 border border-[#167a00]/20 text-[#167a00] text-xs font-bold">
             <BookOpen className="w-3.5 h-3.5" />
             <span>Official Knowledge Base</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Indian Restaurant POS, GST Billing &amp; Web Push Glossary
           </h1>
 
-          <p className="text-sm text-[#6F655C]">
+          <p className="text-sm text-[#3b4836]">
             Last updated: November 21, 2026 · Concise, citable definitions for hospitality operators, accountants, and software evaluators.
           </p>
         </section>
@@ -209,22 +209,22 @@ export default function GlossaryPage() {
               <article
                 key={idx}
                 id={item.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
-                className="bg-white p-6 sm:p-8 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-3"
+                className="bg-white p-6 sm:p-8 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-3"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-[#E7DFD3] pb-3">
-                  <h2 className="font-display text-xl font-bold text-[#1F1A17]">
+                <div className="flex items-center justify-between gap-2 border-b border-[#d7e3d0] pb-3">
+                  <h2 className="font-display text-xl font-bold text-[#0f1a0c]">
                     {item.term}
                   </h2>
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FAF7F2] text-[#6F655C] border border-[#E7DFD3]">
+                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#eef7e7] text-[#3b4836] border border-[#d7e3d0]">
                     {item.category}
                   </span>
                 </div>
 
-                <p className="text-sm font-semibold text-[#B8402A] leading-relaxed">
+                <p className="text-sm font-semibold text-[#167a00] leading-relaxed">
                   {item.shortDef}
                 </p>
 
-                <p className="text-xs text-[#554D47] leading-relaxed">
+                <p className="text-xs text-[#3b4836] leading-relaxed">
                   {item.fullDef}
                 </p>
               </article>
@@ -233,22 +233,22 @@ export default function GlossaryPage() {
         </section>
 
         {/* CTA */}
-        <section className="text-center space-y-4 pt-6 bg-white p-8 rounded-3xl border border-[#E7DFD3] shadow-xs">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="text-center space-y-4 pt-6 bg-white p-8 rounded-3xl border border-[#d7e3d0] shadow-xs">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Put these capabilities to work in your café
           </h2>
-          <p className="text-xs text-[#6F655C] max-w-md mx-auto">
+          <p className="text-xs text-[#3b4836] max-w-md mx-auto">
             Try Cryemic risk-free on your smartphone, tablet, or counter laptop. Flat ₹499/month, zero commission.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/signup">
-              <Button className="w-full sm:w-auto text-xs font-bold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
+              <Button className="w-full sm:w-auto text-xs font-bold bg-[#167a00] hover:bg-[#0f5c00] text-white shadow-xs">
                 Register Your Café
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </Link>
             <Link href="/pricing">
-              <Button variant="outline" className="w-full sm:w-auto text-xs font-bold border-[#E7DFD3]">
+              <Button variant="outline" className="w-full sm:w-auto text-xs font-bold border-[#d7e3d0]">
                 View ₹499 Plan Details
               </Button>
             </Link>
@@ -257,8 +257,8 @@ export default function GlossaryPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
+      <footer className="border-t border-[#d7e3d0] bg-white py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#3b4836]">
           © 2026 Cryemic. Made in India.
         </div>
       </footer>

@@ -45,11 +45,11 @@ export function HowItWorksSection() {
         <Reveal className="text-center max-w-3xl mx-auto space-y-3">
           <h2
             id="how-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A17] text-balance"
+            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0f1a0c] text-balance"
           >
             From a first-time guest to a loyal regular — in three steps
           </h2>
-          <p className="text-base sm:text-lg text-[#554D47] leading-relaxed">
+          <p className="text-base sm:text-lg text-[#3b4836] leading-relaxed">
             No proprietary tablets or complex setups. Register your café, print your QR cards, and start collecting
             subscribers from your very next order.
           </p>
@@ -78,7 +78,7 @@ export function HowItWorksSection() {
                       "relative w-full text-left overflow-hidden rounded-[24px] border p-5 sm:p-6 flex gap-4 transition-all duration-300 cursor-pointer",
                       isActive
                         ? "bg-white border-primary/40 shadow-[0_25px_50px_-25px_rgba(184,64,42,0.35)] -translate-y-0.5"
-                        : "bg-white/60 border-[#E7DFD3] hover:border-primary/30 hover:bg-white"
+                        : "bg-white/60 border-[#d7e3d0] hover:border-primary/30 hover:bg-white"
                     )}
                   >
                     <span
@@ -92,10 +92,10 @@ export function HowItWorksSection() {
                       <Icon className="w-6 h-6" />
                     </span>
                     <span className="space-y-1.5">
-                      <span className="block font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#1F1A17]">
+                      <span className="block font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#0f1a0c]">
                         {step.title}
                       </span>
-                      <span className="block text-sm text-[#554D47] leading-relaxed">{step.text}</span>
+                      <span className="block text-sm text-[#3b4836] leading-relaxed">{step.text}</span>
                     </span>
                     {isActive && !engaged && !paused && (
                       <span
@@ -114,7 +114,7 @@ export function HowItWorksSection() {
           {/* Interactive mock for the active step */}
           <div className="lg:col-span-6 flex justify-center">
             <div className="relative w-full max-w-[340px] rounded-[44px] bg-[#110D0B] p-[10px] shadow-[0_40px_80px_-25px_rgba(31,26,23,0.4),0_0_0_1px_rgba(255,255,255,0.1)_inset]">
-              <div className="relative rounded-[36px] overflow-hidden bg-[#FAF7F2] min-h-[520px] border border-black/10">
+              <div className="relative rounded-[36px] overflow-hidden bg-[#eef7e7] min-h-[520px] border border-black/10">
                 <div className="absolute top-2 left-1/2 -translate-x-1/2 w-20 h-5 rounded-full bg-[#110D0B] z-10" />
                 <div key={active} className="lp-notif-in h-full pt-10 pb-5 px-4">
                   {active === 0 && <ScanStep />}
@@ -125,7 +125,7 @@ export function HowItWorksSection() {
             </div>
           </div>
         </div>
-        <p className="text-center text-[11px] text-[#6F655C]">Interactive simulation — tap around, nothing is sent.</p>
+        <p className="text-center text-[11px] text-[#3b4836]">Interactive simulation — tap around, nothing is sent.</p>
       </div>
     </section>
   );
@@ -142,12 +142,12 @@ function ScanStep() {
   if (!scanned) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-5 min-h-[460px]">
-        <div className="relative w-44 h-44 rounded-2xl bg-white p-3 shadow-lg border border-[#E7DFD3] overflow-hidden">
+        <div className="relative w-44 h-44 rounded-2xl bg-white p-3 shadow-lg border border-[#d7e3d0] overflow-hidden">
           <FauxQr className="w-full h-full" />
           <span className="lp-scan-line absolute left-0 right-0 h-0.5 bg-primary shadow-[0_0_12px_2px_rgba(184,64,42,0.7)]" />
         </div>
-        <p className="text-sm font-extrabold text-[#1F1A17]">Scanning Table 5…</p>
-        <p className="text-xs text-[#6F655C]">Camera app only — nothing to install</p>
+        <p className="text-sm font-extrabold text-[#0f1a0c]">Scanning Table 5…</p>
+        <p className="text-xs text-[#3b4836]">Camera app only — nothing to install</p>
       </div>
     );
   }
@@ -155,7 +155,7 @@ function ScanStep() {
     <div className="space-y-3 min-h-[460px]">
       <div>
         <p className="text-[10px] font-extrabold uppercase tracking-wider text-primary">Table 5</p>
-        <p className="font-display text-xl font-extrabold text-[#1F1A17]">Cafe Mocha</p>
+        <p className="font-display text-xl font-extrabold text-[#0f1a0c]">Cafe Mocha</p>
       </div>
       {[
         { n: "Cold brew", d: "Oat milk · less sweet", p: 180 },
@@ -164,12 +164,12 @@ function ScanStep() {
       ].map((m, i) => (
         <div
           key={m.n}
-          className="lp-notif-in flex items-center justify-between rounded-2xl bg-white border border-[#E7DFD3] p-3"
+          className="lp-notif-in flex items-center justify-between rounded-2xl bg-white border border-[#d7e3d0] p-3"
           style={{ animationDelay: `${i * 120}ms` }}
         >
           <div>
-            <p className="text-sm font-bold text-[#1F1A17]">{m.n}</p>
-            <p className="text-[11px] text-[#6F655C]">{m.d}</p>
+            <p className="text-sm font-bold text-[#0f1a0c]">{m.n}</p>
+            <p className="text-[11px] text-[#3b4836]">{m.d}</p>
           </div>
           <span className="tabular-nums text-sm font-black text-primary">₹{m.p}</span>
         </div>
@@ -190,23 +190,23 @@ function OptInStep({ onInteract }: { onInteract: () => void }) {
   };
   return (
     <div className="space-y-4 min-h-[460px] flex flex-col">
-      <div className="rounded-2xl bg-white border border-[#E7DFD3] p-4 text-center space-y-1">
+      <div className="rounded-2xl bg-white border border-[#d7e3d0] p-4 text-center space-y-1">
         <Check className="w-7 h-7 mx-auto text-success" />
-        <p className="text-sm font-extrabold text-[#1F1A17]">Order placed!</p>
-        <p className="text-[11px] text-[#6F655C]">Your cold brew is being prepared</p>
+        <p className="text-sm font-extrabold text-[#0f1a0c]">Order placed!</p>
+        <p className="text-[11px] text-[#3b4836]">Your cold brew is being prepared</p>
       </div>
 
       {choice === "idle" ? (
-        <div className="lp-notif-in rounded-2xl bg-white border border-[#E7DFD3] shadow-xl p-4 space-y-3 mt-auto">
-          <p className="text-sm font-extrabold text-[#1F1A17]">Get secret specials from Cafe Mocha?</p>
-          <p className="text-xs text-[#554D47] leading-relaxed">
+        <div className="lp-notif-in rounded-2xl bg-white border border-[#d7e3d0] shadow-xl p-4 space-y-3 mt-auto">
+          <p className="text-sm font-extrabold text-[#0f1a0c]">Get secret specials from Cafe Mocha?</p>
+          <p className="text-xs text-[#3b4836] leading-relaxed">
             Rainy-day perks and quiet-hour offers on your lock-screen. Turn off anytime.
           </p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => choose("later")}
-              className="h-10 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#554D47] hover:bg-[#FAF7F2] cursor-pointer"
+              className="h-10 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836] hover:bg-[#eef7e7] cursor-pointer"
             >
               Not now
             </button>
@@ -219,14 +219,14 @@ function OptInStep({ onInteract }: { onInteract: () => void }) {
               <span className="relative">Yes, send me offers</span>
             </button>
           </div>
-          <p className="text-[10px] text-[#6F655C] text-center">Tap a button — this is a demo</p>
+          <p className="text-[10px] text-[#3b4836] text-center">Tap a button — this is a demo</p>
         </div>
       ) : (
-        <div className="lp-notif-in rounded-2xl bg-white border border-[#E7DFD3] p-4 text-center space-y-2 mt-auto">
-          <p className="text-sm font-extrabold text-[#1F1A17]">
+        <div className="lp-notif-in rounded-2xl bg-white border border-[#d7e3d0] p-4 text-center space-y-2 mt-auto">
+          <p className="text-sm font-extrabold text-[#0f1a0c]">
             {choice === "allowed" ? "You're subscribed 🎉" : "No problem — no pressure"}
           </p>
-          <p className="text-xs text-[#554D47]">
+          <p className="text-xs text-[#3b4836]">
             {choice === "allowed"
               ? "The café just gained a regular it can reach for ₹0."
               : "Diners can opt in any time later from their order page."}
@@ -291,14 +291,14 @@ function BroadcastStep({ onInteract }: { onInteract: () => void }) {
               "px-3 py-1.5 rounded-full text-[11px] font-bold border cursor-pointer transition-colors",
               i === preset
                 ? "bg-primary text-white border-primary"
-                : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
+                : "bg-white text-[#3b4836] border-[#d7e3d0] hover:border-primary/40"
             )}
           >
             {x.emoji} {x.label}
           </button>
         ))}
       </div>
-      <div className="rounded-2xl bg-white border border-[#E7DFD3] p-3 text-sm font-semibold text-[#1F1A17]">
+      <div className="rounded-2xl bg-white border border-[#d7e3d0] p-3 text-sm font-semibold text-[#0f1a0c]">
         {p.text}
       </div>
       <button
@@ -315,18 +315,18 @@ function BroadcastStep({ onInteract }: { onInteract: () => void }) {
 
       {sent && (
         <div className="space-y-3 mt-auto">
-          <div className="lp-notif-in rounded-2xl bg-[#181210] p-3 space-y-2">
+          <div className="lp-notif-in rounded-2xl bg-[#0d140b] p-3 space-y-2">
             <p className="text-center text-white/50 text-[10px] font-semibold">Customer lock-screen</p>
             <div className="rounded-xl bg-white/95 p-2.5 flex gap-2.5 items-start">
               <span className="text-xl leading-none">{p.emoji}</span>
               <div>
-                <p className="text-[10px] font-bold text-[#6F655C]">Cafe Mocha · now</p>
-                <p className="text-xs font-extrabold text-[#1F1A17] leading-snug">{p.text}</p>
+                <p className="text-[10px] font-bold text-[#3b4836]">Cafe Mocha · now</p>
+                <p className="text-xs font-extrabold text-[#0f1a0c] leading-snug">{p.text}</p>
               </div>
             </div>
           </div>
-          <div className="rounded-2xl bg-white border border-[#E7DFD3] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F655C]">Orders in 24h (sample)</p>
+          <div className="rounded-2xl bg-white border border-[#d7e3d0] p-3">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#3b4836]">Orders in 24h (sample)</p>
             <p className="tabular-nums text-xl font-black text-success">{orders} orders traced</p>
           </div>
         </div>

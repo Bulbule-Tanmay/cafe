@@ -59,7 +59,7 @@ export function ExtendTrialDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-2xs animate-in fade-in">
       <div className="w-full max-w-md bg-surface border border-line rounded-[12px] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-[#FAF7F2]">
+        <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-[#eef7e7]">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-[6px] bg-warning/20 text-warning flex items-center justify-center">
               <Clock className="w-4 h-4" />

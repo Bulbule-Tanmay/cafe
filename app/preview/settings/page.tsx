@@ -39,7 +39,7 @@ export default function PreviewSettingsPage() {
   };
 
   return (
-    <div className="p-6 bg-[#FAF7F2] min-h-screen">
+    <div className="p-6 bg-[#eef7e7] min-h-screen">
       <div className="max-w-5xl mx-auto space-y-4">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-ink">

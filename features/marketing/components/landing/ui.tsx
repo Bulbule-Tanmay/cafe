@@ -6,15 +6,16 @@ type Variant = "primary" | "light" | "outline" | "dark";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-primary text-white hover:bg-primary-hover shadow-[0_10px_30px_-10px_rgba(184,64,42,0.7)] hover:shadow-[0_14px_36px_-10px_rgba(184,64,42,0.85)] lp-shine",
+    "bg-brand text-ink hover:bg-ink hover:text-white font-display font-extrabold [font-stretch:88%] tracking-[-0.005em]",
   light:
-    "bg-white text-ink hover:bg-cream-2 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]",
+    "bg-white text-ink hover:bg-wash border border-rule font-display font-extrabold [font-stretch:88%]",
   outline:
-    "bg-white/70 backdrop-blur text-ink border border-[#D5CABE] hover:border-primary/60 hover:bg-white",
-  dark: "bg-ink text-white hover:bg-espresso",
+    "bg-white text-ink border border-[#0f1a0c29] hover:border-brand-deep hover:bg-wash font-semibold",
+  dark:
+    "bg-ink text-white hover:bg-brand hover:text-ink font-display font-extrabold [font-stretch:88%]",
 };
 
-/** Real anchor styled as a button (avoids invalid <a><button> nesting). */
+/** Real anchor styled as a pill button (avoids invalid <a><button> nesting). */
 export function ButtonLink({
   href,
   children,
@@ -35,14 +36,14 @@ export function ButtonLink({
   const sizes = {
     sm: "h-9 px-4 text-[13px]",
     md: "h-11 px-5 text-sm",
-    lg: "h-14 px-7 text-[15px]",
+    lg: "h-13 px-7 text-base",
   };
   return (
     <Link
       href={href}
-      {...(external ? { target: "_blank", rel: "noopener" } : {})}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={cn(
-        "group inline-flex items-center justify-center gap-2 rounded-full font-bold tracking-tight transition-all duration-200 active:translate-y-px",
+        "group inline-flex items-center justify-center gap-2 rounded-full transition-all duration-200 active:scale-[0.97]",
         sizes[size],
         VARIANTS[variant],
         className
@@ -50,7 +51,7 @@ export function ButtonLink({
     >
       {children}
       {arrow && (
-        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+        <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-[3px]" />
       )}
     </Link>
   );
@@ -68,10 +69,8 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] border",
-        dark
-          ? "bg-white/10 text-accent border-white/15"
-          : "bg-primary/10 text-primary border-primary/20"
+        "inline-flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.08em]",
+        dark ? "text-brand" : "text-brand-text"
       )}
     >
       {icon}
@@ -110,7 +109,7 @@ export function SectionHead({
       <h2
         id={id}
         className={cn(
-          "font-display text-3xl sm:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.08] text-balance",
+          "mp-display text-[clamp(2.1rem,5vw,4rem)] text-balance",
           dark ? "text-white" : "text-ink"
         )}
       >
@@ -119,8 +118,8 @@ export function SectionHead({
       {children && (
         <p
           className={cn(
-            "text-base sm:text-lg leading-relaxed max-w-2xl",
-            dark ? "text-white/70" : "text-[#554D47]"
+            "text-[15px] sm:text-[17px] leading-[1.55] max-w-2xl",
+            dark ? "text-white/75" : "text-ink-soft"
           )}
         >
           {children}
@@ -141,13 +140,12 @@ export function DirectAnswer({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border p-5 sm:p-6 pl-6 sm:pl-8 overflow-hidden",
-        dark ? "bg-white/5 border-white/10" : "bg-white border-line shadow-[0_1px_0_rgba(31,26,23,0.04)]"
+        "relative rounded-r-[14px] border-l-2 border-brand p-5 sm:p-6 overflow-hidden",
+        dark ? "bg-white/5 text-white/90" : "bg-wash text-ink"
       )}
     >
-      <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary to-accent" />
-      <p className={cn("text-sm sm:text-[15px] leading-relaxed", dark ? "text-white/85" : "text-ink")}>
-        <strong className={dark ? "text-accent" : "text-primary"}>Direct answer: </strong>
+      <p className="text-sm sm:text-[15px] leading-relaxed">
+        <strong className={dark ? "text-brand" : "text-brand-deep"}>Direct answer: </strong>
         {children}
       </p>
     </div>

@@ -6,6 +6,7 @@ import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
+  axes: ["opsz", "wdth"],
   variable: "--font-display",
   display: "swap",
 });
@@ -17,7 +18,7 @@ const dmSans = DM_Sans({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#B8402A",
+  themeColor: "#45c800",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,

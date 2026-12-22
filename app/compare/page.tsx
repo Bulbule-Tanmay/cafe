@@ -44,7 +44,7 @@ export default function CompareHubPage() {
   const breadcrumbItems = [{ name: "Compare", href: "/compare" }];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildOrganizationSchema(),
@@ -52,23 +52,23 @@ export default function CompareHubPage() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#6F655C]">
-            <Link href="/" className="hover:text-[#1F1A17]">Home</Link>
-            <Link href="/pricing" className="hover:text-[#1F1A17]">Pricing</Link>
-            <Link href="/features" className="hover:text-[#1F1A17]">Features</Link>
-            <Link href="/compare" className="text-[#B8402A] font-bold">Compare</Link>
-            <Link href="/glossary" className="hover:text-[#1F1A17]">Glossary</Link>
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#3b4836]">
+            <Link href="/" className="hover:text-[#0f1a0c]">Home</Link>
+            <Link href="/pricing" className="hover:text-[#0f1a0c]">Pricing</Link>
+            <Link href="/features" className="hover:text-[#0f1a0c]">Features</Link>
+            <Link href="/compare" className="text-[#167a00] font-bold">Compare</Link>
+            <Link href="/glossary" className="hover:text-[#0f1a0c]">Glossary</Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -76,7 +76,7 @@ export default function CompareHubPage() {
               <Button variant="ghost" size="sm" className="text-xs font-semibold">Staff Login</Button>
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -88,16 +88,16 @@ export default function CompareHubPage() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <div className="space-y-4 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#B8402A]/10 border border-[#B8402A]/20 text-[#B8402A] text-xs font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#167a00]/10 border border-[#167a00]/20 text-[#167a00] text-xs font-bold">
             <Scale className="w-3.5 h-3.5" />
             <span>Factual &amp; Publicly Verifiable Analysis</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#1F1A17] tracking-tight">
+          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#0f1a0c] tracking-tight">
             Independent Café Technology Comparisons
           </h1>
 
-          <p className="text-sm text-[#554D47] leading-relaxed">
+          <p className="text-sm text-[#3b4836] leading-relaxed">
             Data-backed breakdowns of restaurant marketing channels, delivery economics, and software platforms for Indian food &amp; beverage entrepreneurs.
           </p>
         </div>
@@ -107,21 +107,21 @@ export default function CompareHubPage() {
             <Link
               key={idx}
               href={comp.href}
-              className="bg-white p-8 rounded-3xl border border-[#E7DFD3] hover:border-[#B8402A] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group space-y-6"
+              className="bg-white p-8 rounded-3xl border border-[#d7e3d0] hover:border-[#167a00] shadow-xs hover:shadow-md transition-all flex flex-col justify-between group space-y-6"
             >
               <div className="space-y-3">
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#FAF7F2] text-[#6F655C] border border-[#E7DFD3]">
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#eef7e7] text-[#3b4836] border border-[#d7e3d0]">
                   {comp.badge}
                 </span>
-                <h2 className="font-display text-2xl font-bold text-[#1F1A17] group-hover:text-[#B8402A] transition-colors">
+                <h2 className="font-display text-2xl font-bold text-[#0f1a0c] group-hover:text-[#167a00] transition-colors">
                   {comp.title}
                 </h2>
-                <p className="text-xs text-[#554D47] leading-relaxed">
+                <p className="text-xs text-[#3b4836] leading-relaxed">
                   {comp.desc}
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-1 text-xs font-bold text-[#B8402A] pt-2">
+              <div className="inline-flex items-center gap-1 text-xs font-bold text-[#167a00] pt-2">
                 <span>Read In-Depth Comparison</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </div>
@@ -130,8 +130,8 @@ export default function CompareHubPage() {
         </div>
       </main>
 
-      <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
+      <footer className="border-t border-[#d7e3d0] bg-white py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#3b4836]">
           © 2026 Cryemic. Made in India.
         </div>
       </footer>

@@ -78,13 +78,15 @@ export function PublicReceiptClientView({
   });
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center justify-center p-4 selection:bg-[#B8402A]/20">
+    <div className="min-h-screen bg-[#eef7e7]/55 text-[#0f1a0c] flex flex-col items-center justify-center p-4 selection:bg-[#45c800]/30">
       {/* Top Action Bar (hidden during printing) */}
       <div className="max-w-sm w-full flex items-center justify-between mb-3 print:hidden">
-        <span className="text-xs font-semibold text-[#6F655C]">Digital Bill Receipt</span>
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#3b4836]">
+          Digital Bill Receipt
+        </span>
         <button
           onClick={handlePrint}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+          className="mp-cta-pill h-9 px-4 text-xs"
         >
           <Printer className="w-3.5 h-3.5" />
           <span>Print / Save PDF</span>
@@ -92,24 +94,25 @@ export function PublicReceiptClientView({
       </div>
 
       {/* Thermal Receipt Card */}
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-[#E7DFD3] space-y-4 print:p-0 print:border-none print:shadow-none print:max-w-none print:w-full">
+      <div className="max-w-sm w-full print:max-w-none print:w-full">
+      <div className="mp-receipt p-6 space-y-4 print:p-0 print:border-none print:shadow-none print:rounded-none">
         {/* Receipt Header */}
         <div className="text-center space-y-1 pb-2">
           <h1 className="text-base font-black uppercase tracking-wider font-sans text-ink">
             {restaurant.name}
           </h1>
           {restaurant.address && (
-            <p className="text-[11px] text-[#6F655C]">{restaurant.address}</p>
+            <p className="text-[11px] text-[#3b4836]">{restaurant.address}</p>
           )}
           {(restaurant.city || restaurant.pincode) && (
-            <p className="text-[11px] text-[#6F655C]">
+            <p className="text-[11px] text-[#3b4836]">
               {[restaurant.city, restaurant.state, restaurant.pincode]
                 .filter(Boolean)
                 .join(", ")}
             </p>
           )}
           {restaurant.phone && (
-            <p className="text-[11px] text-[#6F655C]">Phone: {restaurant.phone}</p>
+            <p className="text-[11px] text-[#3b4836]">Phone: {restaurant.phone}</p>
           )}
           {restaurant.gstin && (
             <p className="text-[11px] font-bold text-ink mt-0.5">
@@ -117,13 +120,13 @@ export function PublicReceiptClientView({
             </p>
           )}
           {restaurant.receipt_header && (
-            <p className="text-[11px] text-[#6F655C] italic pt-1 whitespace-pre-line">
+            <p className="text-[11px] text-[#3b4836] italic pt-1 whitespace-pre-line">
               {restaurant.receipt_header}
             </p>
           )}
         </div>
 
-        <div className="border-t border-dashed border-[#D5CABE] my-2" />
+        <div className="border-t border-dashed border-[#c2d4b8] my-2" />
 
         {/* Bill Meta */}
         <div className="space-y-1 text-xs">
@@ -161,16 +164,16 @@ export function PublicReceiptClientView({
           </div>
         </div>
 
-        <div className="border-t border-dashed border-[#D5CABE] my-2" />
+        <div className="border-t border-dashed border-[#c2d4b8] my-2" />
 
         {/* Items Table */}
         <div className="space-y-2 text-xs">
-          <div className="flex justify-between text-[11px] font-bold text-muted border-b border-[#E7DFD3] pb-1">
+          <div className="flex justify-between text-[11px] font-bold text-muted border-b border-[#d7e3d0] pb-1">
             <span>Item</span>
             <span>Total</span>
           </div>
 
-          <div className="space-y-1.5 divide-y divide-[#F2ECE1]">
+          <div className="space-y-1.5 divide-y divide-[#eef7e7]">
             {items.map((it) => {
               const unitPrice = Number(it.price_snapshot);
               let modsTotal = 0;
@@ -208,7 +211,7 @@ export function PublicReceiptClientView({
           </div>
         </div>
 
-        <div className="border-t border-dashed border-[#D5CABE] my-2" />
+        <div className="border-t border-dashed border-[#c2d4b8] my-2" />
 
         {/* Totals Breakdown */}
         <div className="space-y-1 text-xs">
@@ -251,9 +254,9 @@ export function PublicReceiptClientView({
             </div>
           )}
 
-          <div className="pt-2 border-t border-[#D5CABE] flex justify-between font-bold text-sm text-ink">
+          <div className="pt-2 border-t border-[#c2d4b8] flex justify-between font-bold text-sm text-ink">
             <span>Grand Total</span>
-            <span className="tabular-nums text-[#B8402A] font-display text-base font-black">
+            <span className="tabular-nums text-[#167a00] font-display text-base font-black">
               {formatINR(Number(order.grand_total))}
             </span>
           </div>
@@ -273,7 +276,7 @@ export function PublicReceiptClientView({
 
         {/* Payments Section */}
         {payments.length > 0 && (
-          <div className="pt-2 border-t border-dashed border-[#D5CABE] space-y-1.5 text-xs">
+          <div className="pt-2 border-t border-dashed border-[#c2d4b8] space-y-1.5 text-xs">
             <span className="text-muted text-[11px] font-semibold">Payment Details:</span>
             {payments.map((p) => (
               <div key={p.id} className="text-ink text-[11px] space-y-0.5">
@@ -296,9 +299,9 @@ export function PublicReceiptClientView({
 
         {/* Dynamic UPI QR for unpaid orders */}
         {!isPaid && upiQrDataUrl && (
-          <div className="p-4 bg-[#FAF7F2] rounded-xl border border-[#E7DFD3] text-center space-y-2 mt-2">
+          <div className="p-4 bg-[#eef7e7] rounded-xl border border-[#d7e3d0] text-center space-y-2 mt-2">
             <p className="text-[11px] font-bold text-ink">Scan &amp; Pay via UPI</p>
-            <div className="relative w-44 h-44 mx-auto bg-white p-2 rounded-lg border border-[#E7DFD3]">
+            <div className="relative w-44 h-44 mx-auto bg-white p-2 rounded-lg border border-[#d7e3d0]">
               <Image
                 src={upiQrDataUrl}
                 alt="UPI Payment QR Code"
@@ -315,14 +318,19 @@ export function PublicReceiptClientView({
 
         {/* Footer */}
         {restaurant.receipt_footer && (
-          <div className="text-center pt-2 border-t border-dashed border-[#D5CABE] text-[10px] text-[#6F655C] whitespace-pre-line italic">
+          <div className="text-center pt-2 border-t border-dashed border-[#c2d4b8] text-[10px] text-[#3b4836] whitespace-pre-line italic">
             {restaurant.receipt_footer}
           </div>
         )}
 
-        <div className="text-center pt-2 text-[10px] text-muted">
-          Powered by Cryemic POS • Thank you for dining with us!
+        <div className="pt-3 space-y-2 text-center" aria-hidden="true">
+          <div className="mp-barcode max-w-[200px] mx-auto opacity-75 print:hidden" />
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#3b4836]">
+            Powered by Cryemic POS • Thank you for dining with us!
+          </p>
         </div>
+      </div>
+      <div className="mp-receipt-edge print:hidden" aria-hidden="true" />
       </div>
     </div>
   );

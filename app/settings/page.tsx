@@ -136,23 +136,23 @@ export default function DinerSettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center">
-      <div className="w-full max-w-[640px] min-h-screen flex flex-col bg-[#FAF7F2] border-x border-[#E7DFD3] shadow-xs pb-16">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col items-center">
+      <div className="w-full max-w-[640px] min-h-screen flex flex-col bg-[#eef7e7] border-x border-[#d7e3d0] shadow-xs pb-16">
         {/* Header */}
-        <header className="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DFD3] px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-30 bg-[#eef7e7]/95 backdrop-blur-md border-b border-[#d7e3d0] px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/explore"
-              className="w-9 h-9 rounded-xl border border-[#E7DFD3] bg-white flex items-center justify-center text-[#6F655C] hover:text-[#1F1A17] hover:border-[#1F1A17]/30 transition shadow-2xs"
+              className="w-9 h-9 rounded-xl border border-[#d7e3d0] bg-white flex items-center justify-center text-[#3b4836] hover:text-[#0f1a0c] hover:border-[#0f1a0c]/30 transition shadow-2xs"
               aria-label="Back to Explore"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div>
-              <h1 className="font-display font-bold text-base text-[#1F1A17] leading-tight">
+              <h1 className="font-display font-bold text-base text-[#0f1a0c] leading-tight">
                 App &amp; PWA Settings
               </h1>
-              <p className="text-xs text-[#6F655C]">Preferences and device diagnostics</p>
+              <p className="text-xs text-[#3b4836]">Preferences and device diagnostics</p>
             </div>
           </div>
         </header>
@@ -160,11 +160,11 @@ export default function DinerSettingsPage() {
         {/* Settings Body */}
         <main className="p-4 space-y-4">
           {/* Section 1: PWA Installation Status */}
-          <div className="bg-white rounded-2xl border border-[#E7DFD3] p-4 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[#d7e3d0] p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#B8402A]" />
-                <h2 className="text-sm font-bold text-[#1F1A17]">PWA App Status</h2>
+                <Smartphone className="w-4 h-4 text-[#167a00]" />
+                <h2 className="text-sm font-bold text-[#0f1a0c]">PWA App Status</h2>
               </div>
               {isStandalone ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -178,7 +178,7 @@ export default function DinerSettingsPage() {
               )}
             </div>
 
-            <p className="text-xs text-[#6F655C] leading-relaxed">
+            <p className="text-xs text-[#3b4836] leading-relaxed">
               {isStandalone
                 ? "Cryemic is installed on your device as a Progressive Web App. You have full offline access and fast home-screen launching."
                 : "Cryemic is currently running inside your web browser. Install it to your home screen for full offline support and instant table ordering."}
@@ -187,24 +187,24 @@ export default function DinerSettingsPage() {
             {!isStandalone && (
               <div className="pt-1">
                 {isIOS ? (
-                  <div className="space-y-1.5 text-[11px] text-[#6F655C] bg-[#FAF7F2] p-3 rounded-xl border border-[#E7DFD3]">
-                    <p className="font-semibold text-[#B8402A]">How to install on iOS Safari:</p>
+                  <div className="space-y-1.5 text-[11px] text-[#3b4836] bg-[#eef7e7] p-3 rounded-xl border border-[#d7e3d0]">
+                    <p className="font-semibold text-[#167a00]">How to install on iOS Safari:</p>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">1.</span>
+                      <span className="font-bold text-[#0f1a0c]">1.</span>
                       <span>
                         Tap <strong>Share</strong>{" "}
-                        <Share className="w-3 h-3 inline text-[#B8402A] mx-0.5" /> in Safari
+                        <Share className="w-3 h-3 inline text-[#167a00] mx-0.5" /> in Safari
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">2.</span>
+                      <span className="font-bold text-[#0f1a0c]">2.</span>
                       <span>
                         Tap <strong>Add to Home Screen</strong>{" "}
-                        <PlusSquare className="w-3 h-3 inline text-[#B8402A] mx-0.5" />
+                        <PlusSquare className="w-3 h-3 inline text-[#167a00] mx-0.5" />
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">3.</span>
+                      <span className="font-bold text-[#0f1a0c]">3.</span>
                       <span>Launch Cryemic from your home screen</span>
                     </div>
                   </div>
@@ -212,7 +212,7 @@ export default function DinerSettingsPage() {
                   <button
                     type="button"
                     onClick={handleInstallPwa}
-                    className="w-full py-2.5 px-4 bg-[#1F1A17] hover:bg-black text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+                    className="w-full py-2.5 px-4 bg-[#0f1a0c] hover:bg-black text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
                   >
                     <Download className="w-4 h-4 text-[#E0A526]" />
                     <span>{canInstallPwa ? "Install Cryemic PWA on Phone" : "Install / Add to Home Screen"}</span>
@@ -223,11 +223,11 @@ export default function DinerSettingsPage() {
           </div>
 
           {/* Section 2: Push Notifications */}
-          <div className="bg-white rounded-2xl border border-[#E7DFD3] p-4 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[#d7e3d0] p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#B8402A]" />
-                <h2 className="text-sm font-bold text-[#1F1A17]">Lock-Screen Notifications</h2>
+                <Bell className="w-4 h-4 text-[#167a00]" />
+                <h2 className="text-sm font-bold text-[#0f1a0c]">Lock-Screen Notifications</h2>
               </div>
               {notificationPermission === "granted" ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -246,7 +246,7 @@ export default function DinerSettingsPage() {
               )}
             </div>
 
-            <p className="text-xs text-[#6F655C] leading-relaxed">
+            <p className="text-xs text-[#3b4836] leading-relaxed">
               {notificationPermission === "granted"
                 ? "You will receive real-time chimes when your food is ready at the counter, plus secret cafe treats and VIP regular discounts."
                 : notificationPermission === "denied"
@@ -258,7 +258,7 @@ export default function DinerSettingsPage() {
               <button
                 type="button"
                 onClick={() => setIsOptInOpen(true)}
-                className="w-full py-2.5 px-4 bg-[#B8402A] hover:bg-[#9E3420] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+                className="w-full py-2.5 px-4 bg-[#167a00] hover:bg-[#9E3420] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
               >
                 <Bell className="w-4 h-4" />
                 <span>Enable Order &amp; Treat Alerts</span>
@@ -267,18 +267,18 @@ export default function DinerSettingsPage() {
           </div>
 
           {/* Section 3: PWA Cache & Offline Health */}
-          <div className="bg-white rounded-2xl border border-[#E7DFD3] p-4 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[#d7e3d0] p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <RefreshCw className="w-4 h-4 text-[#B8402A]" />
-                <h2 className="text-sm font-bold text-[#1F1A17]">Offline Cache &amp; Service Worker</h2>
+                <RefreshCw className="w-4 h-4 text-[#167a00]" />
+                <h2 className="text-sm font-bold text-[#0f1a0c]">Offline Cache &amp; Service Worker</h2>
               </div>
-              <span className="text-[10px] font-mono text-[#6F655C] bg-[#FAF7F2] px-2 py-0.5 rounded border border-[#E7DFD3]">
+              <span className="text-[10px] font-mono text-[#3b4836] bg-[#eef7e7] px-2 py-0.5 rounded border border-[#d7e3d0]">
                 {serviceWorkerActive ? "active · cryemic-static-v2" : "cryemic-static-v2"}
               </span>
             </div>
 
-            <p className="text-xs text-[#6F655C] leading-relaxed">
+            <p className="text-xs text-[#3b4836] leading-relaxed">
               Cryemic caches brand styles and the offline standby page so you can reopen menus even during weak cafe Wi-Fi signals.
             </p>
 
@@ -294,7 +294,7 @@ export default function DinerSettingsPage() {
                 type="button"
                 onClick={handleCheckUpdates}
                 disabled={checkingUpdate}
-                className="py-2.5 px-3 rounded-xl border border-[#E7DFD3] text-xs font-semibold text-[#1F1A17] hover:bg-[#FAF7F2] transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="py-2.5 px-3 rounded-xl border border-[#d7e3d0] text-xs font-semibold text-[#0f1a0c] hover:bg-[#eef7e7] transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${checkingUpdate ? "animate-spin" : ""}`} />
                 <span>{checkingUpdate ? "Checking..." : "Check Updates"}</span>
@@ -313,43 +313,43 @@ export default function DinerSettingsPage() {
           </div>
 
           {/* Section 4: Privacy & Platform Info */}
-          <div className="bg-white rounded-2xl border border-[#E7DFD3] p-4 shadow-2xs space-y-3">
+          <div className="bg-white rounded-2xl border border-[#d7e3d0] p-4 shadow-2xs space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-700" />
-              <h2 className="text-sm font-bold text-[#1F1A17]">Diner Privacy Guarantee</h2>
+              <h2 className="text-sm font-bold text-[#0f1a0c]">Diner Privacy Guarantee</h2>
             </div>
-            <p className="text-xs text-[#6F655C] leading-relaxed">
+            <p className="text-xs text-[#3b4836] leading-relaxed">
               Cryemic never tracks your background GPS, never injects 3rd-party ad trackers, and never sends promotional SMS/WhatsApp spam. All push alerts are encrypted via standard W3C Web Push protocols.
             </p>
 
-            <div className="divide-y divide-[#E7DFD3] pt-1">
+            <div className="divide-y divide-[#d7e3d0] pt-1">
               <Link
                 href="/terms"
-                className="py-2.5 flex items-center justify-between text-xs text-[#1F1A17] font-medium hover:text-[#B8402A] transition"
+                className="py-2.5 flex items-center justify-between text-xs text-[#0f1a0c] font-medium hover:text-[#167a00] transition"
               >
                 <span>Terms of Service</span>
-                <ChevronRight className="w-4 h-4 text-[#6F655C]" />
+                <ChevronRight className="w-4 h-4 text-[#3b4836]" />
               </Link>
               <Link
                 href="/refund"
-                className="py-2.5 flex items-center justify-between text-xs text-[#1F1A17] font-medium hover:text-[#B8402A] transition"
+                className="py-2.5 flex items-center justify-between text-xs text-[#0f1a0c] font-medium hover:text-[#167a00] transition"
               >
                 <span>Cancellation &amp; Refund Policy</span>
-                <ChevronRight className="w-4 h-4 text-[#6F655C]" />
+                <ChevronRight className="w-4 h-4 text-[#3b4836]" />
               </Link>
               <Link
                 href="/login"
-                className="py-2.5 flex items-center justify-between text-xs text-[#1F1A17] font-medium hover:text-[#B8402A] transition"
+                className="py-2.5 flex items-center justify-between text-xs text-[#0f1a0c] font-medium hover:text-[#167a00] transition"
               >
                 <span className="flex items-center gap-1.5">
                   <span>Cafe Owner Portal</span>
-                  <ExternalLink className="w-3 h-3 text-[#6F655C]" />
+                  <ExternalLink className="w-3 h-3 text-[#3b4836]" />
                 </span>
-                <ChevronRight className="w-4 h-4 text-[#6F655C]" />
+                <ChevronRight className="w-4 h-4 text-[#3b4836]" />
               </Link>
             </div>
 
-            <div className="pt-2 text-center text-[11px] text-[#6F655C]">
+            <div className="pt-2 text-center text-[11px] text-[#3b4836]">
               <span>Cryemic Diner PWA · Version 2.4.0</span>
             </div>
           </div>

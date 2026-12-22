@@ -13,9 +13,7 @@ import {
   ScrollText,
   Activity,
   Settings,
-  X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -39,7 +37,7 @@ export function AdminNav({ onItemClick }: AdminNavProps) {
 
   return (
     <nav className="space-y-1 px-3 py-4 text-xs font-medium">
-      <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-muted">
+      <div className="px-3 pb-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand-text">
         Platform Operations
       </div>
 
@@ -55,18 +53,21 @@ export function AdminNav({ onItemClick }: AdminNavProps) {
             key={item.href}
             href={item.href}
             onClick={onItemClick}
-            className={`flex items-center gap-3 px-3 py-2 rounded-[8px] transition-colors ${
+            className={`flex items-center justify-between gap-2 px-3 py-2 rounded-full transition-colors border ${
               isActive
-                ? "bg-primary text-white font-semibold shadow-xs"
-                : "text-muted hover:text-ink hover:bg-bg"
+                ? "bg-wash text-brand-deep font-bold border-[#2b9a0029]"
+                : "text-ink-soft hover:text-ink hover:bg-wash/55 border-transparent"
             }`}
           >
-            <Icon
-              className={`w-4 h-4 shrink-0 ${
-                isActive ? "text-white" : "text-muted"
-              }`}
-            />
-            <span className="truncate">{item.label}</span>
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Icon
+                className={`w-4 h-4 shrink-0 ${
+                  isActive ? "text-brand-deep" : "text-ink-soft/80"
+                }`}
+              />
+              <span className="truncate">{item.label}</span>
+            </span>
+            {isActive && <span className="w-2 h-2 rounded-full bg-brand shrink-0" />}
           </Link>
         );
       })}

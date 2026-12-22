@@ -29,7 +29,7 @@ export function InteractiveDemosHub() {
   const [activeTab, setActiveTab] = useState<DemoTab>("push");
 
   return (
-    <section id="demo" aria-labelledby="demos-heading" className="py-20 sm:py-28 bg-[#181210] text-white relative isolate overflow-hidden">
+    <section id="demo" aria-labelledby="demos-heading" className="py-20 sm:py-28 bg-[#0d140b] text-white relative isolate overflow-hidden">
       {/* Background atmosphere */}
       <div className="absolute inset-0 -z-10 lp-dots-light opacity-30 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
       <div className="absolute -top-40 left-1/2 -translate-x-1/2 -z-10 w-[800px] h-[400px] rounded-full bg-primary/25 blur-[120px] pointer-events-none" />
@@ -71,11 +71,11 @@ export function InteractiveDemosHub() {
                   className={cn(
                     "shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-2",
                     isActive
-                      ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.8)] border border-primary-light"
-                      : "bg-white/10 text-white/70 hover:bg-white/15 hover:text-white border border-white/10"
+                      ? "bg-brand text-ink border border-brand"
+                      : "bg-white/10 text-white/75 hover:bg-white/15 hover:text-white border border-white/15"
                   )}
                 >
-                  <Icon className="w-3.5 h-3.5 text-accent" />
+                  <Icon className={cn("w-3.5 h-3.5", isActive ? "text-ink" : "text-brand")} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -84,7 +84,7 @@ export function InteractiveDemosHub() {
         </div>
 
         {/* Tab content containers */}
-        <div className="rounded-[32px] bg-[#221B17] border border-white/10 p-6 sm:p-10 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]">
+        <div className="rounded-[32px] bg-[#162411] border border-white/10 p-6 sm:p-10 shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]">
           {activeTab === "push" && <PushComposerDemo />}
           {activeTab === "calculator" && <SavingsCalculatorDemo />}
           {activeTab === "menu" && <InteractiveMenuDemo />}
@@ -223,8 +223,8 @@ function PushComposerDemo() {
 
       {/* Phone Lock-Screen Preview */}
       <div className="lg:col-span-5 flex justify-center">
-        <div className="relative w-full max-w-[310px] rounded-[42px] bg-[#0E0B09] p-[10px] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.1)_inset]">
-          <div className="relative rounded-[34px] overflow-hidden bg-gradient-to-b from-[#2E1812] via-[#1E100C] to-[#120906] min-h-[460px] px-4 pt-3 pb-6 text-white">
+        <div className="relative w-full max-w-[310px] rounded-[42px] bg-[#0d140b] p-[10px] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.1)_inset]">
+          <div className="relative rounded-[34px] overflow-hidden bg-gradient-to-b from-[#172811] via-[#0f1a0c] to-[#0d140b] min-h-[460px] px-4 pt-3 pb-6 text-white">
             <div className="flex items-center justify-between text-[11px] text-white/70 px-1">
               <span className="tabular-nums">{time}</span>
               <span className="w-20 h-4 rounded-full bg-black" />
@@ -239,7 +239,7 @@ function PushComposerDemo() {
             <div
               key={sentCount}
               className={cn(
-                "rounded-2xl bg-white/95 backdrop-blur-xl p-3.5 text-[#1F1A17] shadow-xl border border-white/50",
+                "rounded-2xl bg-white/95 backdrop-blur-xl p-3.5 text-[#0f1a0c] shadow-xl border border-white/50",
                 sentCount > 0 && "lp-notif-in"
               )}
             >
@@ -250,10 +250,10 @@ function PushComposerDemo() {
                   </span>
                   <span className="text-[10px] font-extrabold uppercase tracking-wider truncate">{cafeName}</span>
                 </div>
-                <span className="text-[9px] text-[#6F655C] font-semibold">now</span>
+                <span className="text-[9px] text-[#3b4836] font-semibold">now</span>
               </div>
               <p className="text-xs font-bold leading-snug">{title || "Special Offer"}</p>
-              <p className="text-[11px] text-[#554D47] leading-snug mt-1">{message || "Tap to view menu."}</p>
+              <p className="text-[11px] text-[#3b4836] leading-snug mt-1">{message || "Tap to view menu."}</p>
               <div className="mt-2.5 pt-1.5 border-t border-black/5 flex items-center justify-between text-[10px] font-extrabold text-primary">
                 <span>Tap to view offer</span>
                 <ArrowRight className="w-3 h-3" />
@@ -351,7 +351,7 @@ function SavingsCalculatorDemo() {
 
       {/* Comparison & Savings Card */}
       <div className="lg:col-span-6 space-y-4">
-        <div className="rounded-3xl bg-gradient-to-br from-primary/25 via-[#2A1611] to-[#1F120E] border border-primary/30 p-6 sm:p-8 space-y-6 shadow-xl">
+        <div className="rounded-3xl bg-gradient-to-br from-primary/25 via-[#162411] to-[#0f1a0c] border border-primary/30 p-6 sm:p-8 space-y-6 shadow-xl">
           <div className="grid grid-cols-2 gap-4 pb-6 border-b border-white/10">
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-white/60">WhatsApp API Cost</p>
@@ -493,8 +493,8 @@ function InteractiveMenuDemo() {
 
       {/* Cart Drawer Simulation Phone */}
       <div className="lg:col-span-6 flex justify-center">
-        <div className="w-full max-w-[340px] rounded-[32px] bg-white text-[#1F1A17] p-5 shadow-2xl space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#E7DFD3]">
+        <div className="w-full max-w-[340px] rounded-[32px] bg-white text-[#0f1a0c] p-5 shadow-2xl space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#0f1a0c24]">
             <div>
               <p className="text-[10px] font-extrabold uppercase tracking-wider text-primary">Table 4 Order Cart</p>
               <p className="font-display text-base font-extrabold">Cafe Mocha · Indiranagar</p>
@@ -511,9 +511,9 @@ function InteractiveMenuDemo() {
               return (
                 <div key={item.id} className="flex items-center justify-between text-xs">
                   <div>
-                    <p className="font-bold text-[#1F1A17]">{item.name}</p>
+                    <p className="font-bold text-[#0f1a0c]">{item.name}</p>
                     {item.id === "flat-white" && (
-                      <p className="text-[10px] text-[#6F655C]">
+                      <p className="text-[10px] text-[#3b4836]">
                         {milk} Milk · {sweetness} Sweetness
                       </p>
                     )}
@@ -525,7 +525,7 @@ function InteractiveMenuDemo() {
           </div>
 
           {/* Tax Breakdown */}
-          <div className="pt-3 border-t border-dashed border-[#E7DFD3] space-y-1.5 text-xs text-[#554D47]">
+          <div className="pt-3 border-t border-dashed border-[#0f1a0c24] space-y-1.5 text-xs text-[#3b4836]">
             <div className="flex justify-between">
               <span>Item Subtotal</span>
               <span className="tabular-nums">₹{subtotal.toFixed(2)}</span>
@@ -538,13 +538,13 @@ function InteractiveMenuDemo() {
               <span>SGST (2.5%)</span>
               <span className="tabular-nums">₹{sgst.toFixed(2)}</span>
             </div>
-            <div className="flex justify-between text-[11px] text-[#6F655C]">
+            <div className="flex justify-between text-[11px] text-[#3b4836]">
               <span>Round-off</span>
               <span className="tabular-nums">
                 {roundOff >= 0 ? `+₹${roundOff.toFixed(2)}` : `-₹${Math.abs(roundOff).toFixed(2)}`}
               </span>
             </div>
-            <div className="pt-2 border-t border-[#E7DFD3] flex justify-between font-bold text-sm text-[#1F1A17]">
+            <div className="pt-2 border-t border-[#0f1a0c24] flex justify-between font-bold text-sm text-[#0f1a0c]">
               <span>Total Payable</span>
               <span className="font-display text-base font-black text-primary tabular-nums">
                 ₹{roundedTotal}
@@ -764,15 +764,15 @@ function GstBillBuilderDemo() {
 
       {/* Thermal Receipt Mock with Dynamic QR */}
       <div className="lg:col-span-6 flex justify-center">
-        <div className="w-full max-w-[320px] rounded-2xl bg-[#FAF7F2] text-[#1F1A17] p-6 shadow-2xl font-mono text-[11px] border border-[#E7DFD3] space-y-3">
+        <div className="w-full max-w-[320px] rounded-2xl bg-[#eef7e7] text-[#0f1a0c] p-6 shadow-2xl font-mono text-[11px] border border-[#0f1a0c24] space-y-3">
           <div className="text-center font-sans space-y-0.5">
             <p className="font-black text-sm tracking-tight">CAFE MOCHA</p>
-            <p className="text-[10px] text-[#6F655C]">100 Feet Rd, Indiranagar, Bengaluru</p>
-            <p className="text-[10px] text-[#6F655C]">GSTIN: 29AAAAA0000A1Z5</p>
+            <p className="text-[10px] text-[#3b4836]">100 Feet Rd, Indiranagar, Bengaluru</p>
+            <p className="text-[10px] text-[#3b4836]">GSTIN: 29AAAAA0000A1Z5</p>
             <p className="text-[10px] font-bold text-primary pt-1">TAX INVOICE · INV/2026-27/0104</p>
           </div>
 
-          <div className="border-t border-dashed border-[#1F1A17]/30 pt-2 space-y-1">
+          <div className="border-t border-dashed border-[#0f1a0c]/30 pt-2 space-y-1">
             {items.map((it) => (
               <div key={it.name} className="flex justify-between">
                 <span>{it.qty}x {it.name.slice(0, 18)}</span>
@@ -781,7 +781,7 @@ function GstBillBuilderDemo() {
             ))}
           </div>
 
-          <div className="border-t border-dashed border-[#1F1A17]/30 pt-2 space-y-1 text-[#6F655C]">
+          <div className="border-t border-dashed border-[#0f1a0c]/30 pt-2 space-y-1 text-[#3b4836]">
             <div className="flex justify-between">
               <span>Subtotal</span>
               <span className="tabular-nums">₹{subtotal.toFixed(2)}</span>
@@ -794,17 +794,17 @@ function GstBillBuilderDemo() {
               <span>SGST @ 2.5%</span>
               <span className="tabular-nums">₹{sgst.toFixed(2)}</span>
             </div>
-            <div className="border-t border-[#1F1A17]/30 pt-1 flex justify-between font-sans font-black text-sm text-[#1F1A17]">
+            <div className="border-t border-[#0f1a0c]/30 pt-1 flex justify-between font-sans font-black text-sm text-[#0f1a0c]">
               <span>Grand Total</span>
               <span className="font-display text-primary tabular-nums">₹{grandTotal}</span>
             </div>
           </div>
 
           {/* Dynamic UPI QR */}
-          <div className="border-t border-dashed border-[#1F1A17]/30 pt-3 text-center space-y-1.5 font-sans">
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#6F655C]">Scan with any UPI app</p>
-            <FauxQr className="w-28 h-28 mx-auto my-1 rounded border border-[#E7DFD3]" />
-            <p className="text-[10px] text-[#6F655C]">GPay · PhonePe · Paytm · BHIM</p>
+          <div className="border-t border-dashed border-[#0f1a0c]/30 pt-3 text-center space-y-1.5 font-sans">
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#3b4836]">Scan with any UPI app</p>
+            <FauxQr className="w-28 h-28 mx-auto my-1 rounded border border-[#0f1a0c24]" />
+            <p className="text-[10px] text-[#3b4836]">GPay · PhonePe · Paytm · BHIM</p>
             <p className="text-[9px] font-bold text-success">0% Payment Gateway Commission</p>
           </div>
         </div>

@@ -189,7 +189,7 @@ export function ModifierManagerDialog({ restaurantId, slug }: ModifierManagerDia
                         className="text-xs h-8"
                       />
                       <div className="flex items-center shrink-0 w-28">
-                        <span className="h-8 px-2 flex items-center text-xs text-muted bg-[#F5F0E8] border border-r-0 border-line rounded-l-[6px]">
+                        <span className="h-8 px-2 flex items-center text-xs text-muted bg-[#eef7e7] border border-r-0 border-line rounded-l-[6px]">
                           +₹
                         </span>
                         <input

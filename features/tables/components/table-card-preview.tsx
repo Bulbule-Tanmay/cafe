@@ -30,14 +30,14 @@ export function TableCardPreview({
   const bgStyle: React.CSSProperties =
     theme === "terracotta"
       ? {
-          background: "linear-gradient(180deg, #B8402A 0%, #852514 100%)",
+          background: "linear-gradient(180deg, #167a00 0%, #0f5c00 100%)",
         }
       : theme === "midnight"
       ? {
-          background: "linear-gradient(180deg, #181513 0%, #0E0C0B 100%)",
+          background: "linear-gradient(180deg, #0d140b 0%, #0d140b 100%)",
         }
       : {
-          backgroundColor: "#FAF7F2",
+          backgroundColor: "#eef7e7",
         };
 
   const displayUrl = fullUrl.replace(/^https?:\/\//i, "").replace(/\/$/, "");
@@ -70,7 +70,7 @@ export function TableCardPreview({
               theme === "linen" ? "rgba(184, 64, 42, 0.1)" : "rgba(255, 255, 255, 0.16)",
             borderColor:
               theme === "linen" ? "rgba(184, 64, 42, 0.25)" : "rgba(255, 255, 255, 0.28)",
-            color: theme === "linen" ? "#B8402A" : "#FFFFFF",
+            color: theme === "linen" ? "#167a00" : "#FFFFFF",
           }}
         >
           <Sparkles className="w-2.5 h-2.5" />
@@ -137,7 +137,7 @@ export function TableCardPreview({
           )}
         </div>
 
-        <p className="text-[9px] font-mono text-[#8C827A] truncate max-w-[240px] mx-auto">
+        <p className="text-[9px] font-mono text-[#3b4836] truncate max-w-[240px] mx-auto">
           {displayUrl}
         </p>
       </div>
@@ -164,7 +164,7 @@ export function TableCardPreview({
                 className="inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-black"
                 style={{
                   backgroundColor: currentTheme.accent,
-                  color: theme === "midnight" ? "#181513" : "#FFFFFF",
+                  color: theme === "midnight" ? "#0d140b" : "#FFFFFF",
                 }}
               >
                 {step.num}

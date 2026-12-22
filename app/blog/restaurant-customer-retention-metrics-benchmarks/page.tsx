@@ -57,7 +57,7 @@ export default function RetentionBenchmarksArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function RetentionBenchmarksArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function RetentionBenchmarksArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Data, Metrics &amp; Unit Economics
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Customer Retention Benchmarks for Indian Specialty Cafés
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function RetentionBenchmarksArticle() {
             <span>7 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Acquiring new café guests via deep discounts on food delivery platforms costs 4x to 6x more than retaining an existing diner. In India&apos;s competitive specialty café landscape, top-quartile operators maintain a <strong>30-day repeat visit rate above 40%</strong> by converting table QR scans into direct Web Push subscribers. Re-engaging past guests via zero-cost lock-screen alerts produces 12% to 18% CTRs and compounds customer lifetime value.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The leaky bucket: Why Indian cafés struggle with retention
             </h2>
             <p>
@@ -141,7 +141,7 @@ export default function RetentionBenchmarksArticle() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Core Retention Metrics to Track
             </h2>
             <p>
@@ -149,34 +149,34 @@ export default function RetentionBenchmarksArticle() {
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
-                <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">30-Day Repeat Visit Rate</span>
-                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
-                <p className="text-xs text-[#554D47]">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
+                <span className="text-[11px] font-bold text-[#167a00] uppercase tracking-wider">30-Day Repeat Visit Rate</span>
+                <div className="text-2xl font-black text-[#0f1a0c]">Your baseline</div>
+                <p className="text-xs text-[#3b4836]">
                   Percentage of unique diners who return to order within 30 days of their initial visit.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
-                <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Table Dwell Time</span>
-                <div className="text-2xl font-black text-[#1F1A17]">Measure it</div>
-                <p className="text-xs text-[#554D47]">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
+                <span className="text-[11px] font-bold text-[#167a00] uppercase tracking-wider">Table Dwell Time</span>
+                <div className="text-2xl font-black text-[#0f1a0c]">Measure it</div>
+                <p className="text-xs text-[#3b4836]">
                   Average duration from seating to bill clearance. Shorter dwell times during peak hours allow more table turns.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
-                <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Web Push Opt-in Rate</span>
-                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
-                <p className="text-xs text-[#554D47]">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
+                <span className="text-[11px] font-bold text-[#167a00] uppercase tracking-wider">Web Push Opt-in Rate</span>
+                <div className="text-2xl font-black text-[#0f1a0c]">Your baseline</div>
+                <p className="text-xs text-[#3b4836]">
                   Percentage of diners viewing the table QR menu who agree to receive lock-screen push updates.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
-                <span className="text-[11px] font-bold text-[#B8402A] uppercase tracking-wider">Push Campaign CTR</span>
-                <div className="text-2xl font-black text-[#1F1A17]">Your baseline</div>
-                <p className="text-xs text-[#554D47]">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
+                <span className="text-[11px] font-bold text-[#167a00] uppercase tracking-wider">Push Campaign CTR</span>
+                <div className="text-2xl font-black text-[#0f1a0c]">Your baseline</div>
+                <p className="text-xs text-[#3b4836]">
                   Click-through engagement on well-timed, weather-relevant afternoon and weekend offers.
                 </p>
               </div>
@@ -184,17 +184,17 @@ export default function RetentionBenchmarksArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Lifetime Value Equation: Why a 5% Retention Lift Boosts Profit by 25%
             </h2>
             <p>
               Harvard Business School research famously established that increasing customer retention by just 5% increases overall business profits by 25% to 95%. In a café setting, the mathematics are straightforward:
             </p>
-            <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2 text-xs">
-              <p className="font-mono text-[#1F1A17] font-bold">
+            <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2 text-xs">
+              <p className="font-mono text-[#0f1a0c] font-bold">
                 LTV = (Average Ticket Size × Monthly Visits) × Lifespan (Months) × Gross Margin %
               </p>
-              <div className="border-t border-[#E7DFD3] pt-2 text-[#554D47] space-y-1">
+              <div className="border-t border-[#d7e3d0] pt-2 text-[#3b4836] space-y-1">
                 <div>• Average spend per visit: ₹380</div>
                 <div>• Frequency: 3 visits per month</div>
                 <div>• Customer Lifespan: 12 months</div>
@@ -202,12 +202,12 @@ export default function RetentionBenchmarksArticle() {
               </div>
             </div>
             <p>
-              When a café builds an owned audience of 2,500 active diners through Cryemic&apos;s <Link href="/features/web-push" className="text-[#B8402A] underline font-medium">Web Push Notifications</Link>, mobilizing just 8% of them for a special weekend brunch generates 200 high-margin covers with zero customer acquisition ad spend.
+              When a café builds an owned audience of 2,500 active diners through Cryemic&apos;s <Link href="/features/web-push" className="text-[#167a00] underline font-medium">Web Push Notifications</Link>, mobilizing just 8% of them for a special weekend brunch generates 200 high-margin covers with zero customer acquisition ad spend.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Owned vs. Rented Customer Channels
             </h2>
             <p>
@@ -220,18 +220,18 @@ export default function RetentionBenchmarksArticle() {
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -240,7 +240,7 @@ export default function RetentionBenchmarksArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Turn First-Time Visitors into High-LTV Regulars
           </h3>
@@ -249,7 +249,7 @@ export default function RetentionBenchmarksArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

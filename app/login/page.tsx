@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { UtensilsCrossed } from "lucide-react";
+import { CryemicLogo } from "@/components/ui/cryemic-logo";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { APP_CONFIG } from "@/lib/config";
@@ -22,28 +22,28 @@ export default async function LoginPage({
   const { returnUrl, error } = await searchParams;
 
   return (
-    <main className="min-h-screen bg-bg flex flex-col justify-center items-center p-4">
+    <main className="relative isolate min-h-screen bg-white flex flex-col justify-center items-center p-4 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="mp-hero-glow absolute -top-40 left-1/2 -translate-x-1/2 -z-10 w-[720px] h-[720px] rounded-full pointer-events-none"
+      />
       <h1 className="sr-only">Sign In to Cryemic Restaurant Station</h1>
       <div className="w-full max-w-md space-y-6">
-        {/* Brand Header */}
         <header className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-[10px] bg-primary flex items-center justify-center text-white shadow-xs">
-              <UtensilsCrossed className="w-5 h-5" />
-            </div>
-            <span className="font-display text-2xl font-bold tracking-tight text-ink">
+            <CryemicLogo size={42} />
+            <span className="font-display text-2xl font-extrabold [font-stretch:88%] tracking-[-0.025em] text-ink">
               {APP_CONFIG.name}
             </span>
           </Link>
-          <p className="text-xs text-muted">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand-text">
             Staff &amp; Administration Portal
           </p>
         </header>
 
-        {/* Login Form Card */}
-        <Card className="shadow-xs">
+        <Card className="rounded-[24px] p-1">
           <CardHeader>
-            <CardTitle>Sign in to your station</CardTitle>
+            <CardTitle className="text-xl">Sign in to your station</CardTitle>
             <CardDescription>
               Enter your email and password to access your restaurant dashboard.
             </CardDescription>
@@ -53,17 +53,16 @@ export default async function LoginPage({
           </CardContent>
         </Card>
 
-        {/* Support note */}
-        <footer className="text-center space-y-2 text-xs text-muted">
+        <footer className="text-center space-y-2 text-xs text-ink-soft">
           <p>
             New restaurant partner?{" "}
-            <Link href="/signup" className="text-primary font-medium hover:underline">
+            <Link href="/signup" className="text-brand-deep font-bold hover:underline">
               Register your restaurant
             </Link>
           </p>
           <p className="text-[11px]">
             Need help? Contact{" "}
-            <a href={`mailto:${APP_CONFIG.supportEmail}`} className="text-ink font-medium hover:underline">
+            <a href={`mailto:${APP_CONFIG.supportEmail}`} className="text-ink font-semibold hover:underline">
               {APP_CONFIG.supportEmail}
             </a>
           </p>

@@ -110,7 +110,7 @@ export function HeroPhone() {
                     <p className="text-[12px] sm:text-[13px] font-bold leading-snug">
                       {n.emoji} {n.title}
                     </p>
-                    <p className="text-[11px] sm:text-[12px] text-[#554D47] leading-snug mt-1 line-clamp-2 sm:line-clamp-none">{n.body}</p>
+                    <p className="text-[11px] sm:text-[12px] text-[#3b4836] leading-snug mt-1 line-clamp-2 sm:line-clamp-none">{n.body}</p>
                   </div>
                 ))}
             </div>

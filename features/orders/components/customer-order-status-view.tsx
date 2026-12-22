@@ -300,9 +300,9 @@ export function CustomerOrderStatusView({
       ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] pb-16">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] pb-16">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E7DFD3] px-4 py-3.5">
+      <header className="sticky top-0 z-30 bg-[#eef7e7]/90 backdrop-blur-md border-b border-[#d7e3d0] px-4 py-3.5">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <Link
             href={
@@ -310,14 +310,14 @@ export function CustomerOrderStatusView({
                 ? `/${restaurant.slug}/takeaway`
                 : `/${restaurant.slug}/${table?.slug || ""}`
             }
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Order Menu</span>
           </Link>
           <div className="text-right">
-            <span className="text-xs font-bold text-[#1F1A17] block">{restaurant.name}</span>
-            <span className="text-[11px] font-semibold text-[#B8402A]">
+            <span className="text-xs font-bold text-[#0f1a0c] block">{restaurant.name}</span>
+            <span className="text-[11px] font-semibold text-[#167a00]">
               {isTakeaway ? "🥡 Takeaway (Pickup)" : table?.label || "Table"}
             </span>
           </div>
@@ -326,11 +326,11 @@ export function CustomerOrderStatusView({
 
       <main className="max-w-md mx-auto px-4 pt-5 space-y-5">
         {/* Order Header Card */}
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#B8402A]/5 rounded-bl-full pointer-events-none" />
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-[#167a00]/5 rounded-bl-full pointer-events-none" />
 
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold tracking-wider uppercase text-[#6F655C]">
+            <span className="text-xs font-bold tracking-wider uppercase text-[#3b4836]">
               {isTakeaway ? "Takeaway Tracker" : "Order Tracker"}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -340,10 +340,10 @@ export function CustomerOrderStatusView({
           </div>
 
           <div className="flex items-baseline justify-between">
-            <h1 className="text-2xl font-black text-[#1F1A17] font-display">
+            <h1 className="text-2xl font-black text-[#0f1a0c] font-display">
               Order #{order.order_no}
             </h1>
-            <span className="text-sm font-bold text-[#6F655C]">
+            <span className="text-sm font-bold text-[#3b4836]">
               {new Date(order.created_at).toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
@@ -351,9 +351,9 @@ export function CustomerOrderStatusView({
             </span>
           </div>
 
-          <p className="text-xs text-[#6F655C] mt-1">
+          <p className="text-xs text-[#3b4836] mt-1">
             {isTakeaway ? "Order Type: " : "Table: "}
-            <strong className="text-[#1F1A17]">
+            <strong className="text-[#0f1a0c]">
               {isTakeaway ? "🥡 Takeaway (Pay at Pickup)" : order.table_label || table?.label}
             </strong>
             {order.customer_name && ` • ${order.customer_name}`}
@@ -392,10 +392,10 @@ export function CustomerOrderStatusView({
         {isTakeaway &&
           remainingSecs > 0 &&
           (order.status === "pending" || order.status === "accepted") && (
-            <div className="bg-white border border-[#E7DFD3] rounded-2xl p-4 shadow-xs flex items-center justify-between gap-3">
+            <div className="bg-white border border-[#d7e3d0] rounded-2xl p-4 shadow-xs flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-[#1F1A17]">Need to change your mind?</p>
-                <p className="text-[11px] text-[#6F655C]">
+                <p className="text-xs font-bold text-[#0f1a0c]">Need to change your mind?</p>
+                <p className="text-[11px] text-[#3b4836]">
                   You can cancel free within the next{" "}
                   <strong className="text-rose-600 font-mono">{remainingSecs}s</strong>
                 </p>
@@ -431,12 +431,12 @@ export function CustomerOrderStatusView({
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm">
+          <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-sm">
             <div className="relative mb-6">
               {/* Stepper Track */}
-              <div className="absolute top-4 left-4 right-4 h-0.5 bg-[#E7DFD3] -z-0" />
+              <div className="absolute top-4 left-4 right-4 h-0.5 bg-[#d7e3d0] -z-0" />
               <div
-                className="absolute top-4 left-4 h-0.5 bg-[#B8402A] transition-all duration-500 -z-0"
+                className="absolute top-4 left-4 h-0.5 bg-[#167a00] transition-all duration-500 -z-0"
                 style={{
                   width: `${(Math.min(currentStep, 3) / 3) * 100}%`,
                 }}
@@ -454,10 +454,10 @@ export function CustomerOrderStatusView({
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
                           isDone
-                            ? "bg-[#B8402A] text-white"
+                            ? "bg-[#167a00] text-white"
                             : isCurrent
-                            ? "bg-[#B8402A] text-white ring-4 ring-[#B8402A]/20 scale-110 shadow-sm"
-                            : "bg-[#FAF7F2] text-[#6F655C] border border-[#E7DFD3]"
+                            ? "bg-[#167a00] text-white ring-4 ring-[#167a00]/20 scale-110 shadow-sm"
+                            : "bg-[#eef7e7] text-[#3b4836] border border-[#d7e3d0]"
                         }`}
                       >
                         {isDone ? (
@@ -469,10 +469,10 @@ export function CustomerOrderStatusView({
                       <span
                         className={`text-[11px] font-bold mt-2 ${
                           isCurrent
-                            ? "text-[#B8402A]"
+                            ? "text-[#167a00]"
                             : isDone
-                            ? "text-[#1F1A17]"
-                            : "text-[#6F655C]"
+                            ? "text-[#0f1a0c]"
+                            : "text-[#3b4836]"
                         }`}
                       >
                         {step.title}
@@ -484,8 +484,8 @@ export function CustomerOrderStatusView({
             </div>
 
             {/* Current State Message */}
-            <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3]/80 flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-[#B8402A] shrink-0" />
+            <div className="bg-[#eef7e7] rounded-xl p-3.5 border border-[#d7e3d0]/80 flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-[#167a00] shrink-0" />
               <div className="text-xs">
                 {currentStep === 0 && (
                   <span>
@@ -532,27 +532,27 @@ export function CustomerOrderStatusView({
             <button
               onClick={() => handleCallWaiter("call_waiter")}
               disabled={callingWaiter}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-white text-xs font-bold text-[#0f1a0c] hover:bg-[#eef7e7] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
             >
-              <PhoneCall className="w-4 h-4 text-[#B8402A]" />
+              <PhoneCall className="w-4 h-4 text-[#167a00]" />
               <span>Call Waiter</span>
             </button>
 
             <button
               onClick={() => handleCallWaiter("request_bill")}
               disabled={callingWaiter}
-              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-white text-xs font-bold text-[#1F1A17] hover:bg-[#FAF7F2] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
+              className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-white text-xs font-bold text-[#0f1a0c] hover:bg-[#eef7e7] active:scale-[0.98] transition shadow-sm disabled:opacity-50"
             >
-              <Receipt className="w-4 h-4 text-[#B8402A]" />
+              <Receipt className="w-4 h-4 text-[#167a00]" />
               <span>Request Bill</span>
             </button>
           </div>
         ) : isTakeaway && restaurant.address ? (
-          <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-2">
+          <div className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#B8402A] shrink-0" />
-                <span className="text-xs font-bold text-[#1F1A17]">Café Pickup Location</span>
+                <MapPin className="w-4 h-4 text-[#167a00] shrink-0" />
+                <span className="text-xs font-bold text-[#0f1a0c]">Café Pickup Location</span>
               </div>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -560,36 +560,36 @@ export function CustomerOrderStatusView({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B8402A] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#167a00] hover:underline"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Directions</span>
               </a>
             </div>
-            <p className="text-xs text-[#6F655C] leading-relaxed pl-6">
+            <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
               {restaurant.address}
             </p>
           </div>
         ) : null}
 
         {/* Order Items Snapshot Card */}
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-sm space-y-4">
-          <h2 className="text-sm font-bold text-[#1F1A17] border-b border-[#E7DFD3] pb-2 flex items-center justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-sm space-y-4">
+          <h2 className="text-sm font-bold text-[#0f1a0c] border-b border-[#d7e3d0] pb-2 flex items-center justify-between">
             <span>Ordered Items</span>
-            <span className="text-xs font-medium text-[#6F655C]">
+            <span className="text-xs font-medium text-[#3b4836]">
               {order.items?.length || 0} items
             </span>
           </h2>
 
-          <div className="divide-y divide-[#E7DFD3]">
+          <div className="divide-y divide-[#d7e3d0]">
             {order.items?.map((item, idx) => (
               <div key={item.id || idx} className="py-2.5 flex items-start justify-between gap-3">
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#1F1A17] bg-[#FAF7F2] px-1.5 py-0.5 rounded border border-[#E7DFD3]">
+                    <span className="text-xs font-bold text-[#0f1a0c] bg-[#eef7e7] px-1.5 py-0.5 rounded border border-[#d7e3d0]">
                       {item.qty}x
                     </span>
-                    <span className="text-xs font-bold text-[#1F1A17]">
+                    <span className="text-xs font-bold text-[#0f1a0c]">
                       {item.name_snapshot}
                     </span>
                   </div>
@@ -599,7 +599,7 @@ export function CustomerOrderStatusView({
                       {item.modifiers_snapshot.map((m, mIdx) => (
                         <span
                           key={mIdx}
-                          className="text-[10px] font-medium bg-[#FAF7F2] text-[#6F655C] px-1.5 py-0.5 rounded border border-[#E7DFD3]"
+                          className="text-[10px] font-medium bg-[#eef7e7] text-[#3b4836] px-1.5 py-0.5 rounded border border-[#d7e3d0]"
                         >
                           +{m.name} ({formatINR(m.extra_price)})
                         </span>
@@ -608,14 +608,14 @@ export function CustomerOrderStatusView({
                   )}
 
                   {item.item_note && (
-                    <p className="text-[11px] text-[#6F655C] italic mt-1 pl-7">
+                    <p className="text-[11px] text-[#3b4836] italic mt-1 pl-7">
                       Note: &quot;{item.item_note}&quot;
                     </p>
                   )}
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs font-bold text-[#1F1A17]">
+                  <span className="text-xs font-bold text-[#0f1a0c]">
                     {formatINR(
                       (item.price_snapshot +
                         (item.modifiers_snapshot?.reduce(
@@ -631,10 +631,10 @@ export function CustomerOrderStatusView({
           </div>
 
           {/* Pricing Summary */}
-          <div className="pt-3 border-t border-[#E7DFD3] space-y-1.5 text-xs text-[#6F655C]">
+          <div className="pt-3 border-t border-[#d7e3d0] space-y-1.5 text-xs text-[#3b4836]">
             <div className="flex justify-between">
               <span>Items Subtotal</span>
-              <span className="font-semibold text-[#1F1A17]">
+              <span className="font-semibold text-[#0f1a0c]">
                 {formatINR(order.subtotal)}
               </span>
             </div>
@@ -659,9 +659,9 @@ export function CustomerOrderStatusView({
               </div>
             )}
 
-            <div className="flex justify-between items-baseline pt-2 border-t border-[#E7DFD3] text-sm font-bold text-[#1F1A17]">
+            <div className="flex justify-between items-baseline pt-2 border-t border-[#d7e3d0] text-sm font-bold text-[#0f1a0c]">
               <span>Grand Total</span>
-              <span className="text-base font-extrabold text-[#B8402A]">
+              <span className="text-base font-extrabold text-[#167a00]">
                 {formatINR(order.grand_total)}
               </span>
             </div>
@@ -690,7 +690,7 @@ export function CustomerOrderStatusView({
                 ? `/${restaurant.slug}/takeaway`
                 : `/${restaurant.slug}/${table?.slug || ""}`
             }
-            className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold shadow-sm hover:bg-[#A03520] active:scale-[0.98] transition"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#167a00] text-white text-xs font-bold shadow-sm hover:bg-[#0f5c00] active:scale-[0.98] transition"
           >
             <UtensilsCrossed className="w-4 h-4" />
             <span>Order More Items</span>
@@ -699,7 +699,7 @@ export function CustomerOrderStatusView({
           {isTakeaway && (
             <Link
               href="/my-orders"
-              className="inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition"
+              className="inline-flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>View Past Takeaway Orders</span>
@@ -709,14 +709,14 @@ export function CustomerOrderStatusView({
 
         {/* Optional Loyalty Phone Link Card (Enables audience targeting like visited in 30d / VIP) */}
         {!order.customer_phone && !phoneLinked ? (
-          <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-2.5">
+          <div className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs space-y-2.5">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#B8402A]" />
-              <span className="text-xs font-bold text-[#1F1A17]">
+              <Sparkles className="w-4 h-4 text-[#167a00]" />
+              <span className="text-xs font-bold text-[#0f1a0c]">
                 Unlock VIP Offers &amp; Regulars Rewards
               </span>
             </div>
-            <p className="text-[11px] text-[#6F655C] leading-relaxed">
+            <p className="text-[11px] text-[#3b4836] leading-relaxed">
               Link your mobile number to earn visit counts and receive secret deals from {restaurant.name}.
             </p>
             {phoneError && (
@@ -724,7 +724,7 @@ export function CustomerOrderStatusView({
             )}
             <div className="flex gap-2">
               <div className="relative flex-1">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6F655C] font-semibold">
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#3b4836] font-semibold">
                   +91
                 </span>
                 <input
@@ -733,14 +733,14 @@ export function CustomerOrderStatusView({
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value.replace(/\D/g, ""))}
                   placeholder="9876543210"
-                  className="w-full text-xs pl-10 pr-2.5 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] focus:outline-none focus:ring-1 focus:ring-[#B8402A]"
+                  className="w-full text-xs pl-10 pr-2.5 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c] focus:outline-none focus:ring-1 focus:ring-[#167a00]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleLinkPhone}
                 disabled={linkingPhone || phoneInput.length < 10}
-                className="px-3.5 py-2 bg-[#1F1A17] text-white text-xs font-semibold rounded-xl hover:bg-[#332A24] transition disabled:opacity-50 cursor-pointer"
+                className="px-3.5 py-2 bg-[#0f1a0c] text-white text-xs font-semibold rounded-xl hover:bg-[#332A24] transition disabled:opacity-50 cursor-pointer"
               >
                 {linkingPhone ? "Linking..." : "Link Phone"}
               </button>

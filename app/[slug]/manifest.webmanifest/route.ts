@@ -54,8 +54,8 @@ export async function GET(
     description: `Order food and drinks at ${name}`,
     start_url: `/${slug}`,
     display: "standalone",
-    background_color: "#FAF7F2",
-    theme_color: "#B8402A",
+    background_color: "#eef7e7",
+    theme_color: "#167a00",
     icons,
   };
 

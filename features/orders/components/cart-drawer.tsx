@@ -122,7 +122,7 @@ export function CartDrawer({
         <div className="p-4 space-y-4 overflow-y-auto flex-1 text-xs">
           {/* Order Type Toggle (if cafe accepts takeaway) */}
           {acceptsTakeaway && onOrderTypeChange && (
-            <div className="flex bg-[#FAF7F2] p-1 rounded-xl border border-line gap-1">
+            <div className="flex bg-[#eef7e7] p-1 rounded-xl border border-line gap-1">
               {table && (
                 <button
                   type="button"
@@ -221,7 +221,7 @@ export function CartDrawer({
                     value={c.itemNote}
                     onChange={(e) => onUpdateItemNote(c.id, e.target.value)}
                     placeholder="Note for chef (e.g. less ice, extra hot)..."
-                    className="w-full text-[11px] p-1.5 rounded-[4px] bg-[#FAF7F2] border border-line placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full text-[11px] p-1.5 rounded-[4px] bg-[#eef7e7] border border-line placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
               );
@@ -243,7 +243,7 @@ export function CartDrawer({
           </div>
 
           {/* Customer Details */}
-          <div className="p-3 bg-[#FAF7F2] rounded-[8px] border border-line space-y-2.5">
+          <div className="p-3 bg-[#eef7e7] rounded-[8px] border border-line space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-ink block">
                 {isTakeaway
@@ -309,7 +309,7 @@ export function CartDrawer({
           </div>
 
           {/* Coupon Code Section */}
-          <div className="p-3 bg-[#FAF7F2] rounded-[8px] border border-line space-y-2 text-xs">
+          <div className="p-3 bg-[#eef7e7] rounded-[8px] border border-line space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-ink flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5 text-primary" />
@@ -363,7 +363,7 @@ export function CartDrawer({
           />
 
           {/* Bill Breakdown */}
-          <div className="p-3 bg-[#FAF7F2] rounded-[8px] border border-line space-y-1.5 text-xs">
+          <div className="p-3 bg-[#eef7e7] rounded-[8px] border border-line space-y-1.5 text-xs">
             <div className="flex justify-between text-muted">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatINR(billBreakdown.itemsSubtotal)}</span>

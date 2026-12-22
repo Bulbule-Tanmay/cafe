@@ -105,8 +105,8 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
         return <Badge variant="success">Active Subscription</Badge>;
       case "trialing":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E0A526]/15 text-[#B8402A] border border-[#E0A526]/30">
-            <Gift className="w-3 h-3 text-[#B8402A]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E0A526]/15 text-[#167a00] border border-[#E0A526]/30">
+            <Gift className="w-3 h-3 text-[#167a00]" />
             7-Day Free Trial ({entitlement.trialDaysLeft ?? 7}d left)
           </span>
         );
@@ -156,7 +156,7 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
             contact: checkoutData.customerPhone,
           },
           theme: {
-            color: "#B8402A",
+            color: "#167a00",
           },
           handler: async (response) => {
             setIsLoading(true);
@@ -328,13 +328,13 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
         {isTrialing && (
           <div className="p-5 rounded-[12px] bg-[#E0A526]/10 border border-[#E0A526]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-9 h-9 rounded-xl bg-[#E0A526]/20 flex items-center justify-center shrink-0 text-[#B8402A]">
+              <div className="w-9 h-9 rounded-xl bg-[#E0A526]/20 flex items-center justify-center shrink-0 text-[#167a00]">
                 <Gift className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold text-ink">7-Day Free Trial Active</h3>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E0A526]/20 text-[#B8402A]">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E0A526]/20 text-[#167a00]">
                     {entitlement.trialDaysLeft ?? 7} {entitlement.trialDaysLeft === 1 ? "day" : "days"} remaining
                   </span>
                 </div>
@@ -488,7 +488,7 @@ export function SubscriptionManager({ data }: SubscriptionManagerProps) {
                   ) : isActive ? (
                     <span className="text-success">Active Auto-Renew</span>
                   ) : isTrialing ? (
-                    <span className="text-[#B8402A]">Mandate Authorized (₹499 on Day 8)</span>
+                    <span className="text-[#167a00]">Mandate Authorized (₹499 on Day 8)</span>
                   ) : (
                     <span className="text-muted">Not Configured</span>
                   )}

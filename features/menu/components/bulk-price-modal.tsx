@@ -71,7 +71,7 @@ export function BulkPriceModal({ slug, items }: BulkPriceModalProps) {
 
             <div className="p-6 overflow-y-auto flex-1">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-medium border-b border-line">
+                <thead className="bg-[#eef7e7] text-muted font-medium border-b border-line">
                   <tr>
                     <th className="px-4 py-2.5">Item Name</th>
                     <th className="px-4 py-2.5">Category</th>
@@ -80,12 +80,12 @@ export function BulkPriceModal({ slug, items }: BulkPriceModalProps) {
                 </thead>
                 <tbody className="divide-y divide-line">
                   {items.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FAF7F2]/60">
+                    <tr key={item.id} className="hover:bg-[#eef7e7]/60">
                       <td className="px-4 py-2 font-medium text-ink">{item.name}</td>
                       <td className="px-4 py-2 text-muted">{item.category_name}</td>
                       <td className="px-4 py-2">
                         <div className="flex items-center">
-                          <span className="h-8 px-2 flex items-center text-xs text-muted bg-[#F5F0E8] border border-r-0 border-line rounded-l-[6px]">
+                          <span className="h-8 px-2 flex items-center text-xs text-muted bg-[#eef7e7] border border-r-0 border-line rounded-l-[6px]">
                             ₹
                           </span>
                           <input
@@ -104,7 +104,7 @@ export function BulkPriceModal({ slug, items }: BulkPriceModalProps) {
               </table>
             </div>
 
-            <div className="p-4 border-t border-line flex items-center justify-end gap-2 bg-[#FAF7F2]">
+            <div className="p-4 border-t border-line flex items-center justify-end gap-2 bg-[#eef7e7]">
               <Button
                 type="button"
                 variant="outline"

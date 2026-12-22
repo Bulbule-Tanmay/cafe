@@ -56,16 +56,16 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
   return (
     <div className="space-y-6">
       {/* Header & Range Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] flex items-center justify-center text-[#B8402A]">
+          <div className="w-10 h-10 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] flex items-center justify-center text-[#167a00]">
             <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-[#1F1A17] font-display">
+            <h1 className="text-lg font-bold text-[#0f1a0c] font-display">
               Reports & Sales Analytics
             </h1>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Real-time sales turnover, Indian GST tax summary, and dish popularity.
             </p>
           </div>
@@ -73,7 +73,7 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Date Range Selector */}
-          <div className="flex items-center gap-1 border border-[#E7DFD3] rounded-xl p-1 bg-[#FAF7F2] text-xs">
+          <div className="flex items-center gap-1 border border-[#d7e3d0] rounded-xl p-1 bg-[#eef7e7] text-xs">
             {(
               [
                 { id: "today", label: "Today" },
@@ -88,8 +88,8 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
                 onClick={() => handleRangeChange(r.id)}
                 className={`px-3 py-1.5 rounded-lg font-bold transition ${
                   activeRange === r.id
-                    ? "bg-white text-[#1F1A17] shadow-xs"
-                    : "text-[#6F655C] hover:text-[#1F1A17]"
+                    ? "bg-white text-[#0f1a0c] shadow-xs"
+                    : "text-[#3b4836] hover:text-[#0f1a0c]"
                 }`}
               >
                 {r.label}
@@ -100,9 +100,9 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
           {/* Export CSV Button */}
           <button
             onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] hover:bg-white text-xs font-bold text-[#1F1A17] transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] hover:bg-white text-xs font-bold text-[#0f1a0c] transition shadow-xs"
           >
-            <Download className="w-4 h-4 text-[#B8402A]" />
+            <Download className="w-4 h-4 text-[#167a00]" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -110,38 +110,38 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
 
       {/* 4 Hero KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Gross Revenue</span>
-          <span className="text-2xl font-black text-[#1F1A17] font-display tabular-nums block">
+        <div className="bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-1">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Gross Revenue</span>
+          <span className="text-2xl font-black text-[#0f1a0c] font-display tabular-nums block">
             {formatINR(metrics.grossSales)}
           </span>
-          <span className="text-[10px] text-[#6F655C] block">
+          <span className="text-[10px] text-[#3b4836] block">
             Net taxable + GST inclusive
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Completed Orders</span>
-          <span className="text-2xl font-black text-[#1F1A17] font-display block">
+        <div className="bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-1">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Completed Orders</span>
+          <span className="text-2xl font-black text-[#0f1a0c] font-display block">
             {metrics.ordersCount}
           </span>
-          <span className="text-[10px] text-[#6F655C] block">
+          <span className="text-[10px] text-[#3b4836] block">
             Billed & paid orders
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Average Order Value (AOV)</span>
-          <span className="text-2xl font-black text-[#B8402A] font-display tabular-nums block">
+        <div className="bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-1">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Average Order Value (AOV)</span>
+          <span className="text-2xl font-black text-[#167a00] font-display tabular-nums block">
             {formatINR(metrics.averageOrderValue)}
           </span>
-          <span className="text-[10px] text-[#6F655C] block">
+          <span className="text-[10px] text-[#3b4836] block">
             Average ticket size
           </span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-1">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Total GST Collected</span>
+        <div className="bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-1">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Total GST Collected</span>
           <span className="text-2xl font-black text-emerald-800 font-display tabular-nums block">
             {formatINR(metrics.totalGst)}
           </span>
@@ -154,17 +154,17 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
       {/* Two Column Insights: Payment Method Split & GST Ledger */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Payment Split Card */}
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E7DFD3] pb-3">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#d7e3d0] pb-3">
             <div>
-              <h2 className="text-sm font-bold text-[#1F1A17] font-display">
+              <h2 className="text-sm font-bold text-[#0f1a0c] font-display">
                 Payment Method Split
               </h2>
-              <p className="text-xs text-[#6F655C]">
+              <p className="text-xs text-[#3b4836]">
                 Digital UPI vs Cash collection ratio
               </p>
             </div>
-            <span className="text-xs font-extrabold text-[#1F1A17]">
+            <span className="text-xs font-extrabold text-[#0f1a0c]">
               {paymentSplit.reduce((s, p) => s + p.count, 0)} payments
             </span>
           </div>
@@ -221,13 +221,13 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
         </div>
 
         {/* GST Tax Summary Card */}
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E7DFD3] pb-3">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#d7e3d0] pb-3">
             <div>
-              <h2 className="text-sm font-bold text-[#1F1A17] font-display">
+              <h2 className="text-sm font-bold text-[#0f1a0c] font-display">
                 GST Tax Summary Ledger
               </h2>
-              <p className="text-xs text-[#6F655C]">
+              <p className="text-xs text-[#3b4836]">
                 Statutory tax breakdown (CGST + SGST 50/50 split)
               </p>
             </div>
@@ -237,28 +237,28 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex justify-between py-1 border-b border-[#E7DFD3]/60">
-              <span className="text-[#6F655C]">Taxable Turnover</span>
-              <span className="font-bold text-[#1F1A17] tabular-nums">
+            <div className="flex justify-between py-1 border-b border-[#d7e3d0]/60">
+              <span className="text-[#3b4836]">Taxable Turnover</span>
+              <span className="font-bold text-[#0f1a0c] tabular-nums">
                 {formatINR(metrics.taxableSales)}
               </span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-[#E7DFD3]/60">
-              <span className="text-[#6F655C]">Central GST (CGST {restaurant.gst_rate / 2}%)</span>
-              <span className="font-bold text-[#1F1A17] tabular-nums">
+            <div className="flex justify-between py-1 border-b border-[#d7e3d0]/60">
+              <span className="text-[#3b4836]">Central GST (CGST {restaurant.gst_rate / 2}%)</span>
+              <span className="font-bold text-[#0f1a0c] tabular-nums">
                 {formatINR(metrics.cgstCollected)}
               </span>
             </div>
 
-            <div className="flex justify-between py-1 border-b border-[#E7DFD3]/60">
-              <span className="text-[#6F655C]">State GST (SGST {restaurant.gst_rate / 2}%)</span>
-              <span className="font-bold text-[#1F1A17] tabular-nums">
+            <div className="flex justify-between py-1 border-b border-[#d7e3d0]/60">
+              <span className="text-[#3b4836]">State GST (SGST {restaurant.gst_rate / 2}%)</span>
+              <span className="font-bold text-[#0f1a0c] tabular-nums">
                 {formatINR(metrics.sgstCollected)}
               </span>
             </div>
 
-            <div className="flex justify-between py-1.5 pt-2 border-t border-[#E7DFD3] font-bold text-sm text-[#1F1A17]">
+            <div className="flex justify-between py-1.5 pt-2 border-t border-[#d7e3d0] font-bold text-sm text-[#0f1a0c]">
               <span>Total GST Collected</span>
               <span className="text-emerald-700 tabular-nums">
                 {formatINR(metrics.totalGst)}
@@ -276,17 +276,17 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
       </div>
 
       {/* Top 10 Selling Dishes Leaderboard */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E7DFD3] pb-3">
+      <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-[#d7e3d0] pb-3">
           <div>
-            <h2 className="text-base font-bold text-[#1F1A17] font-display">
+            <h2 className="text-base font-bold text-[#0f1a0c] font-display">
               Top Selling Dishes
             </h2>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Most popular items ordered by guests across QR and POS.
             </p>
           </div>
-          <span className="text-xs font-semibold text-[#6F655C]">
+          <span className="text-xs font-semibold text-[#3b4836]">
             Top {topItems.length} items
           </span>
         </div>
@@ -294,33 +294,33 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">
+              <tr className="border-b border-[#d7e3d0] text-[#3b4836] font-semibold">
                 <th className="py-2.5 px-3 w-12">Rank</th>
                 <th className="py-2.5 px-3">Item Name</th>
                 <th className="py-2.5 px-3 text-right">Units Sold</th>
                 <th className="py-2.5 px-3 text-right">Revenue Generated</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7DFD3]">
+            <tbody className="divide-y divide-[#d7e3d0]">
               {topItems.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="py-10 text-center text-[#6F655C]">
+                  <td colSpan={4} className="py-10 text-center text-[#3b4836]">
                     No sales data available for this date range.
                   </td>
                 </tr>
               ) : (
                 topItems.map((dish, idx) => (
-                  <tr key={dish.name} className="hover:bg-[#FAF7F2]/50 transition">
-                    <td className="py-2.5 px-3 font-mono font-bold text-[#6F655C]">
+                  <tr key={dish.name} className="hover:bg-[#eef7e7]/50 transition">
+                    <td className="py-2.5 px-3 font-mono font-bold text-[#3b4836]">
                       #{idx + 1}
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-[#1F1A17]">
+                    <td className="py-2.5 px-3 font-bold text-[#0f1a0c]">
                       {dish.name}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1F1A17]">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-[#0f1a0c]">
                       {dish.qty}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-black text-[#1F1A17] tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-black text-[#0f1a0c] tabular-nums">
                       {formatINR(dish.revenue)}
                     </td>
                   </tr>
@@ -332,12 +332,12 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
       </div>
 
       {/* Daily Sales Trend Table */}
-      <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
         <div>
-          <h2 className="text-base font-bold text-[#1F1A17] font-display">
+          <h2 className="text-base font-bold text-[#0f1a0c] font-display">
             Daily Sales Breakdown
           </h2>
-          <p className="text-xs text-[#6F655C]">
+          <p className="text-xs text-[#3b4836]">
             Day-by-day revenue, order volume, and average bill size.
           </p>
         </div>
@@ -345,7 +345,7 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">
+              <tr className="border-b border-[#d7e3d0] text-[#3b4836] font-semibold">
                 <th className="py-2.5 px-3">Date</th>
                 <th className="py-2.5 px-3 text-center">Orders</th>
                 <th className="py-2.5 px-3 text-right">Taxable Turnover</th>
@@ -354,17 +354,17 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
                 <th className="py-2.5 px-3 text-right">Avg Order</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E7DFD3]">
+            <tbody className="divide-y divide-[#d7e3d0]">
               {dailyTrend.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-[#6F655C]">
+                  <td colSpan={6} className="py-10 text-center text-[#3b4836]">
                     No daily records found.
                   </td>
                 </tr>
               ) : (
                 dailyTrend.map((day) => (
-                  <tr key={day.date} className="hover:bg-[#FAF7F2]/50 transition">
-                    <td className="py-3 px-3 font-medium text-[#1F1A17]">
+                  <tr key={day.date} className="hover:bg-[#eef7e7]/50 transition">
+                    <td className="py-3 px-3 font-medium text-[#0f1a0c]">
                       {new Date(day.date).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -374,16 +374,16 @@ export function ReportsDashboard({ restaurant, initialData }: ReportsDashboardPr
                     <td className="py-3 px-3 text-center font-mono font-bold">
                       {day.orders}
                     </td>
-                    <td className="py-3 px-3 text-right tabular-nums text-[#6F655C]">
+                    <td className="py-3 px-3 text-right tabular-nums text-[#3b4836]">
                       {formatINR(day.taxable)}
                     </td>
                     <td className="py-3 px-3 text-right tabular-nums text-emerald-700 font-semibold">
                       {formatINR(day.gst)}
                     </td>
-                    <td className="py-3 px-3 text-right font-black text-[#1F1A17] tabular-nums">
+                    <td className="py-3 px-3 text-right font-black text-[#0f1a0c] tabular-nums">
                       {formatINR(day.sales)}
                     </td>
-                    <td className="py-3 px-3 text-right tabular-nums text-[#6F655C] font-semibold">
+                    <td className="py-3 px-3 text-right tabular-nums text-[#3b4836] font-semibold">
                       {formatINR(day.aov)}
                     </td>
                   </tr>

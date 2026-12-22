@@ -14,9 +14,9 @@ export function FauxQr({ className }: { className?: string }) {
     (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
   const finder = (ox: number, oy: number) => (
     <g key={`${ox}${oy}`}>
-      <rect x={ox} y={oy} width="7" height="7" fill="#1F1A17" />
+      <rect x={ox} y={oy} width="7" height="7" fill="#0f1a0c" />
       <rect x={ox + 1} y={oy + 1} width="5" height="5" fill="#fff" />
-      <rect x={ox + 2} y={oy + 2} width="3" height="3" fill="#1F1A17" />
+      <rect x={ox + 2} y={oy + 2} width="3" height="3" fill="#0f1a0c" />
     </g>
   );
   return (
@@ -25,7 +25,7 @@ export function FauxQr({ className }: { className?: string }) {
       {cells.map((on, i) => {
         const x = i % size;
         const y = Math.floor(i / size);
-        return on && !inFinder(x, y) ? <rect key={i} x={x} y={y} width="1" height="1" fill="#1F1A17" /> : null;
+        return on && !inFinder(x, y) ? <rect key={i} x={x} y={y} width="1" height="1" fill="#0f1a0c" /> : null;
       })}
       {finder(0, 0)}
       {finder(size - 7, 0)}
@@ -43,17 +43,17 @@ export function CostBars() {
           <span className="text-muted uppercase tracking-wider">WhatsApp Business API</span>
           <span className="font-display text-lg text-ink tabular-nums">₹7,500 – ₹9,000</span>
         </div>
-        <div className="h-4 rounded-full bg-cream-2 overflow-hidden">
-          <div className="lp-bar h-full w-full rounded-full bg-gradient-to-r from-[#3a2f29] to-[#6b5a4f]" />
+        <div className="h-4 rounded-full bg-white border border-rule overflow-hidden">
+          <div className="lp-bar h-full w-full rounded-full bg-gradient-to-r from-[#0f1a0c] to-[#3b4836]" />
         </div>
       </div>
       <div>
         <div className="flex items-baseline justify-between text-xs font-bold mb-2">
-          <span className="text-primary uppercase tracking-wider">Cryemic Web Push</span>
-          <span className="font-display text-lg text-primary tabular-nums">₹0 / message</span>
+          <span className="text-brand-deep uppercase tracking-wider">Cryemic Web Push</span>
+          <span className="font-display text-lg text-brand-text tabular-nums">₹0 / message</span>
         </div>
-        <div className="h-4 rounded-full bg-cream-2 overflow-hidden">
-          <div className="lp-bar h-full w-[3%] min-w-3 rounded-full bg-gradient-to-r from-primary to-accent" />
+        <div className="h-4 rounded-full bg-white border border-rule overflow-hidden">
+          <div className="lp-bar h-full w-[4%] min-w-3 rounded-full bg-gradient-to-r from-brand to-brand-deep" />
         </div>
       </div>
       <p className="text-[11px] text-muted font-medium">Per 10,000 marketing messages · Cryemic is included in ₹499/month</p>
@@ -69,8 +69,8 @@ export function BanVisual() {
         <p className="text-[11px] font-bold text-muted mt-2 uppercase tracking-wider">WhatsApp</p>
         <p className="text-sm font-extrabold text-danger mt-0.5">Number suspended</p>
       </div>
-      <div className="rounded-2xl bg-primary text-white p-4 shadow-[0_14px_30px_-14px_rgba(184,64,42,0.9)]">
-        <ShieldCheck className="w-7 h-7 mx-auto text-accent" />
+      <div className="rounded-2xl bg-ink text-white p-4">
+        <ShieldCheck className="w-7 h-7 mx-auto text-brand" />
         <p className="text-[11px] font-bold text-white/70 mt-2 uppercase tracking-wider">Web Push</p>
         <p className="text-sm font-extrabold mt-0.5">Always reachable</p>
       </div>

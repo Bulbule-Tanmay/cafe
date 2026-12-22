@@ -79,7 +79,7 @@ export function ImpersonateDialog({
             </div>
           )}
 
-          <div className="p-3 rounded-[8px] bg-[#FAF7F2] border border-line text-muted space-y-1">
+          <div className="p-3 rounded-[8px] bg-[#eef7e7] border border-line text-muted space-y-1">
             <p className="font-semibold text-ink">Security & Compliance Notice:</p>
             <ul className="list-disc pl-4 space-y-0.5 text-[11px]">
               <li>Support view is limited to 2 hours maximum.</li>

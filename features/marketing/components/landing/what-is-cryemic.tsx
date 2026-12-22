@@ -128,7 +128,7 @@ export function WhatIsCryemic() {
     <section
       id="what-it-does"
       aria-labelledby="what-heading"
-      className="py-20 sm:py-28 bg-white border-b border-[#E7DFD3]"
+      className="py-20 sm:py-28 bg-white border-b border-[#d7e3d0]"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
         <Reveal className="text-center max-w-3xl mx-auto space-y-4">
@@ -137,14 +137,14 @@ export function WhatIsCryemic() {
           </span>
           <h2
             id="what-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A17] text-balance"
+            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#0f1a0c] text-balance"
           >
             One app that runs your café — and fills your tables
           </h2>
-          <p className="text-base sm:text-lg text-[#554D47] leading-relaxed">
+          <p className="text-base sm:text-lg text-[#3b4836] leading-relaxed">
             Cryemic is café software for Indian cafés, bakeries and roasteries. Customers order from a QR on the
             table, your kitchen and counter stay in sync, bills are GST-ready, and a free lock-screen message brings
-            regulars back. <strong className="text-[#1F1A17]">₹499/month, flat.</strong>
+            regulars back. <strong className="text-[#0f1a0c]">₹499/month, flat.</strong>
           </p>
         </Reveal>
 
@@ -170,7 +170,7 @@ export function WhatIsCryemic() {
                   "relative overflow-hidden flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer",
                   isActive
                     ? "bg-primary text-white shadow-[0_8px_20px_-6px_rgba(184,64,42,0.6)]"
-                    : "bg-[#FAF7F2] text-[#554D47] border border-[#E7DFD3] hover:border-primary/40"
+                    : "bg-[#eef7e7] text-[#3b4836] border border-[#d7e3d0] hover:border-primary/40"
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -197,10 +197,10 @@ export function WhatIsCryemic() {
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
           onBlur={() => setPaused(false)}
-          className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-[32px] bg-[#FAF7F2] border border-[#E7DFD3] p-5 sm:p-8 lg:p-10"
+          className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center rounded-[32px] bg-[#eef7e7] border border-[#d7e3d0] p-5 sm:p-8 lg:p-10"
         >
           <div className="lg:col-span-6 space-y-6">
-            <h3 key={job.id} className="lp-notif-in font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1F1A17]">
+            <h3 key={job.id} className="lp-notif-in font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f1a0c]">
               {job.headline}
             </h3>
 
@@ -208,7 +208,7 @@ export function WhatIsCryemic() {
             <div
               role="group"
               aria-label="Compare without and with Cryemic"
-              className="inline-flex p-1 rounded-full bg-white border border-[#E7DFD3] shadow-sm"
+              className="inline-flex p-1 rounded-full bg-white border border-[#d7e3d0] shadow-sm"
             >
               {[
                 { v: false, label: "Without Cryemic" },
@@ -224,8 +224,8 @@ export function WhatIsCryemic() {
                     withCryemic === o.v
                       ? o.v
                         ? "bg-primary text-white shadow"
-                        : "bg-[#1F1A17] text-white shadow"
-                      : "text-[#554D47] hover:text-[#1F1A17]"
+                        : "bg-[#0f1a0c] text-white shadow"
+                      : "text-[#3b4836] hover:text-[#0f1a0c]"
                   )}
                 >
                   {o.label}
@@ -262,10 +262,10 @@ export function WhatIsCryemic() {
             <div
               className={cn(
                 "w-full max-w-[420px] rounded-3xl p-5 sm:p-6 border shadow-[0_30px_60px_-30px_rgba(31,26,23,0.35)] transition-colors duration-500",
-                withCryemic ? "bg-white border-[#E7DFD3]" : "bg-[#EDE6DA] border-[#D9CDBB] grayscale-[0.6]"
+                withCryemic ? "bg-white border-[#d7e3d0]" : "bg-[#EDE6DA] border-[#D9CDBB] grayscale-[0.6]"
               )}
             >
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#6F655C] mb-3 flex items-center justify-between">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#3b4836] mb-3 flex items-center justify-between">
                 <span>{withCryemic ? "With Cryemic" : "Today"}</span>
                 <span className="normal-case tracking-normal font-semibold">Simulated demo</span>
               </p>
@@ -329,30 +329,30 @@ function OrdersVisual({ tick }: { tick: number }) {
   const items = MENU.slice(0, count);
   const total = items.reduce((s, i) => s + i.price, 0);
   return (
-    <div className="rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] p-4 space-y-3">
+    <div className="rounded-2xl bg-[#eef7e7] border border-[#d7e3d0] p-4 space-y-3">
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-xl bg-white border border-[#E7DFD3] flex items-center justify-center">
-          <QrCode className="w-7 h-7 text-[#1F1A17]" />
+        <div className="w-12 h-12 rounded-xl bg-white border border-[#d7e3d0] flex items-center justify-center">
+          <QrCode className="w-7 h-7 text-[#0f1a0c]" />
         </div>
         <div>
-          <p className="text-sm font-extrabold text-[#1F1A17]">Table 5 · Cafe Mocha</p>
-          <p className="text-[11px] text-[#6F655C]">Scanned just now — no app needed</p>
+          <p className="text-sm font-extrabold text-[#0f1a0c]">Table 5 · Cafe Mocha</p>
+          <p className="text-[11px] text-[#3b4836]">Scanned just now — no app needed</p>
         </div>
       </div>
       <ul className="space-y-1.5 min-h-[132px]">
         {items.map((it) => (
           <li
             key={it.name}
-            className="lp-notif-in flex items-center justify-between rounded-xl bg-white border border-[#E7DFD3] px-3 py-2 text-sm"
+            className="lp-notif-in flex items-center justify-between rounded-xl bg-white border border-[#d7e3d0] px-3 py-2 text-sm"
           >
-            <span className="font-semibold text-[#1F1A17]">{it.name}</span>
+            <span className="font-semibold text-[#0f1a0c]">{it.name}</span>
             <span className="tabular-nums font-bold text-primary">₹{it.price}</span>
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between pt-1 border-t border-[#E7DFD3]">
-        <span className="text-xs font-bold text-[#6F655C]">Cart total</span>
-        <span className="tabular-nums text-lg font-black text-[#1F1A17]">₹{total}</span>
+      <div className="flex items-center justify-between pt-1 border-t border-[#d7e3d0]">
+        <span className="text-xs font-bold text-[#3b4836]">Cart total</span>
+        <span className="tabular-nums text-lg font-black text-[#0f1a0c]">₹{total}</span>
       </div>
     </div>
   );
@@ -370,8 +370,8 @@ function KitchenVisual({ tick }: { tick: number }) {
   return (
     <div className="grid grid-cols-4 gap-2">
       {COLUMNS.map((col, ci) => (
-        <div key={col} className="rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] p-1.5 min-h-[170px]">
-          <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#6F655C] text-center mb-1.5">
+        <div key={col} className="rounded-xl bg-[#eef7e7] border border-[#d7e3d0] p-1.5 min-h-[170px]">
+          <p className="text-[9px] font-extrabold uppercase tracking-wider text-[#3b4836] text-center mb-1.5">
             {col}
           </p>
           <div className="space-y-1.5">
@@ -385,7 +385,7 @@ function KitchenVisual({ tick }: { tick: number }) {
                     ci === 0 && "bg-primary",
                     ci === 1 && "bg-warning",
                     ci === 2 && "bg-success",
-                    ci === 3 && "bg-[#6F655C]"
+                    ci === 3 && "bg-[#3b4836]"
                   )}
                 >
                   {t.id}
@@ -403,26 +403,26 @@ function BillingVisual({ tick }: { tick: number }) {
   const paid = tick % 4 >= 2;
   return (
     <div className="space-y-3">
-      <div className="rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] p-4 font-mono text-[12px] text-[#3A322C] space-y-1">
+      <div className="rounded-2xl bg-[#eef7e7] border border-[#d7e3d0] p-4 font-mono text-[12px] text-[#3A322C] space-y-1">
         <div className="flex justify-between"><span>Cold brew</span><span>₹180</span></div>
         <div className="flex justify-between"><span>Almond croissant</span><span>₹140</span></div>
         <div className="flex justify-between border-t border-dashed border-[#D9CDBB] pt-1 mt-1"><span>Subtotal</span><span>₹320</span></div>
-        <div className="flex justify-between text-[#6F655C]"><span>CGST (2.5%)</span><span>₹8</span></div>
-        <div className="flex justify-between text-[#6F655C]"><span>SGST (2.5%)</span><span>₹8</span></div>
-        <div className="flex justify-between text-sm font-black text-[#1F1A17] border-t border-dashed border-[#D9CDBB] pt-1 mt-1"><span>Total</span><span>₹336</span></div>
+        <div className="flex justify-between text-[#3b4836]"><span>CGST (2.5%)</span><span>₹8</span></div>
+        <div className="flex justify-between text-[#3b4836]"><span>SGST (2.5%)</span><span>₹8</span></div>
+        <div className="flex justify-between text-sm font-black text-[#0f1a0c] border-t border-dashed border-[#D9CDBB] pt-1 mt-1"><span>Total</span><span>₹336</span></div>
       </div>
       <div
         className={cn(
           "rounded-2xl border px-4 py-3 flex items-center justify-between transition-colors duration-500",
-          paid ? "bg-success/10 border-success/40" : "bg-white border-[#E7DFD3]"
+          paid ? "bg-success/10 border-success/40" : "bg-white border-[#d7e3d0]"
         )}
       >
-        <span className="text-sm font-bold text-[#1F1A17]">
+        <span className="text-sm font-bold text-[#0f1a0c]">
           {paid ? "Paid via UPI ✓" : "Dynamic UPI QR for ₹336"}
         </span>
-        <span className="text-[11px] font-semibold text-[#6F655C]">{paid ? "0% commission" : "Waiting…"}</span>
+        <span className="text-[11px] font-semibold text-[#3b4836]">{paid ? "0% commission" : "Waiting…"}</span>
       </div>
-      <p className="text-[10px] text-[#6F655C]">Illustrative sample bill. Your GST rate is configurable in Settings.</p>
+      <p className="text-[10px] text-[#3b4836]">Illustrative sample bill. Your GST rate is configurable in Settings.</p>
     </div>
   );
 }
@@ -437,21 +437,21 @@ function RegularsVisual({ tick }: { tick: number }) {
   const offer = OFFERS[tick % OFFERS.length];
   return (
     <div className="space-y-3">
-      <div className="rounded-3xl bg-gradient-to-b from-[#2B211B] to-[#181210] p-4 space-y-3">
+      <div className="rounded-3xl bg-gradient-to-b from-[#0f1a0c] to-[#0d140b] p-4 space-y-3">
         <p className="text-center text-white/60 text-[11px] font-semibold">Customer lock-screen</p>
         <div key={offer.title} className="lp-notif-in rounded-2xl bg-white/95 p-3 flex gap-3 items-start">
           <span className="text-2xl leading-none">{offer.emoji}</span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold text-[#6F655C]">Cafe Mocha · now</p>
-            <p className="text-sm font-extrabold text-[#1F1A17] leading-snug">{offer.title}</p>
+            <p className="text-[11px] font-bold text-[#3b4836]">Cafe Mocha · now</p>
+            <p className="text-sm font-extrabold text-[#0f1a0c] leading-snug">{offer.title}</p>
           </div>
         </div>
       </div>
-      <div className="rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] p-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-[#6F655C]">Within 24 hours (sample)</p>
+      <div className="rounded-2xl bg-[#eef7e7] border border-[#d7e3d0] p-4">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-[#3b4836]">Within 24 hours (sample)</p>
         <p className="mt-1 flex items-baseline gap-2">
           <span className="tabular-nums text-2xl font-black text-success">+₹{offer.rupees.toLocaleString("en-IN")}</span>
-          <span className="text-xs font-semibold text-[#554D47]">{offer.orders} orders traced to this offer</span>
+          <span className="text-xs font-semibold text-[#3b4836]">{offer.orders} orders traced to this offer</span>
         </p>
       </div>
     </div>

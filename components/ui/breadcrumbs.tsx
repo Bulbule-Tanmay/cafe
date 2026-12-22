@@ -30,7 +30,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <nav aria-label="Breadcrumb" className="py-2.5 text-xs text-[#6F655C]">
+      <nav aria-label="Breadcrumb" className="py-2.5 text-xs text-[#3b4836]">
         <ol className="flex items-center flex-wrap gap-1.5">
           {fullItems.map((item, index) => {
             const isLast = index === fullItems.length - 1;
@@ -41,7 +41,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                 )}
                 {isLast ? (
                   <span
-                    className="font-bold text-[#1F1A17]"
+                    className="font-bold text-[#0f1a0c]"
                     aria-current="page"
                   >
                     {item.name}
@@ -49,7 +49,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
                 ) : (
                   <Link
                     href={item.href}
-                    className="hover:text-[#B8402A] transition-colors inline-flex items-center gap-1"
+                    className="hover:text-[#167a00] transition-colors inline-flex items-center gap-1"
                   >
                     {index === 0 && <Home className="w-3.5 h-3.5" aria-hidden="true" />}
                     <span>{item.name}</span>

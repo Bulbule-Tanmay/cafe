@@ -22,7 +22,7 @@ export default async function AdminMarketingPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted">Total Push Subscribers</span>
-            <div className="w-8 h-8 rounded-[6px] bg-[#F4EDE2] text-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-[6px] bg-[#eef7e7] text-primary flex items-center justify-center">
               <Bell className="w-4 h-4" />
             </div>
           </div>

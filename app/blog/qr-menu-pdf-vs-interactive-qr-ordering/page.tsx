@@ -57,7 +57,7 @@ export default function PdfVsInteractiveQrArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function PdfVsInteractiveQrArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function PdfVsInteractiveQrArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Diner Experience &amp; Revenue
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Why PDF QR Menus Hurt Café Sales (And Why Interactive QR Wins)
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function PdfVsInteractiveQrArticle() {
             <span>6 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Serving a Google Drive or cloud storage PDF menu via table QR codes damages the guest dining journey through heavy file downloads (often 8MB+), awkward horizontal zooming, and zero real-time inventory synchronization. High-performing modern cafés replace static PDFs with lightning-fast interactive web menus, giving every guest an easy chance to <strong>add extras and raise the average ticket size</strong> via automated modifier prompts (milks, syrups, sides) while freeing floor staff from manual order entry.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               What is the problem with PDF QR code menus in restaurants?
             </h2>
             <p>
@@ -147,7 +147,7 @@ export default function PdfVsInteractiveQrArticle() {
                   <FileX className="w-4 h-4" />
                   <span>The Static PDF Menu Trap</span>
                 </div>
-                <ul className="text-xs text-[#6F655C] space-y-1.5 list-disc pl-4">
+                <ul className="text-xs text-[#3b4836] space-y-1.5 list-disc pl-4">
                   <li>8MB–15MB download size causes drop-offs</li>
                   <li>Awkward pinch-to-zoom on 6-inch screens</li>
                   <li>Out-of-stock items remain visible</li>
@@ -173,7 +173,7 @@ export default function PdfVsInteractiveQrArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               How does interactive ordering lift average check sizes by 18%?
             </h2>
             <p>
@@ -185,31 +185,31 @@ export default function PdfVsInteractiveQrArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Eliminating order transcription errors between front-of-house and kitchen
             </h2>
             <p>
               When floor staff jot down table orders on paper pads, handwriting ambiguities and auditory misunderstandings run rampant. Notes like &quot;no onion&quot; or &quot;extra spicy&quot; can easily be overlooked when hand-typing into a legacy counter POS.
             </p>
             <p>
-              With Cryemic&apos;s <Link href="/features/qr-ordering" className="text-[#B8402A] underline font-medium">table QR ordering</Link>, the customer selects their own dishes, specifies kitchen notes directly, and submits the ticket straight to the <Link href="/features/kds" className="text-[#B8402A] underline font-medium">Kitchen Display System (KDS)</Link>. Chefs receive clean, unambiguous instructions categorized by table number, drastically reducing food waste from re-fires and customer disputes.
+              With Cryemic&apos;s <Link href="/features/qr-ordering" className="text-[#167a00] underline font-medium">table QR ordering</Link>, the customer selects their own dishes, specifies kitchen notes directly, and submits the ticket straight to the <Link href="/features/kds" className="text-[#167a00] underline font-medium">Kitchen Display System (KDS)</Link>. Chefs receive clean, unambiguous instructions categorized by table number, drastically reducing food waste from re-fires and customer disputes.
             </p>
           </section>
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -218,7 +218,7 @@ export default function PdfVsInteractiveQrArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Upgrade Your Café from Clunky PDFs to Interactive QR
           </h3>
@@ -227,7 +227,7 @@ export default function PdfVsInteractiveQrArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

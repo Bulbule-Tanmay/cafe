@@ -131,7 +131,7 @@ export function SignupForm() {
         />
       </div>
 
-      <div className="p-3 rounded-[8px] bg-[#FAF7F2] border border-line text-[11px] text-muted space-y-1">
+      <div className="p-3 rounded-[8px] bg-[#eef7e7] border border-line text-[11px] text-muted space-y-1">
         <p className="font-semibold text-ink flex items-center gap-1.5">
           <Store className="w-3.5 h-3.5 text-primary" />
           Starter Plan Activation

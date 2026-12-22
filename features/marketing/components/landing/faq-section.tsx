@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Plus, Search, Mail, Phone, HelpCircle } from "lucide-react";
-import { APP_CONFIG } from "@/lib/config";
+import { Plus, Search, HelpCircle } from "lucide-react";
 import { FAQ_CATEGORIES, HOME_FAQS, type FaqCategory } from "./data";
 import { cn } from "@/lib/utils";
 
@@ -22,36 +21,38 @@ export function FaqSection() {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="py-20 sm:py-28 bg-[#FAF7F2] border-t border-[#E7DFD3]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
+    <section
+      id="faq"
+      aria-labelledby="faq-heading"
+      className="py-20 sm:py-28 bg-white"
+    >
+      <div className="mp-container space-y-10">
+        <div className="text-center max-w-3xl mx-auto space-y-4">
+          <p className="mp-eyebrow">FAQ</p>
           <h2
             id="faq-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A17] text-balance"
+            className="mp-display text-[clamp(2rem,4.8vw,3.8rem)] text-balance"
           >
-            Frequently asked questions
+            Straight answers for <em>café owners.</em>
           </h2>
-          <p className="text-base sm:text-lg text-[#554D47] leading-relaxed">
-            Transparent, factual answers for Indian café and restaurant operators. Filter by topic or search directly.
+          <p className="text-[15px] sm:text-[17px] text-ink-soft leading-[1.55]">
+            Filter by topic or search directly for GST, UPI, KDS, Web Push, or DPDP Act 2023.
           </p>
         </div>
 
-        {/* Search Bar & Category Tabs */}
         <div className="max-w-3xl mx-auto space-y-4">
-          {/* Search Input */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#6F655C]" />
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft" />
             <input
               type="text"
-              placeholder="Search questions (e.g. iPhone push, 50/50 GST, KDS chimes, UPI, DPDP)..."
+              placeholder="Search questions (e.g. iPhone push, 50/50 GST, KDS, UPI)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-[#E7DFD3] text-sm text-[#1F1A17] placeholder:text-[#6F655C]/70 shadow-sm focus:outline-none focus:border-primary"
+              className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-[#0f1a0c29] text-sm text-ink placeholder:text-ink-soft/70 focus:outline-none focus:border-brand-deep"
             />
           </div>
 
-          {/* Category Tabs */}
-          <div className="w-full overflow-x-auto lp-hide-scroll -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
+          <div className="w-full overflow-x-auto lp-hide-scroll pb-1">
             <div className="flex w-max min-w-full justify-start sm:justify-center sm:flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -59,11 +60,11 @@ export function FaqSection() {
                 className={cn(
                   "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer",
                   selectedCategory === "all"
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
+                    ? "bg-ink text-white border-ink"
+                    : "bg-white text-ink-soft border-rule hover:border-brand-deep hover:text-ink"
                 )}
               >
-                All Topics ({HOME_FAQS.length})
+                All ({HOME_FAQS.length})
               </button>
               {FAQ_CATEGORIES.map((cat) => {
                 const count = HOME_FAQS.filter((f) => f.category === cat.id).length;
@@ -76,14 +77,12 @@ export function FaqSection() {
                     className={cn(
                       "shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer flex items-center gap-1.5",
                       isActive
-                        ? "bg-primary text-white border-primary shadow-sm"
-                        : "bg-white text-[#554D47] border-[#E7DFD3] hover:border-primary/40"
+                        ? "bg-brand text-ink border-brand-text"
+                        : "bg-white text-ink-soft border-rule hover:border-brand-deep hover:text-ink"
                     )}
                   >
                     <span>{cat.label}</span>
-                    <span className={cn("text-[10px] px-1.5 py-0.2 rounded-full", isActive ? "bg-white/20 text-white" : "bg-[#FAF7F2] text-[#6F655C]")}>
-                      {count}
-                    </span>
+                    <span className="text-[10px] opacity-75 tabular-nums">{count}</span>
                   </button>
                 );
               })}
@@ -91,59 +90,38 @@ export function FaqSection() {
           </div>
         </div>
 
-        {/* FAQ Accordion List */}
         <div className="max-w-4xl mx-auto space-y-3">
           {filteredFaqs.map((faq, idx) => (
             <details
               key={faq.question}
-              className="lp-faq group rounded-2xl border border-[#E7DFD3] bg-white transition-all shadow-sm"
+              className="lp-faq group rounded-[20px] border border-rule bg-white transition-all"
               {...(idx === 0 && searchQuery === "" ? { open: true } : {})}
             >
               <summary className="flex items-center justify-between gap-4 p-5 sm:p-6 cursor-pointer list-none">
-                <h3 className="text-sm sm:text-base font-bold text-[#1F1A17] leading-snug">
+                <h3 className="text-sm sm:text-base font-bold text-ink leading-snug">
                   {faq.question}
                 </h3>
-                <span className="lp-faq-icon w-8 h-8 shrink-0 rounded-full bg-[#FAF7F2] text-primary flex items-center justify-center">
+                <span className="lp-faq-icon w-8 h-8 shrink-0 rounded-full bg-wash text-brand-deep flex items-center justify-center">
                   <Plus className="w-4 h-4 transition-transform group-open:rotate-45" />
                 </span>
               </summary>
-              <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-[#554D47] leading-relaxed border-t border-[#E7DFD3]/50 pt-3">
+              <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-ink-soft leading-relaxed border-t border-rule pt-3">
                 {faq.answer}
               </div>
             </details>
           ))}
 
           {filteredFaqs.length === 0 && (
-            <div className="text-center py-12 rounded-2xl bg-white border border-[#E7DFD3] p-8 space-y-2">
-              <HelpCircle className="w-8 h-8 text-[#6F655C] mx-auto" />
-              <p className="font-bold text-[#1F1A17]">No questions found matching &ldquo;{searchQuery}&rdquo;</p>
-              <p className="text-xs text-[#6F655C]">Try a different keyword or contact the founder directly.</p>
+            <div className="text-center py-12 rounded-[20px] bg-wash/40 border border-rule p-8 space-y-2">
+              <HelpCircle className="w-8 h-8 text-ink-soft mx-auto" />
+              <p className="font-bold text-ink">
+                No questions found matching “{searchQuery}”
+              </p>
+              <p className="text-xs text-ink-soft">
+                Try another keyword or reach us directly below.
+              </p>
             </div>
           )}
-        </div>
-
-        {/* Direct Contact Card */}
-        <div className="max-w-md mx-auto rounded-2xl bg-white border border-[#E7DFD3] p-5 text-center space-y-3 shadow-sm">
-          <p className="font-display font-extrabold text-base text-[#1F1A17]">
-            Have a question specific to your café?
-          </p>
-          <p className="text-xs text-[#554D47]">
-            Talk directly to {APP_CONFIG.founder.name}. We help cafés set up live table QR menus and GST invoicing daily.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-bold">
-            <a
-              href={`mailto:${APP_CONFIG.supportEmail}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF7F2] border border-[#E7DFD3] text-[#1F1A17] hover:border-primary/50"
-            >
-              <Mail className="w-3.5 h-3.5 text-primary" /> {APP_CONFIG.supportEmail}
-            </a>
-            <a
-              href={`tel:${APP_CONFIG.supportPhoneHref}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#FAF7F2] border border-[#E7DFD3] text-[#1F1A17] hover:border-primary/50"
-            >
-              <Phone className="w-3.5 h-3.5 text-primary" /> {APP_CONFIG.supportPhone}
-            </a>
-          </div>
         </div>
       </div>
     </section>

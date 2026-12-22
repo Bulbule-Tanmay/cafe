@@ -431,16 +431,16 @@ export function BillingView({
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] flex items-center justify-center text-[#B8402A]">
+          <div className="w-10 h-10 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] flex items-center justify-center text-[#167a00]">
             <Receipt className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-[#1F1A17] font-display">
+            <h1 className="text-lg font-bold text-[#0f1a0c] font-display">
               Billing & Settlement
             </h1>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Indian GST tax invoice billing, UPI QR generation, and receipt printing.
             </p>
           </div>
@@ -451,8 +451,8 @@ export function BillingView({
             onClick={() => setActiveTab("active")}
             className={`flex-1 sm:flex-none justify-center whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
               activeTab === "active"
-                ? "bg-[#B8402A] text-white border-[#B8402A] shadow-xs"
-                : "bg-white text-[#6F655C] border-[#E7DFD3] hover:bg-[#FAF7F2]"
+                ? "bg-[#167a00] text-white border-[#167a00] shadow-xs"
+                : "bg-white text-[#3b4836] border-[#d7e3d0] hover:bg-[#eef7e7]"
             }`}
           >
             Unbilled ({activeOrders.length})
@@ -461,8 +461,8 @@ export function BillingView({
             onClick={() => setActiveTab("history")}
             className={`flex-1 sm:flex-none justify-center whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
               activeTab === "history"
-                ? "bg-[#B8402A] text-white border-[#B8402A] shadow-xs"
-                : "bg-white text-[#6F655C] border-[#E7DFD3] hover:bg-[#FAF7F2]"
+                ? "bg-[#167a00] text-white border-[#167a00] shadow-xs"
+                : "bg-white text-[#3b4836] border-[#d7e3d0] hover:bg-[#eef7e7]"
             }`}
           >
             <History className="w-3.5 h-3.5 shrink-0" />
@@ -475,17 +475,17 @@ export function BillingView({
         /* TWO-PANE BILLING TERMINAL */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
           {/* LEFT PANE: ACTIVE UNBILLED ORDERS (5 cols) */}
-          <div className={`lg:col-span-5 bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-4 ${mobilePane === "bill" ? "hidden lg:block" : "block"}`}>
+          <div className={`lg:col-span-5 bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs space-y-4 ${mobilePane === "bill" ? "hidden lg:block" : "block"}`}>
             {/* Search & Filter */}
             <div className="space-y-2">
               <div className="relative">
-                <Search className="w-4 h-4 text-[#6F655C] absolute left-3 top-2.5" />
+                <Search className="w-4 h-4 text-[#3b4836] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={activeSearch}
                   onChange={(e) => setActiveSearch(e.target.value)}
                   placeholder="Search table or order #..."
-                  className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                  className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
                 />
               </div>
 
@@ -496,8 +496,8 @@ export function BillingView({
                     onClick={() => setTypeFilter(filter)}
                     className={`px-2.5 py-1 rounded-lg font-bold capitalize transition ${
                       typeFilter === filter
-                        ? "bg-[#1F1A17] text-white"
-                        : "bg-[#FAF7F2] text-[#6F655C] hover:bg-slate-100"
+                        ? "bg-[#0f1a0c] text-white"
+                        : "bg-[#eef7e7] text-[#3b4836] hover:bg-slate-100"
                     }`}
                   >
                     {filter}
@@ -509,8 +509,8 @@ export function BillingView({
             {/* Orders List */}
             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
               {filteredActiveOrders.length === 0 ? (
-                <div className="text-center py-12 text-[#6F655C] text-xs space-y-2">
-                  <UtensilsCrossed className="w-8 h-8 mx-auto text-[#6F655C]/40" />
+                <div className="text-center py-12 text-[#3b4836] text-xs space-y-2">
+                  <UtensilsCrossed className="w-8 h-8 mx-auto text-[#3b4836]/40" />
                   <p>No active unbilled orders waiting.</p>
                 </div>
               ) : (
@@ -528,16 +528,16 @@ export function BillingView({
                       }}
                       className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${
                         isSelected
-                          ? "bg-[#FAF7F2] border-[#B8402A] ring-2 ring-[#B8402A]/20 shadow-xs"
-                          : "bg-white border-[#E7DFD3] hover:border-slate-300"
+                          ? "bg-[#eef7e7] border-[#167a00] ring-2 ring-[#167a00]/20 shadow-xs"
+                          : "bg-white border-[#d7e3d0] hover:border-slate-300"
                       }`}
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-[#1F1A17] font-display">
+                          <span className="text-xs font-black text-[#0f1a0c] font-display">
                             {order.table_label}
                           </span>
-                          <span className="text-[10px] font-bold text-[#6F655C]">
+                          <span className="text-[10px] font-bold text-[#3b4836]">
                             #{order.order_no}
                           </span>
                           <span
@@ -550,17 +550,17 @@ export function BillingView({
                             {order.source}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#6F655C] mt-0.5">
+                        <p className="text-[11px] text-[#3b4836] mt-0.5">
                           {order.items.length} item{order.items.length !== 1 ? "s" : ""}
                           {order.customer_name ? ` • ${order.customer_name}` : ""}
                         </p>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs font-extrabold text-[#1F1A17] block">
+                        <span className="text-xs font-extrabold text-[#0f1a0c] block">
                           {formatINR(order.grand_total)}
                         </span>
-                        <span className="text-[10px] text-[#6F655C] font-semibold">
+                        <span className="text-[10px] text-[#3b4836] font-semibold">
                           {new Date(order.created_at).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -575,12 +575,12 @@ export function BillingView({
           </div>
 
           {/* RIGHT PANE: BILLING TERMINAL & SETTLEMENT (7 cols) */}
-          <div className={`lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[#E7DFD3] shadow-xs space-y-4 sm:space-y-5 ${mobilePane === "list" ? "hidden lg:block" : "block"}`}>
+          <div className={`lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-[#d7e3d0] shadow-xs space-y-4 sm:space-y-5 ${mobilePane === "list" ? "hidden lg:block" : "block"}`}>
             {/* Mobile Back Button */}
             <button
               type="button"
               onClick={() => setMobilePane("list")}
-              className="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#6F655C] hover:text-[#1F1A17] pb-2 border-b border-[#E7DFD3] w-full"
+              className="lg:hidden inline-flex items-center gap-1.5 text-xs font-bold text-[#3b4836] hover:text-[#0f1a0c] pb-2 border-b border-[#d7e3d0] w-full"
             >
               <span>← Back to Unbilled Orders ({activeOrders.length})</span>
             </button>
@@ -588,19 +588,19 @@ export function BillingView({
             {currentOrder && billBreakdown ? (
               <>
                 {/* Order Header */}
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E7DFD3] pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#d7e3d0] pb-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <h2 className="text-base font-black text-[#1F1A17] font-display">
+                      <h2 className="text-base font-black text-[#0f1a0c] font-display">
                         Bill for {currentOrder.table_label}
                       </h2>
-                      <span className="text-xs font-bold text-[#6F655C]">
+                      <span className="text-xs font-bold text-[#3b4836]">
                         (Order #{currentOrder.order_no})
                       </span>
                     </div>
                     {currentOrder.customer_name && (
-                      <p className="text-xs text-[#6F655C] mt-0.5">
-                        Guest: <strong className="text-[#1F1A17]">{currentOrder.customer_name}</strong>
+                      <p className="text-xs text-[#3b4836] mt-0.5">
+                        Guest: <strong className="text-[#0f1a0c]">{currentOrder.customer_name}</strong>
                         {currentOrder.customer_phone ? ` (${currentOrder.customer_phone})` : ""}
                       </p>
                     )}
@@ -613,27 +613,27 @@ export function BillingView({
                 </div>
 
                 {/* Items Summary Table */}
-                <div className="space-y-2 border border-[#E7DFD3] rounded-xl p-3 bg-[#FAF7F2]/40">
-                  <div className="flex justify-between text-[11px] font-bold text-[#6F655C] uppercase border-b border-[#E7DFD3] pb-1.5">
+                <div className="space-y-2 border border-[#d7e3d0] rounded-xl p-3 bg-[#eef7e7]/40">
+                  <div className="flex justify-between text-[11px] font-bold text-[#3b4836] uppercase border-b border-[#d7e3d0] pb-1.5">
                     <span>Item</span>
                     <span>Amount</span>
                   </div>
 
-                  <div className="space-y-1.5 max-h-48 overflow-y-auto divide-y divide-[#E7DFD3]/60 pr-1">
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto divide-y divide-[#d7e3d0]/60 pr-1">
                     {currentOrder.items.map((item, idx) => (
                       <div key={item.id || idx} className="pt-1.5 flex justify-between text-xs">
                         <div>
-                          <span className="font-semibold text-[#1F1A17]">
-                            <strong className="text-[#B8402A] mr-1.5">{item.qty}×</strong>
+                          <span className="font-semibold text-[#0f1a0c]">
+                            <strong className="text-[#167a00] mr-1.5">{item.qty}×</strong>
                             {item.name_snapshot}
                           </span>
                           {item.modifiers_snapshot && item.modifiers_snapshot.length > 0 && (
-                            <p className="text-[10px] text-[#6F655C] pl-5">
+                            <p className="text-[10px] text-[#3b4836] pl-5">
                               {item.modifiers_snapshot.map((m) => m.name).join(", ")}
                             </p>
                           )}
                         </div>
-                        <span className="font-bold text-[#1F1A17] tabular-nums">
+                        <span className="font-bold text-[#0f1a0c] tabular-nums">
                           {formatINR(
                             (item.price_snapshot +
                               item.modifiers_snapshot.reduce(
@@ -649,10 +649,10 @@ export function BillingView({
                 </div>
 
                 {/* Discounts & Adjustments */}
-                <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3] space-y-3">
+                <div className="bg-[#eef7e7] rounded-xl p-3.5 border border-[#d7e3d0] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#1F1A17] flex items-center gap-1.5">
-                      <Percent className="w-3.5 h-3.5 text-[#B8402A]" />
+                    <span className="text-xs font-bold text-[#0f1a0c] flex items-center gap-1.5">
+                      <Percent className="w-3.5 h-3.5 text-[#167a00]" />
                       Discount / Offer
                     </span>
                     <div className="flex items-center gap-1 text-[11px]">
@@ -663,8 +663,8 @@ export function BillingView({
                         }}
                         className={`px-2 py-0.5 rounded font-bold transition ${
                           discountType === "none"
-                            ? "bg-[#1F1A17] text-white"
-                            : "bg-white text-[#6F655C] border border-[#E7DFD3]"
+                            ? "bg-[#0f1a0c] text-white"
+                            : "bg-white text-[#3b4836] border border-[#d7e3d0]"
                         }`}
                       >
                         None
@@ -673,8 +673,8 @@ export function BillingView({
                         onClick={() => setDiscountType("percentage")}
                         className={`px-2 py-0.5 rounded font-bold transition ${
                           discountType === "percentage"
-                            ? "bg-[#1F1A17] text-white"
-                            : "bg-white text-[#6F655C] border border-[#E7DFD3]"
+                            ? "bg-[#0f1a0c] text-white"
+                            : "bg-white text-[#3b4836] border border-[#d7e3d0]"
                         }`}
                       >
                         %
@@ -683,8 +683,8 @@ export function BillingView({
                         onClick={() => setDiscountType("flat")}
                         className={`px-2 py-0.5 rounded font-bold transition ${
                           discountType === "flat"
-                            ? "bg-[#1F1A17] text-white"
-                            : "bg-white text-[#6F655C] border border-[#E7DFD3]"
+                            ? "bg-[#0f1a0c] text-white"
+                            : "bg-white text-[#3b4836] border border-[#d7e3d0]"
                         }`}
                       >
                         ₹ Flat
@@ -701,9 +701,9 @@ export function BillingView({
                         value={discountValue || ""}
                         onChange={(e) => setDiscountValue(Number(e.target.value) || 0)}
                         placeholder={discountType === "percentage" ? "e.g. 10%" : "e.g. ₹50"}
-                        className="w-32 text-xs px-3 py-1.5 rounded-lg border border-[#E7DFD3] bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                        className="w-32 text-xs px-3 py-1.5 rounded-lg border border-[#d7e3d0] bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
                       />
-                      <span className="text-xs text-[#6F655C]">
+                      <span className="text-xs text-[#3b4836]">
                         {discountType === "percentage" ? "% of subtotal" : "₹ flat deduction"}
                       </span>
                     </div>
@@ -711,14 +711,14 @@ export function BillingView({
                 </div>
 
                 {/* Diner Phone & Loyalty Rewards */}
-                <div className="bg-[#FAF7F2] rounded-xl p-3.5 border border-[#E7DFD3] space-y-2.5">
+                <div className="bg-[#eef7e7] rounded-xl p-3.5 border border-[#d7e3d0] space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#1F1A17] flex items-center gap-1.5">
-                      <Wallet className="w-3.5 h-3.5 text-[#B8402A]" />
+                    <span className="text-xs font-bold text-[#0f1a0c] flex items-center gap-1.5">
+                      <Wallet className="w-3.5 h-3.5 text-[#167a00]" />
                       Diner Mobile &amp; Rewards
                     </span>
                     {isLoadingWallet && (
-                      <span className="text-[10px] text-[#6F655C] animate-pulse">Checking balance...</span>
+                      <span className="text-[10px] text-[#3b4836] animate-pulse">Checking balance...</span>
                     )}
                   </div>
 
@@ -735,12 +735,12 @@ export function BillingView({
                       }}
                       onBlur={() => handleLookupWallet(customerPhone)}
                       placeholder="10-digit mobile number..."
-                      className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-[#E7DFD3] bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                      className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-[#d7e3d0] bg-white font-mono focus:outline-none focus:ring-2 focus:ring-[#167a00]"
                     />
                     <button
                       type="button"
                       onClick={() => handleLookupWallet(customerPhone)}
-                      className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white border border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50 transition"
+                      className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white border border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50 transition"
                     >
                       Check
                     </button>
@@ -785,10 +785,10 @@ export function BillingView({
                 </div>
 
                 {/* Authoritative Tax & Grand Total Breakdown */}
-                <div className="space-y-1.5 text-xs text-[#6F655C] border-t border-[#E7DFD3] pt-3">
+                <div className="space-y-1.5 text-xs text-[#3b4836] border-t border-[#d7e3d0] pt-3">
                   <div className="flex justify-between">
                     <span>Items Subtotal</span>
-                    <span className="font-semibold text-[#1F1A17] tabular-nums">
+                    <span className="font-semibold text-[#0f1a0c] tabular-nums">
                       {formatINR(billBreakdown.itemsSubtotal)}
                     </span>
                   </div>
@@ -825,20 +825,20 @@ export function BillingView({
                     </div>
                   )}
 
-                  <div className="flex justify-between items-baseline pt-2 border-t border-[#E7DFD3] font-bold text-[#1F1A17]">
+                  <div className="flex justify-between items-baseline pt-2 border-t border-[#d7e3d0] font-bold text-[#0f1a0c]">
                     <span className="text-sm">GRAND TOTAL</span>
-                    <span className="text-xl font-black text-[#B8402A] font-display tabular-nums">
+                    <span className="text-xl font-black text-[#167a00] font-display tabular-nums">
                       {formatINR(billBreakdown.grandTotal)}
                     </span>
                   </div>
 
                   {walletRedeemAmount > 0 && (
-                    <div className="pt-1.5 border-t border-dashed border-[#E7DFD3] space-y-1">
+                    <div className="pt-1.5 border-t border-dashed border-[#d7e3d0] space-y-1">
                       <div className="flex justify-between text-amber-700 font-bold">
                         <span>Rewards Redeemed</span>
                         <span className="tabular-nums">-{formatINR(walletRedeemAmount)}</span>
                       </div>
-                      <div className="flex justify-between items-baseline font-bold text-[#1F1A17]">
+                      <div className="flex justify-between items-baseline font-bold text-[#0f1a0c]">
                         <span className="text-xs uppercase tracking-wider">Net Amount Due</span>
                         <span className="text-lg font-black text-emerald-700 font-display tabular-nums">
                           {formatINR(netBillDue)}
@@ -849,8 +849,8 @@ export function BillingView({
                 </div>
 
                 {/* Payment Mode Selector */}
-                <div className="space-y-3 pt-2 border-t border-[#E7DFD3]">
-                  <label className="text-xs font-bold text-[#1F1A17] block">
+                <div className="space-y-3 pt-2 border-t border-[#d7e3d0]">
+                  <label className="text-xs font-bold text-[#0f1a0c] block">
                     Payment Method {netBillDue === 0 ? "(Fully Paid by Rewards)" : ""}
                   </label>
 
@@ -871,7 +871,7 @@ export function BillingView({
                           className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "upi"
                               ? "bg-purple-50 border-purple-400 text-purple-900 ring-2 ring-purple-200"
-                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                              : "bg-white border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50"
                           }`}
                         >
                           <QrCode className="w-4 h-4 text-purple-700 shrink-0" />
@@ -885,7 +885,7 @@ export function BillingView({
                           className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "cash"
                               ? "bg-emerald-50 border-emerald-400 text-emerald-900 ring-2 ring-emerald-200"
-                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                              : "bg-white border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50"
                           }`}
                         >
                           <Banknote className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -899,7 +899,7 @@ export function BillingView({
                           className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold transition ${
                             paymentMode === "split"
                               ? "bg-blue-50 border-blue-400 text-blue-900 ring-2 ring-blue-200"
-                              : "bg-white border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                              : "bg-white border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50"
                           }`}
                         >
                           <CreditCard className="w-4 h-4 text-blue-700 shrink-0" />
@@ -910,10 +910,10 @@ export function BillingView({
 
                       {/* Split Inputs */}
                       {paymentMode === "split" && (
-                        <div className="bg-[#FAF7F2] p-3 rounded-xl border border-[#E7DFD3] space-y-2">
+                        <div className="bg-[#eef7e7] p-3 rounded-xl border border-[#d7e3d0] space-y-2">
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
+                              <label className="text-[11px] font-semibold text-[#3b4836] block mb-1">
                                 Cash Portion (₹)
                               </label>
                               <input
@@ -925,12 +925,12 @@ export function BillingView({
                                   setSplitCashAmount(val);
                                   setSplitUpiAmount(Math.max(netBillDue - val, 0));
                                 }}
-                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
+                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#d7e3d0] bg-white font-bold"
                               />
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-semibold text-[#6F655C] block mb-1">
+                              <label className="text-[11px] font-semibold text-[#3b4836] block mb-1">
                                 UPI Portion (₹)
                               </label>
                               <input
@@ -942,12 +942,12 @@ export function BillingView({
                                   setSplitUpiAmount(val);
                                   setSplitCashAmount(Math.max(netBillDue - val, 0));
                                 }}
-                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold"
+                                className="w-full text-xs px-3 py-2 rounded-lg border border-[#d7e3d0] bg-white font-bold"
                               />
                             </div>
                           </div>
 
-                          <div className="flex justify-between text-[11px] font-bold text-[#6F655C] pt-1">
+                          <div className="flex justify-between text-[11px] font-bold text-[#3b4836] pt-1">
                             <span>Total Allocated: ₹{splitCashAmount + splitUpiAmount}</span>
                             <span
                               className={
@@ -986,9 +986,9 @@ export function BillingView({
                         ].filter((n, idx, arr) => n >= activeCashDue && arr.indexOf(n) === idx);
 
                         return (
-                          <div className="bg-[#FAF7F2] p-3.5 rounded-xl border border-[#E7DFD3] space-y-3">
+                          <div className="bg-[#eef7e7] p-3.5 rounded-xl border border-[#d7e3d0] space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <label className="text-[11px] font-bold text-[#1F1A17] flex items-center gap-1.5">
+                              <label className="text-[11px] font-bold text-[#0f1a0c] flex items-center gap-1.5">
                                 <Banknote className="w-3.5 h-3.5 text-emerald-700" />
                                 Cash Tendered
                               </label>
@@ -998,7 +998,7 @@ export function BillingView({
                                     key={note}
                                     type="button"
                                     onClick={() => setCashReceived(note)}
-                                    className="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50 transition"
+                                    className="px-2 py-0.5 rounded text-[10px] font-bold bg-white border border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50 transition"
                                   >
                                     ₹{note}
                                   </button>
@@ -1012,12 +1012,12 @@ export function BillingView({
                               value={cashReceived}
                               onChange={(e) => setCashReceived(e.target.value)}
                               placeholder={`Enter cash handed (₹${activeCashDue})...`}
-                              className="w-full text-xs px-3 py-2 rounded-lg border border-[#E7DFD3] bg-white font-bold font-mono focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                              className="w-full text-xs px-3 py-2 rounded-lg border border-[#d7e3d0] bg-white font-bold font-mono focus:outline-none focus:ring-2 focus:ring-[#167a00]"
                             />
 
                             {recNum > activeCashDue && (
-                              <div className="space-y-2 pt-1 border-t border-[#E7DFD3]">
-                                <div className="flex justify-between text-xs font-semibold text-[#1F1A17]">
+                              <div className="space-y-2 pt-1 border-t border-[#d7e3d0]">
+                                <div className="flex justify-between text-xs font-semibold text-[#0f1a0c]">
                                   <span>Gross Change:</span>
                                   <span className="font-mono font-bold">{formatINR(diff)}</span>
                                 </div>
@@ -1029,7 +1029,7 @@ export function BillingView({
                                         type="checkbox"
                                         checked={applyRoundupReward}
                                         onChange={(e) => setApplyRoundupReward(e.target.checked)}
-                                        className="mt-0.5 rounded border-amber-300 text-[#B8402A] focus:ring-[#B8402A]"
+                                        className="mt-0.5 rounded border-amber-300 text-[#167a00] focus:ring-[#167a00]"
                                       />
                                       <div className="text-xs">
                                         <span className="font-bold text-amber-900 block">
@@ -1049,7 +1049,7 @@ export function BillingView({
                                   </div>
                                 )}
 
-                                <div className="flex justify-between items-baseline pt-1 text-xs font-bold text-[#1F1A17]">
+                                <div className="flex justify-between items-baseline pt-1 text-xs font-bold text-[#0f1a0c]">
                                   <span>Cash Change to Return:</span>
                                   <span className="text-sm font-black text-emerald-700 font-mono">
                                     {formatINR(changeBack)}
@@ -1069,7 +1069,7 @@ export function BillingView({
                             value={upiReference}
                             onChange={(e) => setUpiReference(e.target.value)}
                             placeholder="Optional UPI Reference / UTR Number..."
-                            className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                            className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                           />
                         </div>
                       )}
@@ -1091,7 +1091,7 @@ export function BillingView({
                     <button
                       type="button"
                       onClick={() => setShowUpiModal(true)}
-                      className="w-full sm:w-auto justify-center px-4 py-3 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] hover:bg-slate-100 text-xs font-bold text-[#1F1A17] flex items-center gap-2 transition"
+                      className="w-full sm:w-auto justify-center px-4 py-3 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] hover:bg-slate-100 text-xs font-bold text-[#0f1a0c] flex items-center gap-2 transition"
                     >
                       <QrCode className="w-4 h-4 text-purple-700" />
                       <span>Show UPI QR</span>
@@ -1102,7 +1102,7 @@ export function BillingView({
                     type="button"
                     onClick={handleSettleBill}
                     disabled={isSettling}
-                    className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <Check className="w-4 h-4" />
                     <span>
@@ -1116,9 +1116,9 @@ export function BillingView({
                 </div>
               </>
             ) : (
-              <div className="text-center py-20 text-[#6F655C] space-y-2">
-                <Receipt className="w-10 h-10 mx-auto text-[#6F655C]/40" />
-                <p className="text-sm font-semibold text-[#1F1A17]">No Order Selected</p>
+              <div className="text-center py-20 text-[#3b4836] space-y-2">
+                <Receipt className="w-10 h-10 mx-auto text-[#3b4836]/40" />
+                <p className="text-sm font-semibold text-[#0f1a0c]">No Order Selected</p>
                 <p className="text-xs">
                   Select an active unbilled table from the left pane to generate and settle its bill.
                 </p>
@@ -1128,25 +1128,25 @@ export function BillingView({
         </div>
       ) : (
         /* SETTLED BILLS HISTORY TAB */
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#1F1A17] font-display">
+              <h2 className="text-base font-bold text-[#0f1a0c] font-display">
                 Settled Bills & Receipts
               </h2>
-              <p className="text-xs text-[#6F655C]">
+              <p className="text-xs text-[#3b4836]">
                 History of completed invoices with reprint capability.
               </p>
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#6F655C] absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-[#3b4836] absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
                 placeholder="Search bill # or table..."
-                className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none"
+                className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -1154,21 +1154,21 @@ export function BillingView({
           {/* Mobile Card List (no horizontal table scroll) */}
           <div className="md:hidden space-y-3">
             {filteredSettledBills.length === 0 ? (
-              <p className="py-10 text-center text-xs text-[#6F655C]">
+              <p className="py-10 text-center text-xs text-[#3b4836]">
                 No settled bills found.
               </p>
             ) : (
               filteredSettledBills.map((bill) => (
                 <div
                   key={bill.id}
-                  className="p-3.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2]/40 space-y-2.5"
+                  className="p-3.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7]/40 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-mono text-xs font-bold text-[#1F1A17] truncate">
+                      <p className="font-mono text-xs font-bold text-[#0f1a0c] truncate">
                         {bill.bill_number}
                       </p>
-                      <p className="text-[11px] font-semibold text-[#6F655C] mt-0.5">
+                      <p className="text-[11px] font-semibold text-[#3b4836] mt-0.5">
                         {bill.table_label} • Order #{bill.order_no} • {bill.items.length} item{bill.items.length !== 1 ? "s" : ""}
                       </p>
                       {Number(bill.roundup_credit || 0) > 0 && (
@@ -1177,12 +1177,12 @@ export function BillingView({
                         </span>
                       )}
                     </div>
-                    <span className="text-sm font-black text-[#1F1A17] tabular-nums shrink-0">
+                    <span className="text-sm font-black text-[#0f1a0c] tabular-nums shrink-0">
                       {formatINR(bill.grand_total)}
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E7DFD3]/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#d7e3d0]/80">
                     <div className="flex flex-wrap gap-1">
                       {bill.payments && bill.payments.length > 0 ? (
                         bill.payments.map((p, idx) => (
@@ -1208,9 +1208,9 @@ export function BillingView({
 
                     <button
                       onClick={() => handleReprint(bill)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E7DFD3] bg-white text-[11px] font-bold text-[#1F1A17] hover:bg-slate-50 transition"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#d7e3d0] bg-white text-[11px] font-bold text-[#0f1a0c] hover:bg-slate-50 transition"
                     >
-                      <Printer className="w-3.5 h-3.5 text-[#B8402A]" />
+                      <Printer className="w-3.5 h-3.5 text-[#167a00]" />
                       <span>Reprint</span>
                     </button>
                   </div>
@@ -1222,7 +1222,7 @@ export function BillingView({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">
+                <tr className="border-b border-[#d7e3d0] text-[#3b4836] font-semibold">
                   <th className="py-2.5 px-3">Bill Number</th>
                   <th className="py-2.5 px-3">Table / Source</th>
                   <th className="py-2.5 px-3">Items</th>
@@ -1231,17 +1231,17 @@ export function BillingView({
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E7DFD3]">
+              <tbody className="divide-y divide-[#d7e3d0]">
                 {filteredSettledBills.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-[#6F655C]">
+                    <td colSpan={6} className="py-12 text-center text-[#3b4836]">
                       No settled bills found.
                     </td>
                   </tr>
                 ) : (
                   filteredSettledBills.map((bill) => (
-                    <tr key={bill.id} className="hover:bg-[#FAF7F2]/50 transition">
-                      <td className="py-3 px-3 font-mono font-bold text-[#1F1A17]">
+                    <tr key={bill.id} className="hover:bg-[#eef7e7]/50 transition">
+                      <td className="py-3 px-3 font-mono font-bold text-[#0f1a0c]">
                         {bill.bill_number}
                         {Number(bill.roundup_credit || 0) > 0 && (
                           <span className="block text-[10px] text-amber-700 font-sans font-semibold">
@@ -1249,13 +1249,13 @@ export function BillingView({
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 font-semibold text-[#1F1A17]">
+                      <td className="py-3 px-3 font-semibold text-[#0f1a0c]">
                         {bill.table_label}
-                        <span className="text-[10px] text-[#6F655C] block">
+                        <span className="text-[10px] text-[#3b4836] block">
                           Order #{bill.order_no}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-[#6F655C]">
+                      <td className="py-3 px-3 text-[#3b4836]">
                         {bill.items.length} item{bill.items.length !== 1 ? "s" : ""}
                       </td>
                       <td className="py-3 px-3">
@@ -1282,15 +1282,15 @@ export function BillingView({
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-[#1F1A17] tabular-nums">
+                      <td className="py-3 px-3 text-right font-black text-[#0f1a0c] tabular-nums">
                         {formatINR(bill.grand_total)}
                       </td>
                       <td className="py-3 px-3 text-right">
                         <button
                           onClick={() => handleReprint(bill)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7DFD3] text-[11px] font-bold text-[#1F1A17] hover:bg-white transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#d7e3d0] text-[11px] font-bold text-[#0f1a0c] hover:bg-white transition"
                         >
-                          <Printer className="w-3.5 h-3.5 text-[#B8402A]" />
+                          <Printer className="w-3.5 h-3.5 text-[#167a00]" />
                           <span>Reprint</span>
                         </button>
                       </td>

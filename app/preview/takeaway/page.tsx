@@ -184,9 +184,9 @@ export default function PreviewTakeawayPage() {
   const [view, setView] = useState<"tracker" | "kds">("tracker");
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2]">
+    <div className="min-h-screen bg-[#eef7e7]">
       {/* Top Preview Switcher Bar */}
-      <div className="bg-[#1F1A17] text-white px-4 py-3 sticky top-0 z-50 flex items-center justify-between border-b border-white/10 shadow-md">
+      <div className="bg-[#0f1a0c] text-white px-4 py-3 sticky top-0 z-50 flex items-center justify-between border-b border-white/10 shadow-md">
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm tracking-wide">Takeaway Preview:</span>
           <span className="text-xs text-white/70 hidden sm:inline">

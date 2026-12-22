@@ -346,7 +346,7 @@ export function RestaurantDetailEditor({
           <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+                <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="px-5 py-3">Timestamp</th>
                     <th className="px-5 py-3">Action</th>
@@ -356,7 +356,7 @@ export function RestaurantDetailEditor({
                 </thead>
                 <tbody className="divide-y divide-line">
                   {timeline.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                    <tr key={item.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                       <td className="px-5 py-3 text-muted tabular-nums text-[11px]">
                         {new Date(item.created_at).toLocaleString("en-IN")}
                       </td>

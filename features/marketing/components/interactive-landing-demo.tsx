@@ -140,7 +140,7 @@ export function InteractiveLandingDemo() {
                   <span className="text-[10px] text-muted font-semibold">just now</span>
                 </div>
                 <p className="text-[13px] font-bold leading-snug break-words">{title || "Special Offer for You"}</p>
-                <p className="text-[12px] text-[#554D47] leading-snug mt-1 break-words">{message || "Tap to view today's special offer and order from your table."}</p>
+                <p className="text-[12px] text-[#3b4836] leading-snug mt-1 break-words">{message || "Tap to view today's special offer and order from your table."}</p>
                 <div className="mt-3 pt-2 border-t border-black/5 flex items-center justify-between text-[11px] text-primary font-bold">
                   <span>Tap to view offer</span><ArrowRight className="w-3.5 h-3.5" />
                 </div>

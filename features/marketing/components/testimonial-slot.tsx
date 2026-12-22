@@ -4,7 +4,7 @@ import { APP_CONFIG } from "@/lib/config";
 
 export function TestimonialSlot() {
   return (
-    <div className="relative w-full overflow-hidden rounded-[28px] border-2 border-dashed border-[#D5CABE] bg-white/60 p-8 sm:p-10 text-center">
+    <div className="relative w-full overflow-hidden rounded-[28px] border-2 border-dashed border-[#c2d4b8] bg-white/60 p-8 sm:p-10 text-center">
       <div className="mx-auto w-14 h-14 rounded-2xl bg-white border border-line flex items-center justify-center text-primary shadow-sm rotate-3">
         <Coffee className="w-6 h-6" />
       </div>

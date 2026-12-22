@@ -88,7 +88,7 @@ export function AuditLogView({ initialLogs, totalCount }: AuditLogViewProps) {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+              <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="px-5 py-3">Timestamp (IST)</th>
                   <th className="px-5 py-3">Action</th>
@@ -107,7 +107,7 @@ export function AuditLogView({ initialLogs, totalCount }: AuditLogViewProps) {
                   </tr>
                 ) : (
                   filtered.map((log) => (
-                    <tr key={log.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                    <tr key={log.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                       <td className="px-5 py-3 tabular-nums text-muted text-[11px]">
                         {new Date(log.created_at).toLocaleString("en-IN")}
                       </td>
@@ -157,7 +157,7 @@ export function AuditLogView({ initialLogs, totalCount }: AuditLogViewProps) {
       {selectedMeta && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-2xs animate-in fade-in">
           <div className="w-full max-w-lg bg-surface border border-line rounded-[12px] shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-4 border-b border-line flex items-center justify-between bg-[#FAF7F2]">
+            <div className="p-4 border-b border-line flex items-center justify-between bg-[#eef7e7]">
               <span className="text-xs font-bold text-ink">Audit Event Metadata</span>
               <button
                 type="button"

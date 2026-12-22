@@ -84,7 +84,7 @@ export function ModifierSheet({
           ))}
         </div>
 
-        <div className="p-4 border-t border-line bg-[#FAF7F2]">
+        <div className="p-4 border-t border-line bg-[#eef7e7]">
           <Button onClick={onAddCustomizedItem} className="w-full">
             Add to Cart
           </Button>

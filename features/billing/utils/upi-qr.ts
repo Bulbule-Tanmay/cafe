@@ -46,7 +46,7 @@ export async function generateUPIQRCodeDataUrl(
     margin: 2,
     width: options?.size || 320,
     color: {
-      dark: "#1F1A17",
+      dark: "#0f1a0c",
       light: "#FFFFFF",
     },
   });

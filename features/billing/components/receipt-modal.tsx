@@ -88,13 +88,13 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
       {/* On-Screen Container (hidden during browser print) */}
-      <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative print:p-0 print:border-none print:shadow-none print:max-w-none print:w-full">
+      <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative print:p-0 print:border-none print:shadow-none print:max-w-none print:w-full">
         {/* Modal Toolbar (hidden when printing) */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#E7DFD3] print:hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#d7e3d0] print:hidden">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-              <h3 className="text-sm font-bold text-[#1F1A17] font-display">
+              <h3 className="text-sm font-bold text-[#0f1a0c] font-display">
                 Bill Receipt Preview
               </h3>
             </div>
@@ -129,7 +129,7 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
 
             <button
               onClick={handlePrint}
-              className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+              className="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Print</span>
@@ -192,7 +192,7 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
         {/* Printable Thermal Receipt Canvas (80mm width standard) */}
         <div
           id="cryemic-printable-receipt"
-          className="bg-white text-black p-4 font-mono text-[11px] leading-tight select-text border border-[#E7DFD3] rounded-xl print:border-none print:p-0 print:m-0 print:w-[72mm] print:text-black mx-auto max-w-[300px]"
+          className="bg-white text-black p-4 font-mono text-[11px] leading-tight select-text border border-[#d7e3d0] rounded-xl print:border-none print:p-0 print:m-0 print:w-[72mm] print:text-black mx-auto max-w-[300px]"
         >
           {/* Header */}
           <div className="text-center space-y-0.5 pb-2">
@@ -404,20 +404,21 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
               Cryemic POS • Powered by Cloud SaaS • Computer Generated
             </p>
           </div>
+          <div className="mp-receipt-edge -mx-4 -mb-4 mt-3 print:hidden" aria-hidden="true" />
         </div>
 
         {/* Modal Bottom Buttons (hidden when printing) */}
         <div className="flex gap-2 print:hidden pt-2">
           <button
             onClick={handleWhatsAppClick}
-            className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-xs flex items-center justify-center gap-1.5"
+            className="flex-1 py-2.5 rounded-full bg-wash text-ink border border-[#2b9a0038] text-xs font-bold hover:bg-[#dff0d4] transition flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4 text-brand-deep" />
             <span>Send on WhatsApp</span>
           </button>
           <button
             onClick={handlePrint}
-            className="flex-1 py-2.5 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs flex items-center justify-center gap-1.5"
+            className="mp-cta-pill flex-1 py-2.5 text-xs"
           >
             <Printer className="w-4 h-4" />
             <span>Print Receipt</span>

@@ -333,29 +333,29 @@ export function PushOptInBanner({
       <div className="absolute inset-0" onClick={handleDismiss} />
 
       {/* Main Sheet Container */}
-      <div className="relative w-full sm:max-w-md bg-[#FAF7F2] text-[#1F1A17] rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[#E7DFD3] shadow-2xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-6 z-10 animate-in slide-in-from-bottom duration-300 max-h-[92vh] overflow-y-auto">
+      <div className="relative w-full sm:max-w-md bg-[#eef7e7] text-[#0f1a0c] rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[#d7e3d0] shadow-2xl p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-6 z-10 animate-in slide-in-from-bottom duration-300 max-h-[92vh] overflow-y-auto">
         {/* Mobile Pull Handle */}
         <div className="sm:hidden flex justify-center -mt-2 mb-3">
-          <div className="w-10 h-1 rounded-full bg-[#E7DFD3]" />
+          <div className="w-10 h-1 rounded-full bg-[#d7e3d0]" />
         </div>
 
         {/* Header with Close */}
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E7DFD3]/70">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#d7e3d0]/70">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#B8402A] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-[#167a00] text-white flex items-center justify-center shrink-0 shadow-sm">
               <Coffee className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-base font-bold text-[#1F1A17] leading-tight">
+              <h2 className="font-display text-base font-bold text-[#0f1a0c] leading-tight">
                 {restaurantName}
               </h2>
-              <p className="text-xs text-[#6F655C]">Powered by Cryemic App</p>
+              <p className="text-xs text-[#3b4836]">Powered by Cryemic App</p>
             </div>
           </div>
 
           <button
             onClick={handleDismiss}
-            className="text-[#6F655C] hover:text-[#1F1A17] p-1.5 -mr-1 -mt-1 rounded-full hover:bg-black/5 transition-colors cursor-pointer"
+            className="text-[#3b4836] hover:text-[#0f1a0c] p-1.5 -mr-1 -mt-1 rounded-full hover:bg-black/5 transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -369,8 +369,8 @@ export function PushOptInBanner({
             <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
               <Check className="w-6 h-6 stroke-[2.5]" />
             </div>
-            <h3 className="font-display text-lg font-bold text-[#1F1A17]">You&apos;re All Set!</h3>
-            <p className="text-xs text-[#6F655C] max-w-xs mx-auto">
+            <h3 className="font-display text-lg font-bold text-[#0f1a0c]">You&apos;re All Set!</h3>
+            <p className="text-xs text-[#3b4836] max-w-xs mx-auto">
               You will receive real-time order-ready chimes and secret treats from {restaurantName} directly on your phone.
             </p>
           </div>
@@ -380,13 +380,13 @@ export function PushOptInBanner({
             <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
               <BellOff className="w-6 h-6" />
             </div>
-            <h3 className="font-display text-base font-bold text-[#1F1A17]">Notifications Blocked</h3>
-            <p className="text-xs text-[#6F655C] max-w-xs mx-auto">
+            <h3 className="font-display text-base font-bold text-[#0f1a0c]">Notifications Blocked</h3>
+            <p className="text-xs text-[#3b4836] max-w-xs mx-auto">
               Notifications were blocked in your browser settings. To enable order alerts, tap the lock icon in your address bar and toggle notifications to Allow.
             </p>
             <button
               onClick={handleDismiss}
-              className="mt-2 px-4 py-2 bg-[#1F1A17] text-white text-xs font-semibold rounded-xl"
+              className="mt-2 px-4 py-2 bg-[#0f1a0c] text-white text-xs font-semibold rounded-xl"
             >
               Got It
             </button>
@@ -396,72 +396,72 @@ export function PushOptInBanner({
           <div className="space-y-4 pt-4">
             {/* Value Proposition Highlights */}
             <div className="space-y-2">
-              <div className="flex items-start gap-2.5 text-xs text-[#1F1A17]">
-                <div className="w-5 h-5 rounded-full bg-[#B8402A]/10 text-[#B8402A] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5 text-xs text-[#0f1a0c]">
+                <div className="w-5 h-5 rounded-full bg-[#167a00]/10 text-[#167a00] flex items-center justify-center shrink-0 mt-0.5">
                   <Bell className="w-3 h-3" />
                 </div>
                 <div>
                   <span className="font-bold">Instant Order-Ready Chimes:</span>
-                  <span className="text-[#6F655C] ml-1">Know the exact second your coffee or food is ready for pickup.</span>
+                  <span className="text-[#3b4836] ml-1">Know the exact second your coffee or food is ready for pickup.</span>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 text-xs text-[#1F1A17]">
-                <div className="w-5 h-5 rounded-full bg-[#E0A526]/20 text-[#B8402A] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="flex items-start gap-2.5 text-xs text-[#0f1a0c]">
+                <div className="w-5 h-5 rounded-full bg-[#E0A526]/20 text-[#167a00] flex items-center justify-center shrink-0 mt-0.5">
                   <Sparkles className="w-3 h-3" />
                 </div>
                 <div>
                   <span className="font-bold">Secret Regular Treats:</span>
-                  <span className="text-[#6F655C] ml-1">Receive rainy-day coffee deals, weekend bakery specials, and loyalty rewards.</span>
+                  <span className="text-[#3b4836] ml-1">Receive rainy-day coffee deals, weekend bakery specials, and loyalty rewards.</span>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 text-xs text-[#1F1A17]">
+              <div className="flex items-start gap-2.5 text-xs text-[#0f1a0c]">
                 <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldCheck className="w-3 h-3" />
                 </div>
                 <div>
                   <span className="font-bold">Zero WhatsApp Spam:</span>
-                  <span className="text-[#6F655C] ml-1">Private lock-screen alerts via browser standards. 1-click unsubscribe anytime.</span>
+                  <span className="text-[#3b4836] ml-1">Private lock-screen alerts via browser standards. 1-click unsubscribe anytime.</span>
                 </div>
               </div>
             </div>
 
             {/* STEP 1: INSTALL APP (Only shown if NOT already installed in standalone mode) */}
             {!isStandalone && (
-              <div className="p-3.5 bg-white border border-[#E7DFD3] rounded-2xl space-y-2.5">
+              <div className="p-3.5 bg-white border border-[#d7e3d0] rounded-2xl space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#B8402A] text-white text-[11px] font-bold flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-full bg-[#167a00] text-white text-[11px] font-bold flex items-center justify-center">
                       1
                     </span>
-                    <span className="text-xs font-bold text-[#1F1A17]">Install Cryemic Diner App</span>
+                    <span className="text-xs font-bold text-[#0f1a0c]">Install Cryemic Diner App</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-[#6F655C] bg-[#FAF7F2] px-2 py-0.5 rounded-md border border-[#E7DFD3]">
+                  <span className="text-[10px] font-semibold text-[#3b4836] bg-[#eef7e7] px-2 py-0.5 rounded-md border border-[#d7e3d0]">
                     No App Store Needed
                   </span>
                 </div>
 
                 {isIOS ? (
                   /* iOS Safari 3-Step Add to Home Screen */
-                  <div className="space-y-1.5 text-[11px] text-[#6F655C] bg-[#FAF7F2] p-2.5 rounded-xl border border-[#E7DFD3]">
-                    <p className="font-semibold text-[#B8402A] pb-0.5">
+                  <div className="space-y-1.5 text-[11px] text-[#3b4836] bg-[#eef7e7] p-2.5 rounded-xl border border-[#d7e3d0]">
+                    <p className="font-semibold text-[#167a00] pb-0.5">
                       Apple requires adding to Home Screen for lock-screen push alerts:
                     </p>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">1.</span>
+                      <span className="font-bold text-[#0f1a0c]">1.</span>
                       <span>
-                        Tap <strong>Share</strong> <Share className="w-3 h-3 inline text-[#B8402A] mx-0.5" /> in Safari&apos;s bottom bar
+                        Tap <strong>Share</strong> <Share className="w-3 h-3 inline text-[#167a00] mx-0.5" /> in Safari&apos;s bottom bar
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">2.</span>
+                      <span className="font-bold text-[#0f1a0c]">2.</span>
                       <span>
-                        Scroll down and tap <strong>Add to Home Screen</strong> <PlusSquare className="w-3 h-3 inline text-[#B8402A] mx-0.5" />
+                        Scroll down and tap <strong>Add to Home Screen</strong> <PlusSquare className="w-3 h-3 inline text-[#167a00] mx-0.5" />
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#1F1A17]">3.</span>
+                      <span className="font-bold text-[#0f1a0c]">3.</span>
                       <span>Open Cryemic from your Home Screen for instant alerts</span>
                     </div>
                   </div>
@@ -469,13 +469,13 @@ export function PushOptInBanner({
                   /* Android / Chrome One-Tap Install Button */
                   <button
                     onClick={handleInstallPwa}
-                    className="w-full py-2.5 px-4 bg-[#1F1A17] hover:bg-black text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
+                    className="w-full py-2.5 px-4 bg-[#0f1a0c] hover:bg-black text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
                   >
                     <Download className="w-4 h-4 text-[#E0A526]" />
                     <span>Install Cryemic App on Phone</span>
                   </button>
                 ) : (
-                  <p className="text-[11px] text-[#6F655C]">
+                  <p className="text-[11px] text-[#3b4836]">
                     Tap your browser menu (⋮) and select <strong>Install App</strong> or <strong>Add to Home Screen</strong>.
                   </p>
                 )}
@@ -483,13 +483,13 @@ export function PushOptInBanner({
             )}
 
             {/* STEP 2: ENABLE NOTIFICATIONS */}
-            <div className="p-3.5 bg-white border border-[#E7DFD3] rounded-2xl space-y-2.5">
+            <div className="p-3.5 bg-white border border-[#d7e3d0] rounded-2xl space-y-2.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#B8402A] text-white text-[11px] font-bold flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-[#167a00] text-white text-[11px] font-bold flex items-center justify-center">
                     {isStandalone ? "✓" : "2"}
                   </span>
-                  <span className="text-xs font-bold text-[#1F1A17]">
+                  <span className="text-xs font-bold text-[#0f1a0c]">
                     {isStandalone ? "Enable Order & Offer Alerts" : "Enable Lock-Screen Notifications"}
                   </span>
                 </div>
@@ -498,7 +498,7 @@ export function PushOptInBanner({
               <button
                 onClick={handleSubscribe}
                 disabled={isSubscribing}
-                className="w-full py-3 px-4 bg-[#B8402A] hover:bg-[#963422] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm disabled:opacity-70"
+                className="w-full py-3 px-4 bg-[#167a00] hover:bg-[#963422] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm disabled:opacity-70"
               >
                 {isSubscribing ? (
                   <>
@@ -518,7 +518,7 @@ export function PushOptInBanner({
             <div className="pt-1 flex items-center justify-center">
               <button
                 onClick={handleDismiss}
-                className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition-colors cursor-pointer py-1.5 px-3"
+                className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition-colors cursor-pointer py-1.5 px-3"
               >
                 Not now
               </button>

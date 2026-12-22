@@ -57,7 +57,7 @@ export default function AvoidingWhatsAppBansArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function AvoidingWhatsAppBansArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function AvoidingWhatsAppBansArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Risk Mitigation &amp; Messaging Architecture
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             How to Avoid WhatsApp Business Account Bans for Your Restaurant
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function AvoidingWhatsAppBansArticle() {
             <span>6 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Blasting promotional WhatsApp broadcasts to customers who simply gave their phone number for billing is the leading cause of sudden WhatsApp Business API account bans. Meta enforces strict phone number quality ratings; when diners click &apos;Report Spam&apos;, accounts get downgraded and permanently terminated. Savvy restaurant operators protect their official phone lines for high-value 1-on-1 customer service while offloading bulk promotional offers to zero-risk, zero-cost <strong>Browser Web Push</strong>.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               How Meta determines whether your restaurant is spamming
             </h2>
             <p>
@@ -141,23 +141,23 @@ export default function AvoidingWhatsAppBansArticle() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Quality Rating Death Spiral
             </h2>
             <div className="space-y-3">
               <div className="p-4 rounded-xl bg-white border border-emerald-200 space-y-1">
                 <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Tier 1: High Quality (Green)</span>
-                <p className="text-xs text-[#554D47]">Normal operations. Full messaging tier capacity (1,000, 10,000, or 100,000 business-initiated conversations per day).</p>
+                <p className="text-xs text-[#3b4836]">Normal operations. Full messaging tier capacity (1,000, 10,000, or 100,000 business-initiated conversations per day).</p>
               </div>
 
               <div className="p-4 rounded-xl bg-white border border-amber-200 space-y-1">
                 <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">Tier 2: Medium Quality (Yellow)</span>
-                <p className="text-xs text-[#554D47]">Spam complaints are rising. Warning issued in Meta Business Suite. Further broadcasts risk tier restriction.</p>
+                <p className="text-xs text-[#3b4836]">Spam complaints are rising. Warning issued in Meta Business Suite. Further broadcasts risk tier restriction.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-white border border-rose-200 space-y-1">
                 <span className="text-xs font-bold text-rose-700 uppercase tracking-wider">Tier 3: Low Quality &amp; Flagged (Red)</span>
-                <p className="text-xs text-[#554D47]">Critical risk. Messaging limits are capped. The number is placed on a 7-day probationary hold. If spam rate does not drop, the account is restricted.</p>
+                <p className="text-xs text-[#3b4836]">Critical risk. Messaging limits are capped. The number is placed on a 7-day probationary hold. If spam rate does not drop, the account is restricted.</p>
               </div>
 
               <div className="p-4 rounded-xl bg-rose-50 border border-rose-300 space-y-1">
@@ -168,7 +168,7 @@ export default function AvoidingWhatsAppBansArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The True Operational Cost of Losing Your WhatsApp Number
             </h2>
             <p>
@@ -177,7 +177,7 @@ export default function AvoidingWhatsAppBansArticle() {
             <p>
               When that number is banned:
             </p>
-            <ul className="text-xs text-[#6F655C] space-y-1.5 list-disc pl-5">
+            <ul className="text-xs text-[#3b4836] space-y-1.5 list-disc pl-5">
               <li>Existing diners trying to message for party reservations or catering inquiries receive an undelivered single gray tick.</li>
               <li>You must purchase a new SIM card, undergo corporate Meta Business verification all over again, and reprint costly collateral.</li>
               <li>All historical conversational context and diner relationships are permanently lost.</li>
@@ -185,41 +185,41 @@ export default function AvoidingWhatsAppBansArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Modern Separation of Concerns: WhatsApp for Care, Web Push for Marketing
             </h2>
             <p>
               Top-tier hospitality brands avoid this trap by maintaining a strict operational separation:
             </p>
-            <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-3 text-xs">
-              <div className="flex items-start gap-2 text-[#1F1A17]">
+            <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-3 text-xs">
+              <div className="flex items-start gap-2 text-[#0f1a0c]">
                 <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span><strong>WhatsApp Business:</strong> Reserved exclusively for 1-on-1 customer service, catering inquiries, and high-value reservation confirmations where the customer actively reaches out first.</span>
               </div>
-              <div className="flex items-start gap-2 text-[#1F1A17]">
+              <div className="flex items-start gap-2 text-[#0f1a0c]">
                 <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span><strong>Browser Web Push:</strong> Used for all promotional broadcasts, afternoon coffee discounts, weekend chef specials, and festival offers.</span>
               </div>
             </div>
             <p>
-              Because <Link href="/features/web-push" className="text-[#B8402A] underline font-medium">Browser Web Push</Link> operates on open web standards with native browser permission controls, there is zero risk of an arbitrary platform algorithm banning your business. If a customer no longer wishes to receive notifications, they can easily disable permissions in Safari or Chrome without affecting your overall sender reputation.
+              Because <Link href="/features/web-push" className="text-[#167a00] underline font-medium">Browser Web Push</Link> operates on open web standards with native browser permission controls, there is zero risk of an arbitrary platform algorithm banning your business. If a customer no longer wishes to receive notifications, they can easily disable permissions in Safari or Chrome without affecting your overall sender reputation.
             </p>
           </section>
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -228,7 +228,7 @@ export default function AvoidingWhatsAppBansArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Protect Your Business Line from Meta Bans
           </h3>
@@ -237,7 +237,7 @@ export default function AvoidingWhatsAppBansArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

@@ -35,35 +35,35 @@ export default function AboutPage() {
   const breadcrumbItems = [{ name: "About", href: "/about" }];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd graph={buildOrganizationSchema()} />
 
       {/* Header */}
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#6F655C]">
-            <Link href="/" className="hover:text-[#1F1A17] transition-colors">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-[#3b4836]">
+            <Link href="/" className="hover:text-[#0f1a0c] transition-colors">
               Home
             </Link>
-            <Link href="/pricing" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/pricing" className="hover:text-[#0f1a0c] transition-colors">
               Pricing
             </Link>
-            <Link href="/glossary" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/glossary" className="hover:text-[#0f1a0c] transition-colors">
               Glossary
             </Link>
-            <Link href="/about" className="text-[#B8402A] font-bold">
+            <Link href="/about" className="text-[#167a00] font-bold">
               About
             </Link>
-            <Link href="/contact" className="hover:text-[#1F1A17] transition-colors">
+            <Link href="/contact" className="hover:text-[#0f1a0c] transition-colors">
               Contact
             </Link>
           </nav>
@@ -75,7 +75,7 @@ export default function AboutPage() {
               </Button>
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white shadow-xs">
                 Register Café
               </Button>
             </Link>
@@ -89,23 +89,23 @@ export default function AboutPage() {
 
         {/* Hero Section */}
         <section className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B8402A]/10 border border-[#B8402A]/20 text-[#B8402A] text-xs font-bold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#167a00]/10 border border-[#167a00]/20 text-[#167a00] text-xs font-bold">
             <Coffee className="w-3.5 h-3.5" />
             <span>Built in Pune for Independent Indian Food &amp; Beverage</span>
           </div>
 
-          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-4xl sm:text-5xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             We help independent cafés own their customer relationships.
           </h1>
 
-          <p className="text-sm text-[#6F655C]">
+          <p className="text-sm text-[#3b4836]">
             Last updated: November 21, 2026 · Authored by Tanmay Bulbule, Founder
           </p>
         </section>
 
         {/* The Problem & Our Mission */}
-        <section className="space-y-4 text-sm text-[#554D47] leading-relaxed">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-4 text-sm text-[#3b4836] leading-relaxed">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Why does Cryemic exist?
           </h2>
           <p>
@@ -121,43 +121,43 @@ export default function AboutPage() {
 
         {/* Core Principles */}
         <section className="space-y-6">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Our Operating Principles
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-3">
+            <div className="bg-white p-6 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-display font-bold text-base text-[#1F1A17]">
+              <h3 className="font-display font-bold text-base text-[#0f1a0c]">
                 Zero Fake Reviews or Stats
               </h3>
-              <p className="text-xs text-[#6F655C] leading-relaxed">
+              <p className="text-xs text-[#3b4836] leading-relaxed">
                 We refuse to fabricate customer logos, fake review ratings, or inflated vanity metrics. We are building Cryemic alongside our founding cohort of authentic Indian café partners.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#B8402A]/10 text-[#B8402A] flex items-center justify-center">
+            <div className="bg-white p-6 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[#167a00]/10 text-[#167a00] flex items-center justify-center">
                 <Heart className="w-5 h-5" />
               </div>
-              <h3 className="font-display font-bold text-base text-[#1F1A17]">
+              <h3 className="font-display font-bold text-base text-[#0f1a0c]">
                 0% Commission Forever
               </h3>
-              <p className="text-xs text-[#6F655C] leading-relaxed">
+              <p className="text-xs text-[#3b4836] leading-relaxed">
                 We believe software should be charged as predictable software, not as an extortionate tax on your culinary talent. One flat ₹499/month subscription; zero percentage fees.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-[#E7DFD3] shadow-xs space-y-3">
+            <div className="bg-white p-6 rounded-2xl border border-[#d7e3d0] shadow-xs space-y-3">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
                 <Award className="w-5 h-5" />
               </div>
-              <h3 className="font-display font-bold text-base text-[#1F1A17]">
+              <h3 className="font-display font-bold text-base text-[#0f1a0c]">
                 Strict Data Isolation
               </h3>
-              <p className="text-xs text-[#6F655C] leading-relaxed">
+              <p className="text-xs text-[#3b4836] leading-relaxed">
                 Your customer subscriber list and order history belong 100% to your restaurant. Built on PostgreSQL Row-Level Security, your diner records are never aggregated or resold.
               </p>
             </div>
@@ -165,31 +165,31 @@ export default function AboutPage() {
         </section>
 
         {/* Founder Bio */}
-        <section className="bg-white p-8 rounded-3xl border border-[#E7DFD3] shadow-xs space-y-6">
+        <section className="bg-white p-8 rounded-3xl border border-[#d7e3d0] shadow-xs space-y-6">
           <div className="space-y-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#B8402A]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#167a00]">
               Founder &amp; Architecture
             </span>
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Behind Cryemic
             </h2>
           </div>
 
-          <div className="space-y-4 text-xs text-[#554D47] leading-relaxed">
+          <div className="space-y-4 text-xs text-[#3b4836] leading-relaxed">
             <p>
               Cryemic is built and run in Pune by <strong>{APP_CONFIG.founder.name}</strong>, a software engineer building tools for independent Indian cafés.
             </p>
             <p>
               Every line of code — from the millisecond-latency order state machine to the tolerant AI bulk menu digitization wizard — is designed to solve real-world countertop friction during peak morning and weekend rushes.
             </p>
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] text-xs text-[#6F655C]">
+            <div className="p-4 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] text-xs text-[#3b4836]">
               Cryemic is an independent product and is not yet a registered company. Company registration and GST details will be published here once they are in place.
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E7DFD3] flex flex-wrap items-center gap-6 text-xs text-[#6F655C]">
+          <div className="pt-4 border-t border-[#d7e3d0] flex flex-wrap items-center gap-6 text-xs text-[#3b4836]">
             <span className="flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-[#B8402A]" />
+              <MapPin className="w-4 h-4 text-[#167a00]" />
               <span>Pune, Maharashtra, India</span>
             </span>
             <a
@@ -220,21 +220,21 @@ export default function AboutPage() {
 
         {/* CTA */}
         <section className="text-center space-y-4 pt-6">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Build an owned channel to your regulars today
           </h2>
-          <p className="text-xs text-[#6F655C] max-w-md mx-auto">
+          <p className="text-xs text-[#3b4836] max-w-md mx-auto">
             Experience the diner QR ordering flow and live kitchen tickets on our demo café menu.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <Link href="/signup">
-              <Button className="w-full sm:w-auto text-xs font-bold bg-[#B8402A] hover:bg-[#A03520] text-white shadow-xs">
+              <Button className="w-full sm:w-auto text-xs font-bold bg-[#167a00] hover:bg-[#0f5c00] text-white shadow-xs">
                 Start ₹499/mo Plan
                 <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Button>
             </Link>
             <Link href="/cafe-mocha" target="_blank">
-              <Button variant="outline" className="w-full sm:w-auto text-xs font-bold border-[#E7DFD3]">
+              <Button variant="outline" className="w-full sm:w-auto text-xs font-bold border-[#d7e3d0]">
                 Try Demo Menu (/cafe-mocha)
               </Button>
             </Link>
@@ -243,8 +243,8 @@ export default function AboutPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E7DFD3] bg-white py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#6F655C]">
+      <footer className="border-t border-[#d7e3d0] bg-white py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-[#3b4836]">
           © 2026 Cryemic. Made in India.
         </div>
       </footer>

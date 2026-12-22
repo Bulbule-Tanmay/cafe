@@ -26,7 +26,7 @@ export function UpiQrGeneratorClient() {
           margin: 1,
           width: 280,
           color: {
-            dark: "#1F1A17",
+            dark: "#0f1a0c",
             light: "#FFFFFF",
           },
         });
@@ -39,12 +39,12 @@ export function UpiQrGeneratorClient() {
   }, [upiId, merchantName, amount]);
 
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E7DFD3] shadow-xs space-y-8">
+    <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#d7e3d0] shadow-xs space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
         {/* Controls */}
         <div className="md:col-span-7 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#1F1A17] mb-1">
+            <label className="block text-xs font-bold text-[#0f1a0c] mb-1">
               Your Business UPI ID (VPA) *
             </label>
             <input
@@ -52,12 +52,12 @@ export function UpiQrGeneratorClient() {
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
               placeholder="e.g. mycafe@okicici or mycafe@hdfcbank"
-              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17]"
+              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1F1A17] mb-1">
+            <label className="block text-xs font-bold text-[#0f1a0c] mb-1">
               Merchant / Outlet Name *
             </label>
             <input
@@ -65,12 +65,12 @@ export function UpiQrGeneratorClient() {
               value={merchantName}
               onChange={(e) => setMerchantName(e.target.value)}
               placeholder="e.g. Roasters Cafe & Bakery"
-              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17]"
+              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1F1A17] mb-1">
+            <label className="block text-xs font-bold text-[#0f1a0c] mb-1">
               Bill Amount (₹) *
             </label>
             <input
@@ -79,7 +79,7 @@ export function UpiQrGeneratorClient() {
               max={100000}
               value={amount}
               onChange={(e) => setAmount(Math.max(1, Number(e.target.value)))}
-              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17]"
+              className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c]"
             />
           </div>
 
@@ -92,12 +92,12 @@ export function UpiQrGeneratorClient() {
         </div>
 
         {/* QR Preview Card */}
-        <div className="md:col-span-5 flex flex-col items-center text-center p-6 bg-[#FAF7F2] rounded-3xl border border-[#E7DFD3] space-y-4">
+        <div className="md:col-span-5 flex flex-col items-center text-center p-6 bg-[#eef7e7] rounded-3xl border border-[#d7e3d0] space-y-4">
           <div className="space-y-0.5">
-            <span className="text-[11px] font-bold text-[#6F655C] uppercase tracking-wide">
+            <span className="text-[11px] font-bold text-[#3b4836] uppercase tracking-wide">
               {merchantName}
             </span>
-            <p className="font-display text-2xl font-black text-[#1F1A17]">
+            <p className="font-display text-2xl font-black text-[#0f1a0c]">
               {formatINR(amount)}
             </p>
           </div>
@@ -110,20 +110,20 @@ export function UpiQrGeneratorClient() {
               className="w-48 h-48 rounded-2xl border-2 border-white shadow-sm"
             />
           ) : (
-            <div className="w-48 h-48 rounded-2xl bg-white border border-[#E7DFD3] flex items-center justify-center text-xs text-muted">
+            <div className="w-48 h-48 rounded-2xl bg-white border border-[#d7e3d0] flex items-center justify-center text-xs text-muted">
               Generating...
             </div>
           )}
 
           <div className="space-y-2 w-full">
-            <span className="text-[10px] text-[#8C827A] block font-semibold">
+            <span className="text-[10px] text-[#3b4836] block font-semibold">
               Scan with GPay, PhonePe, Paytm or any UPI app
             </span>
             {qrDataUrl && (
               <a
                 href={qrDataUrl}
                 download={`upi-qr-${amount}.png`}
-                className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-white border border-[#E7DFD3] hover:bg-slate-50 text-xs font-bold text-[#1F1A17] transition"
+                className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl bg-white border border-[#d7e3d0] hover:bg-slate-50 text-xs font-bold text-[#0f1a0c] transition"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download QR PNG</span>

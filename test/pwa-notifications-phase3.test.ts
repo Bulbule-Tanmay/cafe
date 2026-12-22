@@ -21,8 +21,8 @@ async function runPhase3Tests() {
   assert(manifestSource.includes('start_url: "/explore"'), "Manifest must have start_url set to '/explore'");
   assert(manifestSource.includes('scope: "/"'), "Manifest must have scope set to '/'");
   assert(manifestSource.includes('display: "standalone"'), "Manifest must have display set to 'standalone'");
-  assert(manifestSource.includes('theme_color: "#B8402A"'), "Manifest theme_color must be '#B8402A'");
-  assert(manifestSource.includes('background_color: "#FAF7F2"'), "Manifest background_color must be '#FAF7F2'");
+  assert(manifestSource.includes('theme_color: "#167a00"'), "Manifest theme_color must be '#167a00'");
+  assert(manifestSource.includes('background_color: "#eef7e7"'), "Manifest background_color must be '#eef7e7'");
   assert(manifestSource.includes("maskable"), "Manifest must provide maskable icons");
   assert(manifestSource.includes("/icons/icon-192.png"), "Manifest must reference icon-192.png");
   assert(manifestSource.includes("/icons/icon-512.png"), "Manifest must reference icon-512.png");
@@ -41,8 +41,8 @@ async function runPhase3Tests() {
     "offline.html must indicate offline status"
   );
   assert(offlineHtml.includes("Retry Connection"), "offline.html must have a retry button");
-  assert(offlineHtml.includes("#FAF7F2"), "offline.html must match background token #FAF7F2");
-  assert(offlineHtml.includes("#B8402A"), "offline.html must match brand primary token #B8402A");
+  assert(offlineHtml.includes("#eef7e7"), "offline.html must match background token #eef7e7");
+  assert(offlineHtml.includes("#167a00"), "offline.html must match brand primary token #167a00");
   assert(offlineHtml.includes("window.location.reload()"), "offline.html retry button must trigger page reload");
   console.log("  ✓ Offline fallback page exists and matches Cryemic design tokens");
 

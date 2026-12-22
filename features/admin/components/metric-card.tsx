@@ -48,13 +48,14 @@ export function MetricCard({
       <svg
         width={width}
         height={height}
-        className="overflow-visible shrink-0 text-primary opacity-80"
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-12 h-6 shrink-0 text-brand-text"
         aria-hidden="true"
       >
         <polyline
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           points={points}
@@ -70,16 +71,16 @@ export function MetricCard({
       case "danger":
         return "border-danger/50 bg-[#FDF2F2]/50";
       case "success":
-        return "border-success/50 bg-[#EDF7F1]/50";
+        return "border-[#2b9a0040] bg-wash/60";
       default:
         return "border-line bg-surface";
     }
   };
 
   return (
-    <Card className={`p-4 sm:p-5 transition-shadow hover:shadow-xs ${getVariantStyles()}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-muted tracking-tight">{label}</span>
+    <Card className={`p-4 sm:p-5 transition-shadow hover:shadow-xs overflow-hidden ${getVariantStyles()}`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-ink-soft tracking-tight truncate">{label}</span>
         <div
           className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 ${
             variant === "warning"
@@ -88,19 +89,19 @@ export function MetricCard({
               ? "bg-danger/20 text-danger"
               : variant === "success"
               ? "bg-success/20 text-success"
-              : "bg-[#F4EDE2] text-primary"
+              : "bg-[#eef7e7] text-primary"
           }`}
         >
           <Icon className="w-4 h-4" />
         </div>
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-2">
-        <div>
-          <p className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-ink">
+      <div className="mt-3 flex items-end justify-between gap-2 min-w-0">
+        <div className="min-w-0 flex-1">
+          <p className="font-display [font-stretch:88%] text-xl sm:text-[1.45rem] font-extrabold tracking-[-0.025em] tabular-nums text-ink truncate">
             {value}
           </p>
-          {sub && <p className="text-xs text-muted mt-0.5 truncate">{sub}</p>}
+          {sub && <p className="text-[11px] text-ink-soft mt-0.5 truncate">{sub}</p>}
         </div>
         {renderSparkline()}
       </div>

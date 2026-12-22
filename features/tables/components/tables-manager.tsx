@@ -198,7 +198,7 @@ export function TablesManager({
               <Card
                 key={table.id}
                 className={`p-4 transition-all ${
-                  !table.is_active ? "opacity-60 bg-[#FAF7F2]/60" : "hover:border-[#D5CABE]"
+                  !table.is_active ? "opacity-60 bg-[#eef7e7]/60" : "hover:border-[#c2d4b8]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">

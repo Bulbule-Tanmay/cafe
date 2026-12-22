@@ -127,7 +127,7 @@ export function CreateRestaurantDialog() {
                   URL Slug *
                 </label>
                 <div className="flex items-center">
-                  <span className="h-10 px-3 flex items-center text-xs text-muted bg-[#F5F0E8] border border-r-0 border-line rounded-l-[8px]">
+                  <span className="h-10 px-3 flex items-center text-xs text-muted bg-[#eef7e7] border border-r-0 border-line rounded-l-[8px]">
                     /
                   </span>
                   <input

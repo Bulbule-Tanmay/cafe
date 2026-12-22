@@ -8,7 +8,7 @@ async function renderQRCode(url: string, width: number): Promise<string> {
     width,
     margin: 2,
     color: {
-      dark: "#1F1A17", // Brand ink color
+      dark: "#0f1a0c", // Brand ink color
       light: "#FFFFFF",
     },
     errorCorrectionLevel: "M",

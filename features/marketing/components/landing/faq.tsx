@@ -62,7 +62,7 @@ export function Faq() {
                         <Plus className="w-4 h-4" />
                       </span>
                     </summary>
-                    <p className="px-5 sm:px-6 pb-5 sm:pb-6 -mt-1 text-sm sm:text-[15px] text-[#554D47] leading-relaxed max-w-3xl">
+                    <p className="px-5 sm:px-6 pb-5 sm:pb-6 -mt-1 text-sm sm:text-[15px] text-[#3b4836] leading-relaxed max-w-3xl">
                       {faq.answer}
                     </p>
                   </details>

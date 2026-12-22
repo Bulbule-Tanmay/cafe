@@ -97,7 +97,7 @@ export default async function PlatformStatsPage() {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-muted font-medium border-b border-line">
+              <thead className="bg-[#eef7e7] text-muted font-medium border-b border-line">
                 <tr>
                   <th className="px-5 py-3">Restaurant</th>
                   <th className="px-5 py-3">City</th>
@@ -115,7 +115,7 @@ export default async function PlatformStatsPage() {
                   </tr>
                 ) : (
                   expiringList.map((rest) => (
-                    <tr key={rest.id} className="hover:bg-[#FAF7F2]/60">
+                    <tr key={rest.id} className="hover:bg-[#eef7e7]/60">
                       <td className="px-5 py-3 font-semibold text-ink">
                         {rest.name}
                         <span className="block text-[11px] text-muted font-mono">/{rest.slug}</span>

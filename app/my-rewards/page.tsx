@@ -127,13 +127,13 @@ export default function MyRewardsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center pb-20">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col items-center pb-20">
       {/* Top Header */}
-      <header className="w-full bg-white border-b border-[#E7DFD3] sticky top-0 z-20">
+      <header className="w-full bg-white border-b border-[#d7e3d0] sticky top-0 z-20">
         <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Explore Cafés</span>
@@ -141,7 +141,7 @@ export default function MyRewardsPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/my-orders"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition"
             >
               <Receipt className="w-3.5 h-3.5" />
               <span>My Orders</span>
@@ -157,24 +157,24 @@ export default function MyRewardsPage() {
             <Sparkles className="w-3.5 h-3.5 text-amber-700" />
             <span>Round-Up Rewards</span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#0f1a0c] tracking-tight">
             My Rewards Wallet
           </h1>
-          <p className="text-xs text-[#6F655C]">
+          <p className="text-xs text-[#3b4836]">
             Earn up to ₹9 in spare change round-up credit on every purchase. View your balances and redeem at the counter.
           </p>
         </div>
 
         {/* STEP 1: PHONE INPUT */}
         {step === "phone" && (
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E7DFD3] shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#d7e3d0] shadow-xs space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#1F1A17]">Secure Wallet Access</h2>
-                <p className="text-xs text-[#6F655C]">
+                <h2 className="text-sm font-bold text-[#0f1a0c]">Secure Wallet Access</h2>
+                <p className="text-xs text-[#3b4836]">
                   Enter your 10-digit mobile number to receive a one-time verification code.
                 </p>
               </div>
@@ -182,7 +182,7 @@ export default function MyRewardsPage() {
 
             <form onSubmit={handleSendOtp} className="space-y-3">
               <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6F655C]">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#3b4836]">
                   +91
                 </span>
                 <input
@@ -191,7 +191,7 @@ export default function MyRewardsPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                   placeholder="9876543210"
-                  className="w-full pl-11 pr-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-xs font-mono font-bold text-[#1F1A17] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                  className="w-full pl-11 pr-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-xs font-mono font-bold text-[#0f1a0c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
                 />
               </div>
 
@@ -202,7 +202,7 @@ export default function MyRewardsPage() {
               <button
                 type="submit"
                 disabled={loading || phone.length < 10}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -219,15 +219,15 @@ export default function MyRewardsPage() {
 
         {/* STEP 2: OTP VERIFICATION */}
         {step === "otp" && (
-          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E7DFD3] shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#d7e3d0] shadow-xs space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center shrink-0">
                 <KeyRound className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-[#1F1A17]">Enter Verification Code</h2>
-                <p className="text-xs text-[#6F655C]">
-                  Sent to +91 {phone}. <button onClick={() => setStep("phone")} className="text-[#B8402A] font-bold hover:underline">Change</button>
+                <h2 className="text-sm font-bold text-[#0f1a0c]">Enter Verification Code</h2>
+                <p className="text-xs text-[#3b4836]">
+                  Sent to +91 {phone}. <button onClick={() => setStep("phone")} className="text-[#167a00] font-bold hover:underline">Change</button>
                 </p>
               </div>
             </div>
@@ -239,7 +239,7 @@ export default function MyRewardsPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                 placeholder="6-digit OTP (e.g. 123456)"
-                className="w-full text-center tracking-widest text-lg font-mono font-bold py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-[#1F1A17] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                className="w-full text-center tracking-widest text-lg font-mono font-bold py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-[#0f1a0c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
               />
 
               {errorMessage && (
@@ -249,7 +249,7 @@ export default function MyRewardsPage() {
               <button
                 type="submit"
                 disabled={loading || otp.length < 6}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -285,10 +285,10 @@ export default function MyRewardsPage() {
             </div>
 
             {/* How to Redeem Callout */}
-            <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs flex items-start gap-3">
+            <div className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs flex items-start gap-3">
               <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-[#6F655C] space-y-1">
-                <p className="font-bold text-[#1F1A17]">How to Redeem at Checkout:</p>
+              <div className="text-xs text-[#3b4836] space-y-1">
+                <p className="font-bold text-[#0f1a0c]">How to Redeem at Checkout:</p>
                 <p className="leading-relaxed">
                   Mention your mobile number (+91 {phone}) when paying for dine-in or takeaway at the café counter. Your spare change balance can be deducted directly from your bill!
                 </p>
@@ -300,12 +300,12 @@ export default function MyRewardsPage() {
 
             {/* Café Wallets Breakdown */}
             <section className="space-y-3">
-              <h2 className="text-sm font-bold text-[#1F1A17] uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-[#0f1a0c] uppercase tracking-wider">
                 Café Balances ({walletData.wallets.length})
               </h2>
 
               {walletData.wallets.length === 0 ? (
-                <div className="bg-white rounded-2xl p-6 border border-[#E7DFD3] text-center text-xs text-[#6F655C]">
+                <div className="bg-white rounded-2xl p-6 border border-[#d7e3d0] text-center text-xs text-[#3b4836]">
                   No round-up credits earned yet. Round-up rewards will automatically collect here whenever you pay with cash or UPI at participating Cryemic cafés!
                 </div>
               ) : (
@@ -313,16 +313,16 @@ export default function MyRewardsPage() {
                   {walletData.wallets.map((w, idx) => (
                     <div
                       key={idx}
-                      className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs flex flex-col justify-between space-y-3"
+                      className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs flex flex-col justify-between space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <Store className="w-4 h-4 text-[#B8402A]" />
-                          <h3 className="font-bold text-sm text-[#1F1A17] truncate">
+                          <Store className="w-4 h-4 text-[#167a00]" />
+                          <h3 className="font-bold text-sm text-[#0f1a0c] truncate">
                             {w.restaurantName}
                           </h3>
                         </div>
-                        <span className="font-display font-black text-sm text-[#B8402A] tabular-nums">
+                        <span className="font-display font-black text-sm text-[#167a00] tabular-nums">
                           {formatINR(w.balance)}
                         </span>
                       </div>
@@ -330,7 +330,7 @@ export default function MyRewardsPage() {
                       {w.restaurantSlug && (
                         <Link
                           href={`/${w.restaurantSlug}/takeaway`}
-                          className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#FAF7F2] hover:bg-[#F3EDE2] text-xs font-bold text-[#1F1A17] border border-[#E7DFD3] transition shadow-2xs"
+                          className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#eef7e7] hover:bg-[#F3EDE2] text-xs font-bold text-[#0f1a0c] border border-[#d7e3d0] transition shadow-2xs"
                         >
                           <span>Order Takeaway</span>
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -345,20 +345,20 @@ export default function MyRewardsPage() {
             {/* Recent Ledger Transactions */}
             {walletData.transactions.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-sm font-bold text-[#1F1A17] uppercase tracking-wider">
+                <h2 className="text-sm font-bold text-[#0f1a0c] uppercase tracking-wider">
                   Recent Activity
                 </h2>
 
-                <div className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs divide-y divide-[#E7DFD3]">
+                <div className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs divide-y divide-[#d7e3d0]">
                   {walletData.transactions.map((t) => {
                     const isCredit = t.type === "roundup_credit";
                     return (
                       <div key={t.id} className="py-2.5 flex items-center justify-between text-xs">
                         <div>
-                          <p className="font-bold text-[#1F1A17]">
+                          <p className="font-bold text-[#0f1a0c]">
                             {isCredit ? "Round-up Reward Credit" : t.type === "redeem" ? "Redeemed at Counter" : "Balance Adjustment"}
                           </p>
-                          <p className="text-[11px] text-[#6F655C]">
+                          <p className="text-[11px] text-[#3b4836]">
                             {t.restaurantName} · {new Date(t.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                           </p>
                         </div>

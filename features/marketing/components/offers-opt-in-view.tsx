@@ -157,7 +157,7 @@ export function OffersOptInView({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-zinc-950 text-ink flex flex-col items-center justify-between p-4 sm:p-6">
+    <div className="min-h-screen bg-[#eef7e7] dark:bg-zinc-950 text-ink flex flex-col items-center justify-between p-4 sm:p-6">
       {/* Top Header */}
       <div className="w-full max-w-md flex items-center justify-between py-2">
         <Link

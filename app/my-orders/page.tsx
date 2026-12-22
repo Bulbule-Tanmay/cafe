@@ -89,13 +89,13 @@ export default function MyOrdersPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center pb-20">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col items-center pb-20">
       {/* Top Header */}
-      <header className="w-full bg-white border-b border-[#E7DFD3] sticky top-0 z-20">
+      <header className="w-full bg-white border-b border-[#d7e3d0] sticky top-0 z-20">
         <div className="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17] transition"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Explore Cafés</span>
@@ -115,17 +115,17 @@ export default function MyOrdersPage() {
       <main className="w-full max-w-2xl px-4 pt-6 space-y-6">
         {/* Title Bar */}
         <div className="space-y-1">
-          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#1F1A17] tracking-tight">
+          <h1 className="font-display text-2xl sm:text-3xl font-black text-[#0f1a0c] tracking-tight">
             My Orders &amp; Receipts
           </h1>
-          <p className="text-xs text-[#6F655C]">
+          <p className="text-xs text-[#3b4836]">
             Track active takeaway orders, find your 4-digit pickup code, or reorder from your favorite cafés.
           </p>
         </div>
 
         {/* Phone Lookup Card */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E7DFD3] shadow-xs space-y-3">
-          <label className="text-xs font-bold text-[#1F1A17] block">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#d7e3d0] shadow-xs space-y-3">
+          <label className="text-xs font-bold text-[#0f1a0c] block">
             Enter your mobile number to view orders:
           </label>
           <form
@@ -136,7 +136,7 @@ export default function MyOrdersPage() {
             className="flex flex-col sm:flex-row gap-2"
           >
             <div className="relative flex-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6F655C]">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#3b4836]">
                 +91
               </span>
               <input
@@ -145,13 +145,13 @@ export default function MyOrdersPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                 placeholder="9876543210"
-                className="w-full pl-11 pr-3 py-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-xs font-mono font-bold text-[#1F1A17] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+                className="w-full pl-11 pr-3 py-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-xs font-mono font-bold text-[#0f1a0c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
               />
             </div>
             <button
               type="submit"
               disabled={loading || phone.length < 10}
-              className="px-5 py-2.5 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               {loading ? (
                 <>
@@ -177,7 +177,7 @@ export default function MyOrdersPage() {
           <section className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h2 className="text-sm font-bold text-[#1F1A17] uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-[#0f1a0c] uppercase tracking-wider">
                 Live &amp; Preparing ({activeOrders.length})
               </h2>
             </div>
@@ -193,18 +193,18 @@ export default function MyOrdersPage() {
                     className={`rounded-2xl p-4 sm:p-5 border shadow-xs transition ${
                       isReady
                         ? "bg-emerald-50/70 border-emerald-300 ring-2 ring-emerald-400/30"
-                        : "bg-white border-[#E7DFD3]"
+                        : "bg-white border-[#d7e3d0]"
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E7DFD3]/80">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#d7e3d0]/80">
                       <div>
                         <div className="flex items-center gap-2">
-                          <Store className="w-4 h-4 text-[#B8402A]" />
-                          <h3 className="font-display font-bold text-base text-[#1F1A17]">
+                          <Store className="w-4 h-4 text-[#167a00]" />
+                          <h3 className="font-display font-bold text-base text-[#0f1a0c]">
                             {order.restaurantName}
                           </h3>
                         </div>
-                        <p className="text-xs text-[#6F655C] mt-0.5">
+                        <p className="text-xs text-[#3b4836] mt-0.5">
                           Order #{order.orderNo} · {new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                         </p>
                       </div>
@@ -236,23 +236,23 @@ export default function MyOrdersPage() {
                     )}
 
                     {/* Items & Total */}
-                    <div className="text-xs text-[#6F655C] space-y-1 mb-3">
+                    <div className="text-xs text-[#3b4836] space-y-1 mb-3">
                       {order.items.map((i, idx) => (
                         <div key={idx} className="flex justify-between">
                           <span>{i.qty}× {i.name}</span>
                           <span className="tabular-nums font-semibold">{formatINR(i.price * i.qty)}</span>
                         </div>
                       ))}
-                      <div className="pt-2 border-t border-[#E7DFD3] flex justify-between font-bold text-sm text-[#1F1A17]">
+                      <div className="pt-2 border-t border-[#d7e3d0] flex justify-between font-bold text-sm text-[#0f1a0c]">
                         <span>Grand Total</span>
-                        <span className="text-[#B8402A] tabular-nums">{formatINR(order.grandTotal)}</span>
+                        <span className="text-[#167a00] tabular-nums">{formatINR(order.grandTotal)}</span>
                       </div>
                     </div>
 
                     {/* Track Button */}
                     <Link
                       href={trackingUrl}
-                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#1F1A17] text-white text-xs font-bold hover:bg-[#332A24] transition shadow-xs"
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0f1a0c] text-white text-xs font-bold hover:bg-[#332A24] transition shadow-xs"
                     >
                       <span>Open Live Tracker</span>
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -267,7 +267,7 @@ export default function MyOrdersPage() {
         {/* PAST ORDERS SECTION */}
         {pastOrders.length > 0 && (
           <section className="space-y-3">
-            <h2 className="text-sm font-bold text-[#1F1A17] uppercase tracking-wider">
+            <h2 className="text-sm font-bold text-[#0f1a0c] uppercase tracking-wider">
               Past Orders ({pastOrders.length})
             </h2>
 
@@ -279,14 +279,14 @@ export default function MyOrdersPage() {
                 return (
                   <div
                     key={order.id}
-                    className="bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-3"
+                    className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-bold text-sm text-[#1F1A17]">
+                        <h3 className="font-bold text-sm text-[#0f1a0c]">
                           {order.restaurantName}
                         </h3>
-                        <p className="text-xs text-[#6F655C] mt-0.5">
+                        <p className="text-xs text-[#3b4836] mt-0.5">
                           #{order.orderNo} · {new Date(order.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}
                         </p>
                       </div>
@@ -302,20 +302,20 @@ export default function MyOrdersPage() {
                       </span>
                     </div>
 
-                    <div className="text-xs text-[#6F655C]">
+                    <div className="text-xs text-[#3b4836]">
                       <span>{order.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</span>
                     </div>
 
-                    <div className="pt-2 border-t border-[#E7DFD3] flex items-center justify-between">
-                      <span className="text-xs font-black text-[#1F1A17]">
+                    <div className="pt-2 border-t border-[#d7e3d0] flex items-center justify-between">
+                      <span className="text-xs font-black text-[#0f1a0c]">
                         {formatINR(order.grandTotal)}
                       </span>
 
                       <Link
                         href={reorderUrl}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] hover:bg-[#F3EDE2] border border-[#E7DFD3] text-xs font-bold text-[#1F1A17] transition shadow-2xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef7e7] hover:bg-[#F3EDE2] border border-[#d7e3d0] text-xs font-bold text-[#0f1a0c] transition shadow-2xs"
                       >
-                        <RotateCw className="w-3 h-3 text-[#B8402A]" />
+                        <RotateCw className="w-3 h-3 text-[#167a00]" />
                         <span>Reorder</span>
                       </Link>
                     </div>
@@ -328,19 +328,19 @@ export default function MyOrdersPage() {
 
         {/* Empty state when searched but no orders */}
         {searched && orders.length === 0 && !loading && (
-          <div className="bg-white rounded-2xl p-8 border border-[#E7DFD3] text-center space-y-3 shadow-xs">
+          <div className="bg-white rounded-2xl p-8 border border-[#d7e3d0] text-center space-y-3 shadow-xs">
             <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-800 flex items-center justify-center mx-auto">
               <ShoppingBag className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-[#1F1A17]">No Takeaway Orders Found</h3>
-              <p className="text-xs text-[#6F655C] mt-1 max-w-sm mx-auto">
+              <h3 className="text-sm font-bold text-[#0f1a0c]">No Takeaway Orders Found</h3>
+              <p className="text-xs text-[#3b4836] mt-1 max-w-sm mx-auto">
                 We couldn&apos;t find any orders placed with +91 {phone}. Check if you entered the same number used during checkout.
               </p>
             </div>
             <Link
               href="/explore"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
             >
               <span>Explore Nearby Cafés</span>
               <ChevronRight className="w-3.5 h-3.5" />

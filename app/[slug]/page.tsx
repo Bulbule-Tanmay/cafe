@@ -172,22 +172,22 @@ export default async function PublicRestaurantMenuPage({
     .join(", ");
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col items-center">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col items-center">
       {/* JSON-LD Script (Safe serialization preventing XSS) */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
 
-      <div className="w-full max-w-3xl bg-white min-h-screen border-x border-[#E7DFD3] p-6 md:p-10 space-y-8 shadow-xs">
+      <div className="w-full max-w-3xl bg-white min-h-screen border-x border-[#d7e3d0] p-6 md:p-10 space-y-8 shadow-xs">
         {/* Restaurant Header */}
-        <header className="space-y-4 pb-6 border-b border-[#E7DFD3]">
+        <header className="space-y-4 pb-6 border-b border-[#d7e3d0]">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-14 h-14 rounded-2xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-7 h-7" />
             </div>
             <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight">
+              <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight">
                 {restaurant.name}
               </h1>
               {restaurant.cuisine && restaurant.cuisine.length > 0 && (
@@ -195,7 +195,7 @@ export default async function PublicRestaurantMenuPage({
                   {restaurant.cuisine.map((c: string) => (
                     <span
                       key={c}
-                      className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF7F2] text-[#6F655C] border border-[#E7DFD3]"
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#eef7e7] text-[#3b4836] border border-[#d7e3d0]"
                     >
                       {c}
                     </span>
@@ -205,16 +205,16 @@ export default async function PublicRestaurantMenuPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#6F655C] pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#3b4836] pt-2">
             {fullAddress && (
               <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#B8402A] shrink-0" />
+                <MapPin className="w-4 h-4 text-[#167a00] shrink-0" />
                 <span>{fullAddress}</span>
               </span>
             )}
             {restaurant.phone && (
               <span className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#B8402A] shrink-0" />
+                <Phone className="w-4 h-4 text-[#167a00] shrink-0" />
                 <span>{restaurant.phone}</span>
               </span>
             )}
@@ -259,21 +259,21 @@ export default async function PublicRestaurantMenuPage({
           )}
 
           {/* Dine-In Callout */}
-          <div className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] flex flex-col justify-between gap-3 shadow-xs">
+          <div className="p-4 rounded-2xl bg-[#eef7e7] border border-[#d7e3d0] flex flex-col justify-between gap-3 shadow-xs">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white border border-[#E7DFD3] flex items-center justify-center text-[#B8402A] shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#d7e3d0] flex items-center justify-center text-[#167a00] shrink-0 shadow-xs">
                 <QrCode className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-[#1F1A17] text-sm">Dine-in with us?</p>
-                <p className="text-[#6F655C] mt-1 leading-relaxed">
+                <p className="font-bold text-[#0f1a0c] text-sm">Dine-in with us?</p>
+                <p className="text-[#3b4836] mt-1 leading-relaxed">
                   Scan the QR code on your table to browse and order from your phone.
                 </p>
               </div>
             </div>
 
             <Link href={`/${slug}/table-1`} className="w-full">
-              <span className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs whitespace-nowrap">
+              <span className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs whitespace-nowrap">
                 <span>View Table QR Menu</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </span>
@@ -284,22 +284,22 @@ export default async function PublicRestaurantMenuPage({
         {/* Categorized Menu */}
         <main className="space-y-10">
           {categoriesWithItems.length === 0 ? (
-            <div className="text-center py-16 text-[#6F655C] text-xs">
+            <div className="text-center py-16 text-[#3b4836] text-xs">
               Our menu is currently being updated. Please visit us again shortly.
             </div>
           ) : (
             categoriesWithItems.map((category) => (
               <section key={category.id} className="space-y-4">
-                <div className="border-b border-[#E7DFD3] pb-2 flex items-baseline justify-between">
-                  <h2 className="font-display text-xl font-bold text-[#1F1A17]">
+                <div className="border-b border-[#d7e3d0] pb-2 flex items-baseline justify-between">
+                  <h2 className="font-display text-xl font-bold text-[#0f1a0c]">
                     {category.name}
                   </h2>
-                  <span className="text-xs font-semibold text-[#6F655C]">
+                  <span className="text-xs font-semibold text-[#3b4836]">
                     {category.items.length} dishes
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#E7DFD3]">
+                <div className="divide-y divide-[#d7e3d0]">
                   {category.items.map((item) => (
                     <article
                       key={item.id}
@@ -308,7 +308,7 @@ export default async function PublicRestaurantMenuPage({
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-2">
                           <FoodMark isVeg={item.is_veg} size="sm" />
-                          <h3 className="font-bold text-sm text-[#1F1A17] leading-tight">
+                          <h3 className="font-bold text-sm text-[#0f1a0c] leading-tight">
                             {item.name}
                           </h3>
                           {item.is_bestseller && (
@@ -318,14 +318,14 @@ export default async function PublicRestaurantMenuPage({
                           )}
                         </div>
                         {item.description && (
-                          <p className="text-xs text-[#6F655C] leading-relaxed">
+                          <p className="text-xs text-[#3b4836] leading-relaxed">
                             {item.description}
                           </p>
                         )}
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="text-sm font-extrabold text-[#1F1A17] font-display tabular-nums">
+                        <span className="text-sm font-extrabold text-[#0f1a0c] font-display tabular-nums">
                           {formatINR(item.price)}
                         </span>
                       </div>
@@ -338,13 +338,13 @@ export default async function PublicRestaurantMenuPage({
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-[#E7DFD3] pt-8 text-center space-y-2 text-xs text-[#6F655C]">
+        <footer className="border-t border-[#d7e3d0] pt-8 text-center space-y-2 text-xs text-[#3b4836]">
           <p>
             Menu prices are in Indian Rupees (₹). Subject to applicable statutory GST.
           </p>
-          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#1F1A17]">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-[#0f1a0c]">
             <span>Powered by</span>
-            <Link href="/" className="text-[#B8402A] hover:underline">
+            <Link href="/" className="text-[#167a00] hover:underline">
               {APP_CONFIG.name} POS
             </Link>
           </div>

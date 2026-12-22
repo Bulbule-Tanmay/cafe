@@ -39,20 +39,20 @@ export default async function TakeawayOrderingPage({
   // Check Plan Status
   if (restaurant.plan_status === "expired" || restaurant.plan_status === "suspended") {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#E7DFD3] text-center space-y-4 shadow-sm">
+      <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#d7e3d0] text-center space-y-4 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-lg font-bold font-display">{restaurant.name}</h1>
-            <p className="text-xs text-[#6F655C] mt-1">
+            <p className="text-xs text-[#3b4836] mt-1">
               Online takeaway ordering is temporarily unavailable. Please visit our café counter directly to place an order.
             </p>
           </div>
           <Link
             href={`/${restaurant.slug}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>View Café Menu</span>
@@ -65,20 +65,20 @@ export default async function TakeawayOrderingPage({
   // Check if restaurant accepts takeaway
   if (restaurant.accepts_takeaway === false) {
     return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#E7DFD3] text-center space-y-4 shadow-sm">
+      <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white p-6 rounded-2xl border border-[#d7e3d0] text-center space-y-4 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <div>
             <h1 className="text-lg font-bold font-display">{restaurant.name}</h1>
-            <p className="text-xs text-[#6F655C] mt-1">
+            <p className="text-xs text-[#3b4836] mt-1">
               Takeaway ordering is currently paused at this café. Please visit the counter or dine-in.
             </p>
           </div>
           <Link
             href={`/${restaurant.slug}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>View Café Menu</span>

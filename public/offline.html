@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>You're Offline — Cryemic</title>
-  <meta name="theme-color" content="#B8402A">
+  <meta name="theme-color" content="#167a00">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #FAF7F2;
-      color: #1F1A17;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #eef7e7;
+      color: #0f1a0c;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -23,32 +23,34 @@
       max-width: 400px;
       width: 100%;
       background: #FFFFFF;
-      border: 1px solid #E7DFD3;
-      border-radius: 20px;
+      border: 1px solid #d7e3d0;
+      border-radius: 28px;
       padding: 32px 24px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 24px 50px -30px rgba(15, 26, 12, 0.25);
     }
     .icon-box {
       width: 64px;
       height: 64px;
-      background: rgba(184, 64, 42, 0.1);
-      border-radius: 16px;
+      background: #eef7e7;
+      border: 1px solid rgba(43, 154, 0, 0.2);
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
-      color: #B8402A;
+      color: #167a00;
     }
     h1 {
-      font-size: 20px;
-      font-weight: 700;
-      color: #1F1A17;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #0f1a0c;
       margin-bottom: 8px;
     }
     p {
-      font-size: 13px;
-      line-height: 1.5;
-      color: #6F655C;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #3b4836;
       margin-bottom: 24px;
     }
     .btn {
@@ -56,32 +58,32 @@
       align-items: center;
       justify-content: center;
       width: 100%;
-      background-color: #B8402A;
-      color: #FFFFFF;
-      font-weight: 600;
+      background-color: #45c800;
+      color: #0f1a0c;
+      font-weight: 800;
       font-size: 14px;
-      padding: 12px 20px;
-      border-radius: 12px;
+      padding: 13px 20px;
+      border-radius: 999px;
       border: none;
       cursor: pointer;
       text-decoration: none;
-      transition: background-color 0.15s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .btn:hover {
-      background-color: #963422;
+      background-color: #0f1a0c;
+      color: #FFFFFF;
     }
     .brand {
       margin-top: 24px;
       font-size: 11px;
-      color: #9C9187;
-      font-weight: 500;
+      color: #3b4836;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="icon-box">
-      <!-- Offline Signal Slash Icon -->
       <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <line x1="1" y1="1" x2="23" y2="23"></line>
         <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
@@ -96,6 +98,6 @@
     <p>Cryemic needs an active internet connection to load live menus, place kitchen orders, and track your table.</p>
     <button class="btn" onclick="window.location.reload()">Retry Connection</button>
   </div>
-  <div class="brand">Cryemic · Restaurant POS & QR Ordering</div>
+  <div class="brand">Cryemic · Café POS &amp; QR Ordering</div>
 </body>
 </html>

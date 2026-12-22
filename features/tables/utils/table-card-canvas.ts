@@ -52,15 +52,15 @@ export const THEMES: Record<TableCardTheme, ThemeConfig> = {
   terracotta: {
     name: "Terracotta Sunset (Signature)",
     badgeLabel: "Terracotta",
-    bgGradient: ["#B8402A", "#852514"],
-    bgSolid: "#B8402A",
+    bgGradient: ["#167a00", "#0f5c00"],
+    bgSolid: "#167a00",
     textColor: "#FFFFFF",
     textMuted: "rgba(255, 255, 255, 0.88)",
     cardBg: "#FFFFFF",
-    cardBorder: "#E7DFD3",
+    cardBorder: "#d7e3d0",
     cardShadow: "rgba(0, 0, 0, 0.18)",
     tableBadgeBg: "#FFDE8A", // Warm gold / amber
-    tableBadgeText: "#1F1A17",
+    tableBadgeText: "#0f1a0c",
     accent: "#E0A526",
     stepsBg: "rgba(255, 255, 255, 0.14)",
     stepsBorder: "rgba(255, 255, 255, 0.3)",
@@ -73,35 +73,35 @@ export const THEMES: Record<TableCardTheme, ThemeConfig> = {
   linen: {
     name: "Warm Linen (Café Minimalist)",
     badgeLabel: "Linen",
-    bgSolid: "#FAF7F2",
-    textColor: "#1F1A17",
-    textMuted: "#6F655C",
+    bgSolid: "#eef7e7",
+    textColor: "#0f1a0c",
+    textMuted: "#3b4836",
     cardBg: "#FFFFFF",
-    cardBorder: "#E7DFD3",
+    cardBorder: "#d7e3d0",
     cardShadow: "rgba(31, 26, 23, 0.08)",
-    tableBadgeBg: "#B8402A",
+    tableBadgeBg: "#167a00",
     tableBadgeText: "#FFFFFF",
-    accent: "#B8402A",
+    accent: "#167a00",
     stepsBg: "#FFFFFF",
-    stepsBorder: "#E7DFD3",
-    stepsTitle: "#1F1A17",
-    stepsSub: "#6F655C",
-    footerDivider: "#E7DFD3",
-    footerMuted: "#6F655C",
-    outerBorder: "#E7DFD3",
+    stepsBorder: "#d7e3d0",
+    stepsTitle: "#0f1a0c",
+    stepsSub: "#3b4836",
+    footerDivider: "#d7e3d0",
+    footerMuted: "#3b4836",
+    outerBorder: "#d7e3d0",
   },
   midnight: {
     name: "Midnight Espresso (Noir)",
     badgeLabel: "Midnight",
-    bgGradient: ["#181513", "#0E0C0B"],
-    bgSolid: "#181513",
+    bgGradient: ["#0d140b", "#0d140b"],
+    bgSolid: "#0d140b",
     textColor: "#FFFFFF",
     textMuted: "rgba(255, 255, 255, 0.82)",
     cardBg: "#FFFFFF",
     cardBorder: "rgba(224, 165, 38, 0.35)",
     cardShadow: "rgba(0, 0, 0, 0.4)",
     tableBadgeBg: "#E0A526",
-    tableBadgeText: "#181513",
+    tableBadgeText: "#0d140b",
     accent: "#E0A526",
     stepsBg: "rgba(255, 255, 255, 0.07)",
     stepsBorder: "rgba(224, 165, 38, 0.3)",
@@ -291,7 +291,7 @@ export async function renderTableCardToCanvas(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "bold 18px 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillStyle = themeKey === "linen" ? "#B8402A" : "#FFFFFF";
+  ctx.fillStyle = themeKey === "linen" ? "#167a00" : "#FFFFFF";
   ctx.fillText("DINE-IN ORDERING", WIDTH / 2, pillY + pillHeight / 2 + 1);
 
   // 4. Shop Name & Subtitle
@@ -371,7 +371,7 @@ export async function renderTableCardToCanvas(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = "bold 20px 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillStyle = "#B8402A";
+  ctx.fillStyle = "#167a00";
   ctx.fillText("📷  POINT CAMERA TO SCAN  📷", WIDTH / 2, cueY);
 
   // Draw QR Image
@@ -391,7 +391,7 @@ export async function renderTableCardToCanvas(
     .replace(/^https?:\/\//i, "")
     .replace(/\/$/, "");
   ctx.font = "500 18px 'DM Mono', monospace, -apple-system, sans-serif";
-  ctx.fillStyle = "#8C827A";
+  ctx.fillStyle = "#3b4836";
   ctx.fillText(urlDisplay, WIDTH / 2, qrCardY + qrCardHeight - 34);
 
   // 7. How to Order In 3 Easy Steps (Clean small-font info)
@@ -433,7 +433,7 @@ export async function renderTableCardToCanvas(
     ctx.fill();
 
     ctx.font = "bold 16px 'DM Sans', -apple-system, sans-serif";
-    ctx.fillStyle = themeKey === "midnight" ? "#181513" : "#FFFFFF";
+    ctx.fillStyle = themeKey === "midnight" ? "#0d140b" : "#FFFFFF";
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
     ctx.fillText(step.num, colX, rowY);

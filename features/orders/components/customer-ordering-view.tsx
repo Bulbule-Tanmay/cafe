@@ -573,7 +573,7 @@ export function CustomerOrderingView({
               return (
                 <div
                   key={item.id}
-                  className="p-3.5 rounded-[10px] border border-line bg-surface hover:border-[#D5CABE] transition-all flex items-start justify-between gap-3 shadow-2xs"
+                  className="p-3.5 rounded-[10px] border border-line bg-surface hover:border-[#c2d4b8] transition-all flex items-start justify-between gap-3 shadow-2xs"
                 >
                   {item.image_url && (
                     <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[8px] overflow-hidden bg-bg shrink-0 border border-line/60 self-center">

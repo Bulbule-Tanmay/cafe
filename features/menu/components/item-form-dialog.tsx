@@ -249,7 +249,7 @@ export function ItemFormDialog({
               </div>
 
               {/* Diet & Flags */}
-              <div className="p-3 rounded-[8px] bg-[#FAF7F2] border border-line space-y-3">
+              <div className="p-3 rounded-[8px] bg-[#eef7e7] border border-line space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-ink flex items-center gap-2">
                     <FoodMark isVeg={isVeg} size="sm" />
@@ -335,7 +335,7 @@ export function ItemFormDialog({
                       </button>
                     </div>
                   ) : (
-                    <div className="w-16 h-16 rounded-[8px] border border-dashed border-line flex items-center justify-center text-muted bg-[#FAF7F2] shrink-0">
+                    <div className="w-16 h-16 rounded-[8px] border border-dashed border-line flex items-center justify-center text-muted bg-[#eef7e7] shrink-0">
                       <ImageIcon className="w-6 h-6 text-muted/60" />
                     </div>
                   )}

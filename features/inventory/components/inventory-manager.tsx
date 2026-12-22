@@ -257,29 +257,29 @@ export function InventoryManager({
   return (
     <div className="space-y-6">
       {/* Header & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E7DFD3] shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#d7e3d0] shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FAF7F2] border border-[#E7DFD3] flex items-center justify-center text-[#B8402A]">
+          <div className="w-10 h-10 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] flex items-center justify-center text-[#167a00]">
             <Package className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-[#1F1A17] font-display">
+            <h1 className="text-lg font-bold text-[#0f1a0c] font-display">
               Inventory & Raw Materials
             </h1>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Track kitchen ingredients, purchases, spoilage logs, and low-stock alerts.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 border border-[#E7DFD3] rounded-xl p-1 bg-[#FAF7F2]">
+          <div className="flex items-center gap-1 border border-[#d7e3d0] rounded-xl p-1 bg-[#eef7e7]">
             <button
               onClick={() => setActiveTab("items")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 activeTab === "items"
-                  ? "bg-white text-[#1F1A17] shadow-xs"
-                  : "text-[#6F655C] hover:text-[#1F1A17]"
+                  ? "bg-white text-[#0f1a0c] shadow-xs"
+                  : "text-[#3b4836] hover:text-[#0f1a0c]"
               }`}
             >
               Stock Items ({items.length})
@@ -288,8 +288,8 @@ export function InventoryManager({
               onClick={() => setActiveTab("movements")}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 ${
                 activeTab === "movements"
-                  ? "bg-white text-[#1F1A17] shadow-xs"
-                  : "text-[#6F655C] hover:text-[#1F1A17]"
+                  ? "bg-white text-[#0f1a0c] shadow-xs"
+                  : "text-[#3b4836] hover:text-[#0f1a0c]"
               }`}
             >
               <History className="w-3.5 h-3.5" />
@@ -299,7 +299,7 @@ export function InventoryManager({
 
           <button
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>Add Material</span>
@@ -309,14 +309,14 @@ export function InventoryManager({
 
       {/* KPI Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Total Materials</span>
-          <span className="text-2xl font-black text-[#1F1A17] font-display mt-0.5 block">
+        <div className="bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Total Materials</span>
+          <span className="text-2xl font-black text-[#0f1a0c] font-display mt-0.5 block">
             {items.length}
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
+        <div className="bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
           <span className="text-[11px] font-bold text-amber-800 block">Low Stock Alerts</span>
           <div className="flex items-center gap-2 mt-0.5">
             <span className="text-2xl font-black text-amber-950 font-display">
@@ -328,16 +328,16 @@ export function InventoryManager({
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
+        <div className="bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
           <span className="text-[11px] font-bold text-rose-800 block">Out of Stock</span>
           <span className="text-2xl font-black text-rose-950 font-display mt-0.5 block">
             {outOfStockCount}
           </span>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-[#E7DFD3] shadow-xs">
-          <span className="text-[11px] font-bold text-[#6F655C] block">Total Stock Valuation</span>
-          <span className="text-2xl font-black text-[#B8402A] font-display mt-0.5 block tabular-nums">
+        <div className="bg-white p-4 rounded-2xl border border-[#d7e3d0] shadow-xs">
+          <span className="text-[11px] font-bold text-[#3b4836] block">Total Stock Valuation</span>
+          <span className="text-2xl font-black text-[#167a00] font-display mt-0.5 block tabular-nums">
             {formatINR(totalValuation)}
           </span>
         </div>
@@ -345,7 +345,7 @@ export function InventoryManager({
 
       {activeTab === "items" ? (
         /* STOCK ITEMS TABLE */
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <button
@@ -353,7 +353,7 @@ export function InventoryManager({
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
                   filterLowStockOnly
                     ? "bg-amber-100 text-amber-900 border-amber-300"
-                    : "bg-[#FAF7F2] text-[#6F655C] border-[#E7DFD3] hover:bg-slate-100"
+                    : "bg-[#eef7e7] text-[#3b4836] border-[#d7e3d0] hover:bg-slate-100"
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-700" />
@@ -362,13 +362,13 @@ export function InventoryManager({
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-[#6F655C] absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-[#3b4836] absolute left-3 top-2.5" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search raw materials..."
-                className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none"
+                className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
@@ -376,7 +376,7 @@ export function InventoryManager({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">
+                <tr className="border-b border-[#d7e3d0] text-[#3b4836] font-semibold">
                   <th className="py-2.5 px-3">Item Name</th>
                   <th className="py-2.5 px-3">Current Stock</th>
                   <th className="py-2.5 px-3">Status</th>
@@ -386,22 +386,22 @@ export function InventoryManager({
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E7DFD3]">
+              <tbody className="divide-y divide-[#d7e3d0]">
                 {filteredItems.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-[#6F655C]">
+                    <td colSpan={7} className="py-12 text-center text-[#3b4836]">
                       No inventory items found. Click &quot;Add Material&quot; to begin.
                     </td>
                   </tr>
                 ) : (
                   filteredItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-[#FAF7F2]/50 transition">
-                      <td className="py-3 px-3 font-bold text-[#1F1A17]">
+                    <tr key={item.id} className="hover:bg-[#eef7e7]/50 transition">
+                      <td className="py-3 px-3 font-bold text-[#0f1a0c]">
                         {item.name}
                       </td>
 
-                      <td className="py-3 px-3 font-mono font-black text-sm text-[#1F1A17]">
-                        {item.current_qty} <span className="text-xs font-normal text-[#6F655C]">{item.unit}</span>
+                      <td className="py-3 px-3 font-mono font-black text-sm text-[#0f1a0c]">
+                        {item.current_qty} <span className="text-xs font-normal text-[#3b4836]">{item.unit}</span>
                       </td>
 
                       <td className="py-3 px-3">
@@ -420,15 +420,15 @@ export function InventoryManager({
                         )}
                       </td>
 
-                      <td className="py-3 px-3 text-[#6F655C] font-semibold">
+                      <td className="py-3 px-3 text-[#3b4836] font-semibold">
                         {item.low_stock_threshold} {item.unit}
                       </td>
 
-                      <td className="py-3 px-3 text-[#6F655C] font-semibold tabular-nums">
+                      <td className="py-3 px-3 text-[#3b4836] font-semibold tabular-nums">
                         {formatINR(item.cost_per_unit)} / {item.unit}
                       </td>
 
-                      <td className="py-3 px-3 font-bold text-[#1F1A17] tabular-nums">
+                      <td className="py-3 px-3 font-bold text-[#0f1a0c] tabular-nums">
                         {formatINR(item.current_qty * item.cost_per_unit)}
                       </td>
 
@@ -450,14 +450,14 @@ export function InventoryManager({
                           </button>
                           <button
                             onClick={() => handleOpenEdit(item)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-[#1F1A17] hover:bg-[#FAF7F2] transition"
+                            className="p-1 rounded-lg text-slate-400 hover:text-[#0f1a0c] hover:bg-[#eef7e7] transition"
                             title="Edit"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleDeleteItem(item.id)}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-[#FAF7F2] transition"
+                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-[#eef7e7] transition"
                             title="Delete"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -473,12 +473,12 @@ export function InventoryManager({
         </div>
       ) : (
         /* STOCK MOVEMENTS LOG */
-        <div className="bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
           <div>
-            <h2 className="text-base font-bold text-[#1F1A17] font-display">
+            <h2 className="text-base font-bold text-[#0f1a0c] font-display">
               Stock Movement History
             </h2>
-            <p className="text-xs text-[#6F655C]">
+            <p className="text-xs text-[#3b4836]">
               Audit trail of purchases, wastage entries, and inventory adjustments.
             </p>
           </div>
@@ -486,7 +486,7 @@ export function InventoryManager({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E7DFD3] text-[#6F655C] font-semibold">
+                <tr className="border-b border-[#d7e3d0] text-[#3b4836] font-semibold">
                   <th className="py-2.5 px-3">Date & Time</th>
                   <th className="py-2.5 px-3">Item</th>
                   <th className="py-2.5 px-3">Type</th>
@@ -494,17 +494,17 @@ export function InventoryManager({
                   <th className="py-2.5 px-3">Reason / Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E7DFD3]">
+              <tbody className="divide-y divide-[#d7e3d0]">
                 {movements.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-12 text-center text-[#6F655C]">
+                    <td colSpan={5} className="py-12 text-center text-[#3b4836]">
                       No stock movements recorded yet.
                     </td>
                   </tr>
                 ) : (
                   movements.map((m) => (
-                    <tr key={m.id} className="hover:bg-[#FAF7F2]/50 transition">
-                      <td className="py-3 px-3 text-[#6F655C] font-medium whitespace-nowrap">
+                    <tr key={m.id} className="hover:bg-[#eef7e7]/50 transition">
+                      <td className="py-3 px-3 text-[#3b4836] font-medium whitespace-nowrap">
                         {new Date(m.created_at).toLocaleString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -513,7 +513,7 @@ export function InventoryManager({
                         })}
                       </td>
 
-                      <td className="py-3 px-3 font-bold text-[#1F1A17]">
+                      <td className="py-3 px-3 font-bold text-[#0f1a0c]">
                         {m.item_name}
                       </td>
 
@@ -539,7 +539,7 @@ export function InventoryManager({
                         </span>
                       </td>
 
-                      <td className="py-3 px-3 text-[#6F655C] italic">
+                      <td className="py-3 px-3 text-[#3b4836] italic">
                         {m.note || "—"}
                       </td>
                     </tr>
@@ -554,7 +554,7 @@ export function InventoryManager({
       {/* CREATE / EDIT ITEM MODAL */}
       {isItemFormOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative">
             <button
               onClick={() => setIsItemFormOpen(false)}
               className="absolute top-4 right-4 p-1 text-slate-400 hover:text-slate-600"
@@ -562,13 +562,13 @@ export function InventoryManager({
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-base font-bold text-[#1F1A17] font-display">
+            <h3 className="text-base font-bold text-[#0f1a0c] font-display">
               {editingItem ? "Edit Material" : "Add Raw Material"}
             </h3>
 
             <form onSubmit={handleSaveItem} className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                   Item Name
                 </label>
                 <input
@@ -577,13 +577,13 @@ export function InventoryManager({
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Arabica Coffee Beans, Amul Milk"
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                  <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                     Unit
                   </label>
                   <input
@@ -592,13 +592,13 @@ export function InventoryManager({
                     value={formData.unit}
                     onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
                     placeholder="kg, L, pack, pcs"
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                   />
                 </div>
 
                 {!editingItem && (
                   <div>
-                    <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                    <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                       Opening Stock
                     </label>
                     <input
@@ -609,7 +609,7 @@ export function InventoryManager({
                       onChange={(e) =>
                         setFormData({ ...formData, current_qty: Number(e.target.value) || 0 })
                       }
-                      className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                      className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                     />
                   </div>
                 )}
@@ -617,7 +617,7 @@ export function InventoryManager({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                  <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                     Low Stock Alert
                   </label>
                   <input
@@ -631,12 +631,12 @@ export function InventoryManager({
                         low_stock_threshold: Number(e.target.value) || 0,
                       })
                     }
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                  <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                     Cost / Unit (₹)
                   </label>
                   <input
@@ -647,7 +647,7 @@ export function InventoryManager({
                     onChange={(e) =>
                       setFormData({ ...formData, cost_per_unit: Number(e.target.value) || 0 })
                     }
-                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                    className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                   />
                 </div>
               </div>
@@ -662,14 +662,14 @@ export function InventoryManager({
                 <button
                   type="button"
                   onClick={() => setIsItemFormOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C]"
+                  className="flex-1 py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 py-2.5 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs flex items-center justify-center gap-1.5"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                   <span>Save Material</span>
@@ -683,7 +683,7 @@ export function InventoryManager({
       {/* QUICK MOVEMENT / ADJUSTMENT MODAL */}
       {adjustingItem && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150 relative">
             <button
               onClick={() => setAdjustingItem(null)}
               className="absolute top-4 right-4 p-1 text-slate-400 hover:text-slate-600"
@@ -692,24 +692,24 @@ export function InventoryManager({
             </button>
 
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#6F655C] block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#3b4836] block">
                 {adjustmentType === "purchase"
                   ? "Receive Stock"
                   : adjustmentType === "wastage"
                   ? "Log Spoilage / Wastage"
                   : "Manual Adjustment"}
               </span>
-              <h3 className="text-base font-bold text-[#1F1A17] font-display">
+              <h3 className="text-base font-bold text-[#0f1a0c] font-display">
                 {adjustingItem.name}
               </h3>
-              <p className="text-xs text-[#6F655C]">
+              <p className="text-xs text-[#3b4836]">
                 Current stock: <strong>{adjustingItem.current_qty} {adjustingItem.unit}</strong>
               </p>
             </div>
 
             <form onSubmit={handleSaveMovement} className="space-y-3">
               <div>
-                <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                   Quantity ({adjustingItem.unit})
                 </label>
                 <input
@@ -719,12 +719,12 @@ export function InventoryManager({
                   required
                   value={adjustQty || ""}
                   onChange={(e) => setAdjustQty(Number(e.target.value) || 0)}
-                  className="w-full text-base font-bold px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                  className="w-full text-base font-bold px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#1F1A17] block mb-1">
+                <label className="text-xs font-bold text-[#0f1a0c] block mb-1">
                   Reason / Note
                 </label>
                 <input
@@ -738,7 +738,7 @@ export function InventoryManager({
                       ? "Spillage / expired / spoiled"
                       : "Inventory count correction"
                   }
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                 />
               </div>
 
@@ -746,7 +746,7 @@ export function InventoryManager({
                 <button
                   type="button"
                   onClick={() => setAdjustingItem(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C]"
+                  className="flex-1 py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836]"
                 >
                   Cancel
                 </button>
@@ -756,7 +756,7 @@ export function InventoryManager({
                   className={`flex-1 py-2.5 rounded-xl text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 ${
                     adjustmentType === "wastage"
                       ? "bg-rose-600 hover:bg-rose-700"
-                      : "bg-[#B8402A] hover:bg-[#A03520]"
+                      : "bg-[#167a00] hover:bg-[#0f5c00]"
                   }`}
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}

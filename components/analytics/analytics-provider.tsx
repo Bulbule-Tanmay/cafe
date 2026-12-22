@@ -85,9 +85,9 @@ export function AnalyticsProvider() {
         <div
           role="region"
           aria-label="Privacy and Cookie Consent"
-          className="fixed bottom-4 right-4 z-50 max-w-sm p-4 rounded-2xl bg-white border border-[#E7DFD3] shadow-lg text-xs space-y-3 font-sans animate-in fade-in slide-in-from-bottom-2 duration-300"
+          className="fixed bottom-4 right-4 z-50 max-w-sm p-4 rounded-2xl bg-white border border-[#d7e3d0] shadow-lg text-xs space-y-3 font-sans animate-in fade-in slide-in-from-bottom-2 duration-300"
         >
-          <p className="text-[#554D47] leading-relaxed">
+          <p className="text-[#3b4836] leading-relaxed">
             We use privacy-friendly, non-identifying telemetry to measure website performance and improve restaurant operations tools.
           </p>
           <div className="flex items-center justify-end gap-2">
@@ -95,14 +95,14 @@ export function AnalyticsProvider() {
               variant="outline"
               size="sm"
               onClick={() => handleConsent(false)}
-              className="text-[11px] h-7 px-3 text-[#6F655C] hover:text-[#1F1A17]"
+              className="text-[11px] h-7 px-3 text-[#3b4836] hover:text-[#0f1a0c]"
             >
               Essential Only
             </Button>
             <Button
               size="sm"
               onClick={() => handleConsent(true)}
-              className="text-[11px] h-7 px-3 bg-[#B8402A] hover:bg-[#A03520] text-white"
+              className="text-[11px] h-7 px-3 bg-[#167a00] hover:bg-[#0f5c00] text-white"
             >
               Accept Analytics
             </Button>

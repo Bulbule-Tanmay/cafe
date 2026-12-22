@@ -58,8 +58,8 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
       >
         <defs>
           <linearGradient id="mrrGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#B8402A" stopOpacity="0.25" />
-            <stop offset="100%" stopColor="#B8402A" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="#167a00" stopOpacity="0.25" />
+            <stop offset="100%" stopColor="#167a00" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -74,7 +74,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
                 y1={y}
                 x2={width - paddingX}
                 y2={y}
-                stroke="#EFEBE4"
+                stroke="#d7e3d0"
                 strokeDasharray="4 4"
                 strokeWidth="1"
               />
@@ -83,7 +83,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
                 y={y + 3}
                 textAnchor="end"
                 fontSize="9"
-                fill="#8E857B"
+                fill="#3b4836"
                 className="tabular-nums font-mono"
               >
                 ₹{val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
@@ -99,7 +99,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
         <path
           d={linePath}
           fill="none"
-          stroke="#B8402A"
+          stroke="#167a00"
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -113,7 +113,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
               cy={p.y}
               r={hoveredIndex === i ? 6 : 4}
               fill="#FFFFFF"
-              stroke="#B8402A"
+              stroke="#167a00"
               strokeWidth={hoveredIndex === i ? 3 : 2}
               className="cursor-pointer transition-all"
               onMouseEnter={() => setHoveredIndex(i)}
@@ -125,7 +125,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
               y={height - 8}
               textAnchor="middle"
               fontSize="9"
-              fill="#8E857B"
+              fill="#3b4836"
               fontWeight={hoveredIndex === i ? "bold" : "normal"}
             >
               {p.label}
@@ -142,7 +142,7 @@ export function MrrGrowthChart({ data }: MrrGrowthChartProps) {
               width="80"
               height="22"
               rx="4"
-              fill="#1C1A17"
+              fill="#0f1a0c"
               className="shadow-md"
             />
             <text
@@ -269,7 +269,7 @@ export function DailyOrdersChart({ data }: DailyOrdersChartProps) {
           y1={height - paddingY}
           x2={width - paddingX}
           y2={height - paddingY}
-          stroke="#EFEBE4"
+          stroke="#d7e3d0"
           strokeWidth="1"
         />
 
@@ -287,7 +287,7 @@ export function DailyOrdersChart({ data }: DailyOrdersChartProps) {
                 width={barWidth}
                 height={barHeight}
                 rx="2"
-                fill={isHovered ? "#B8402A" : "#D46B55"}
+                fill={isHovered ? "#167a00" : "#45c800"}
                 className="cursor-pointer transition-colors"
                 onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
@@ -301,7 +301,7 @@ export function DailyOrdersChart({ data }: DailyOrdersChartProps) {
                     width="80"
                     height="20"
                     rx="4"
-                    fill="#1C1A17"
+                    fill="#0f1a0c"
                   />
                   <text
                     x={Math.max(10, Math.min(width - 90, x - 35)) + 40}

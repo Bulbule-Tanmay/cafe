@@ -93,7 +93,7 @@ export function TrialsDashboard({ initialTrials }: TrialsDashboardProps) {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF7F2] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
+              <thead className="bg-[#eef7e7] text-muted font-bold border-b border-line uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="px-5 py-3">Restaurant</th>
                   <th className="px-5 py-3">Days Remaining</th>
@@ -112,7 +112,7 @@ export function TrialsDashboard({ initialTrials }: TrialsDashboardProps) {
                   </tr>
                 ) : (
                   filtered.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                    <tr key={t.id} className="hover:bg-[#eef7e7]/60 transition-colors">
                       <td className="px-5 py-3">
                         <Link
                           href={`/admin/restaurants/${t.id}`}

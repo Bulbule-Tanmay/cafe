@@ -57,7 +57,7 @@ export default function KdsVsThermalKotArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function KdsVsThermalKotArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function KdsVsThermalKotArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Kitchen Operations &amp; Speed of Service
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Kitchen Display Systems (KDS) vs. Thermal Paper KOT Printers
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function KdsVsThermalKotArticle() {
             <span>6 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Paper kitchen order tickets (KOTs) are prone to physical loss, grease staining, and chronological confusion during peak rush hours. A digital <strong>Kitchen Display System (KDS)</strong> replaces paper clutter with a synchronized visual kanban board. Line cooks and baristas gain color-coded ticket aging alerts, multi-item batching views, and real-time order status synchronization without paper consumable costs.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Why do paper KOTs break down during commercial kitchen rushes?
             </h2>
             <p>
@@ -138,7 +138,7 @@ export default function KdsVsThermalKotArticle() {
             <p>
               During a sustained 90-minute rush, this workflow experiences severe operational failure points:
             </p>
-            <ul className="text-xs text-[#6F655C] space-y-1.5 list-disc pl-5">
+            <ul className="text-xs text-[#3b4836] space-y-1.5 list-disc pl-5">
               <li><strong>Lost &amp; Dropped Tickets:</strong> Slips fall beneath fryers, blow away from kitchen exhaust airflow, or get soaked in sauce spills.</li>
               <li><strong>Zero Aging Visibility:</strong> A paper slip cannot tell the head chef that Table 7 has been waiting 22 minutes for their eggs Benedict while Table 12 received their pancakes in 6 minutes.</li>
               <li><strong>Printer Maintenance Downtime:</strong> Running out of thermal paper rolls mid-rush halts order transmission until replacement rolls are fetched from backroom storage.</li>
@@ -147,29 +147,29 @@ export default function KdsVsThermalKotArticle() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               How Digital KDS Modernizes the Prep Line
             </h2>
             <p>
               By mounting a simple 10-inch tablet, iPad, or commercial touchscreen monitor above the kitchen line, kitchen workflows transform from chaos to calm orchestration:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
                 <div className="flex items-center gap-2 text-[#52796F] font-bold text-sm">
                   <Clock className="w-4 h-4" />
                   <span>Color-Coded Aging Timers</span>
                 </div>
-                <p className="text-xs text-[#554D47]">
+                <p className="text-xs text-[#3b4836]">
                   Tickets change color automatically based on elapsed prep time: green under 7 minutes, amber between 7 and 14 minutes, and pulsing red past 15 minutes, alerting expediters instantly.
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-white border border-[#E7DFD3] space-y-2">
+              <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
                 <div className="flex items-center gap-2 text-[#52796F] font-bold text-sm">
                   <Monitor className="w-4 h-4" />
                   <span>One-Tap Status Transitions</span>
                 </div>
-                <p className="text-xs text-[#554D47]">
+                <p className="text-xs text-[#3b4836]">
                   Chefs tap a card to advance it from <em>Pending</em> to <em>Preparing</em> and <em>Ready</em>. Front-of-house staff instantly see order readiness on their dashboard without screaming across the pass.
                 </p>
               </div>
@@ -177,19 +177,19 @@ export default function KdsVsThermalKotArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Financial Calculation: Paper Rolls vs. Screen Investment
             </h2>
             <p>
               As an illustration, a busy café that uses 4 to 6 rolls of 80mm thermal paper a day across the kitchen, barista station, and billing counter, at ₹35 to ₹50 per roll, would spend roughly <strong>₹4,000 to ₹9,000 every month on paper alone</strong>. Roll usage and prices vary, so plug in your own numbers.
             </p>
             <p>
-              A single refurbished Android tablet running Cryemic&apos;s <Link href="/features/kds" className="text-[#B8402A] underline font-medium">Kitchen Display System</Link> costs approximately ₹6,000 as a one-time hardware purchase, paying for itself entirely within 45 to 60 days while eliminating paper waste permanently.
+              A single refurbished Android tablet running Cryemic&apos;s <Link href="/features/kds" className="text-[#167a00] underline font-medium">Kitchen Display System</Link> costs approximately ₹6,000 as a one-time hardware purchase, paying for itself entirely within 45 to 60 days while eliminating paper waste permanently.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Hybrid Support for Traditional Kitchens
             </h2>
             <p>
@@ -199,18 +199,18 @@ export default function KdsVsThermalKotArticle() {
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -219,7 +219,7 @@ export default function KdsVsThermalKotArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Equip Your Kitchen with Live Digital Displays
           </h3>
@@ -228,7 +228,7 @@ export default function KdsVsThermalKotArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

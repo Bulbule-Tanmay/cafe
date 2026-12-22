@@ -3,33 +3,35 @@ import { cn } from "@/lib/utils";
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+  variant?: "primary" | "brand" | "secondary" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg" | "icon";
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", children, disabled, ...props }, ref) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer";
+      "inline-flex items-center justify-center font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-deep focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer active:scale-[0.98]";
 
     const variantStyles = {
       primary:
-        "bg-primary text-white hover:bg-primary-hover shadow-xs active:translate-y-px",
+        "bg-brand text-ink hover:bg-ink hover:text-white font-display font-extrabold [font-stretch:88%]",
+      brand:
+        "bg-brand text-ink hover:bg-ink hover:text-white font-display font-extrabold [font-stretch:88%]",
       secondary:
-        "bg-[#F2ECE1] text-ink hover:bg-[#E7DFD3] border border-line",
+        "bg-wash text-ink hover:bg-[#dff0d4] border border-[#2b9a0029]",
       outline:
-        "border border-line bg-surface text-ink hover:bg-bg hover:border-[#D5CABE]",
+        "border border-[#0f1a0c29] bg-white text-ink hover:border-brand-deep hover:bg-wash",
       ghost:
-        "text-ink hover:bg-[#F2ECE1] hover:text-ink",
+        "text-ink hover:bg-wash hover:text-ink",
       danger:
-        "bg-danger text-white hover:bg-[#962019] shadow-xs",
+        "bg-danger text-white hover:bg-[#962019]",
     };
 
     const sizeStyles = {
-      sm: "h-8 px-3 text-xs rounded-[6px] gap-1.5",
-      md: "h-10 px-4 text-sm rounded-[8px] gap-2",
-      lg: "h-12 px-6 text-base rounded-[8px] gap-2.5",
-      icon: "h-10 w-10 p-0 rounded-[8px]",
+      sm: "h-9 px-3.5 text-xs rounded-full gap-1.5",
+      md: "h-10 px-5 text-sm rounded-full gap-2",
+      lg: "h-12 px-7 text-base rounded-full gap-2.5",
+      icon: "h-10 w-10 p-0 rounded-full",
     };
 
     return (

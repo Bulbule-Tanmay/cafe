@@ -57,7 +57,7 @@ export default function DynamicUpiQrArticle() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#1F1A17] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#eef7e7] text-[#0f1a0c] flex flex-col font-sans">
       <JsonLd
         graph={[
           buildBlogPostingSchema({
@@ -73,22 +73,22 @@ export default function DynamicUpiQrArticle() {
         ]}
       />
 
-      <header className="border-b border-[#E7DFD3] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
+      <header className="border-b border-[#d7e3d0] bg-white/90 backdrop-blur-xs sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#B8402A] flex items-center justify-center text-white shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#167a00] flex items-center justify-center text-white shadow-xs">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
-            <span className="font-display text-xl font-bold tracking-tight text-[#1F1A17]">
+            <span className="font-display text-xl font-bold tracking-tight text-[#0f1a0c]">
               {APP_CONFIG.name}
             </span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link href="/blog" className="text-xs font-semibold text-[#6F655C] hover:text-[#1F1A17]">
+            <Link href="/blog" className="text-xs font-semibold text-[#3b4836] hover:text-[#0f1a0c]">
               All Articles
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="text-xs font-semibold bg-[#B8402A] hover:bg-[#A03520] text-white">
+              <Button size="sm" className="text-xs font-semibold bg-[#167a00] hover:bg-[#0f5c00] text-white">
                 Register Café
               </Button>
             </Link>
@@ -100,15 +100,15 @@ export default function DynamicUpiQrArticle() {
         <Breadcrumbs items={breadcrumbItems} />
 
         <header className="space-y-4">
-          <Badge variant="primary" className="text-xs font-bold bg-[#B8402A]/10 text-[#B8402A] border-[#B8402A]/20">
+          <Badge variant="primary" className="text-xs font-bold bg-[#167a00]/10 text-[#167a00] border-[#167a00]/20">
             Payments &amp; Settlement Architecture
           </Badge>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#1F1A17] tracking-tight leading-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-black text-[#0f1a0c] tracking-tight leading-tight">
             Dynamic UPI QR on Bills vs. Static Counter Standees
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#6F655C] pb-2 border-b border-[#E7DFD3]">
+          <div className="flex items-center gap-4 text-xs text-[#3b4836] pb-2 border-b border-[#d7e3d0]">
             <span>By Tanmay Bulbule, Founder</span>
             <span>·</span>
             <span>Last updated: November 21, 2026</span>
@@ -116,20 +116,20 @@ export default function DynamicUpiQrArticle() {
             <span>5 min read</span>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#E7DFD3] text-xs space-y-1.5 shadow-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#B8402A] uppercase tracking-wider text-[10px]">
+          <div className="p-4 rounded-2xl bg-white border border-[#d7e3d0] text-xs space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#167a00] uppercase tracking-wider text-[10px]">
               <Zap className="w-3.5 h-3.5" />
               <span>Article TL;DR</span>
             </div>
-            <p className="text-[#554D47] leading-relaxed">
+            <p className="text-[#3b4836] leading-relaxed">
               Static QR standees on café billing counters cause severe peak-hour bottlenecks and underpayment risks because diners must manually enter rupee totals and wait for noisy soundbox voice confirmations. By contrast, <strong>Dynamic Bharat UPI QR codes</strong> encode the exact calculated bill total and invoice ID directly into the QR payload. Scanning opens GPay, PhonePe, or Paytm with the locked payable amount, enabling table-side settlement in under 4 seconds.
             </p>
           </div>
         </header>
 
-        <article className="space-y-8 text-sm text-[#554D47] leading-relaxed">
+        <article className="space-y-8 text-sm text-[#3b4836] leading-relaxed">
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               What happens at the cash counter during Sunday brunch?
             </h2>
             <p>
@@ -138,7 +138,7 @@ export default function DynamicUpiQrArticle() {
             <p>
               Each guest must:
             </p>
-            <ol className="text-xs text-[#554D47] space-y-1.5 list-decimal pl-5">
+            <ol className="text-xs text-[#3b4836] space-y-1.5 list-decimal pl-5">
               <li>Open their UPI scanner app and frame the standee.</li>
               <li>Ask the cashier: <em>&quot;How much was Table 4 again?&quot;</em></li>
               <li>Manually type the amount (e.g. ₹847).</li>
@@ -151,7 +151,7 @@ export default function DynamicUpiQrArticle() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               The Underpayment &amp; Spoofing Vulnerability
             </h2>
             <p>
@@ -162,7 +162,7 @@ export default function DynamicUpiQrArticle() {
                 <AlertOctagon className="w-4 h-4 shrink-0" />
                 <span>Real Counter Risks with Static Standees</span>
               </div>
-              <ul className="text-xs text-[#6F655C] space-y-1.5 list-disc pl-4">
+              <ul className="text-xs text-[#3b4836] space-y-1.5 list-disc pl-4">
                 <li><strong>Accidental Typographical Errors:</strong> A diner whose bill is ₹650 accidentally inputs ₹560. In the rush, cashiers frequently fail to cross-check the exact digits on the customer&apos;s phone screen.</li>
                 <li><strong>Spoofed Payment Screens:</strong> Fake payment generator apps allow unscrupulous actors to display an authentic-looking &quot;Payment Successful&quot; green tick animation without actually transferring funds.</li>
                 <li><strong>Delayed Soundbox Latency:</strong> During cellular network congestion, smart soundboxes can lag by 30 to 60 seconds, forcing awkward standoffs between staff and customers who insist they have already paid.</li>
@@ -171,13 +171,13 @@ export default function DynamicUpiQrArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               How Dynamic UPI QR Architecture Eliminates Errors
             </h2>
             <p>
               A dynamic UPI QR code implements the official National Payments Corporation of India (NPCI) Bharat UPI URI specification:
             </p>
-            <div className="p-4 rounded-xl bg-[#1F1A17] text-[#FAF7F2] font-mono text-xs overflow-x-auto">
+            <div className="p-4 rounded-xl bg-[#0f1a0c] text-[#eef7e7] font-mono text-xs overflow-x-auto">
               <code>upi://pay?pa=merchant@okaxis&amp;pn=CryemicCafe&amp;am=480.00&amp;cu=INR&amp;tr=INV-2026-0842</code>
             </div>
             <p>
@@ -189,31 +189,31 @@ export default function DynamicUpiQrArticle() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+            <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
               Zero Merchant Discount Rate (0% MDR)
             </h2>
             <p>
               Unlike credit card swipe machines (which consume 1.5% to 2.2% of every bill in swipe machine MDR) or proprietary wallet gateways, direct bank-to-bank UPI transfers via merchant VPAs carry <strong>0% MDR</strong> under Indian regulatory guidelines. Every single rupee paid by your diners hits your current bank account intact.
             </p>
             <p>
-              Test generating a custom dynamic UPI QR code for your own café with our free <Link href="/tools/upi-qr-generator" className="text-[#B8402A] underline font-medium">UPI QR Code Generator Tool</Link>.
+              Test generating a custom dynamic UPI QR code for your own café with our free <Link href="/tools/upi-qr-generator" className="text-[#167a00] underline font-medium">UPI QR Code Generator Tool</Link>.
             </p>
           </section>
         </article>
 
         {/* FAQs */}
-        <section className="space-y-6 pt-6 border-t border-[#E7DFD3]">
-          <h2 className="font-display text-2xl font-bold text-[#1F1A17]">
+        <section className="space-y-6 pt-6 border-t border-[#d7e3d0]">
+          <h2 className="font-display text-2xl font-bold text-[#0f1a0c]">
             Frequently Asked Questions
           </h2>
           <div className="grid grid-cols-1 gap-4">
             {ARTICLE_FAQS.map((faq, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#E7DFD3] space-y-2 shadow-xs">
-                <h3 className="text-sm font-bold text-[#1F1A17] flex items-start gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#B8402A] shrink-0 mt-0.5" />
+              <div key={idx} className="bg-white p-6 rounded-2xl border border-[#d7e3d0] space-y-2 shadow-xs">
+                <h3 className="text-sm font-bold text-[#0f1a0c] flex items-start gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#167a00] shrink-0 mt-0.5" />
                   <span>{faq.question}</span>
                 </h3>
-                <p className="text-xs text-[#554D47] leading-relaxed pl-6">
+                <p className="text-xs text-[#3b4836] leading-relaxed pl-6">
                   {faq.answer}
                 </p>
               </div>
@@ -222,7 +222,7 @@ export default function DynamicUpiQrArticle() {
         </section>
 
         {/* CTA */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#1F1A17] to-[#2E2620] text-white text-center space-y-5">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-[#0f1a0c] to-[#2E2620] text-white text-center space-y-5">
           <h3 className="font-display text-2xl font-bold">
             Automate Bill Settlements with Dynamic UPI
           </h3>
@@ -231,7 +231,7 @@ export default function DynamicUpiQrArticle() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link href="/signup">
-              <Button size="lg" className="bg-[#B8402A] hover:bg-[#A03520] text-white font-bold text-xs px-6">
+              <Button size="lg" className="bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold text-xs px-6">
                 Start 14-Day Free Trial <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>

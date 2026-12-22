@@ -54,7 +54,7 @@ export default function PreviewBillingPage() {
   ];
 
   return (
-    <div className="p-6 bg-[#FAF7F2] min-h-screen">
+    <div className="p-6 bg-[#eef7e7] min-h-screen">
       <BillingView
         restaurant={mockRestaurant}
         initialActiveOrders={mockActiveOrders}

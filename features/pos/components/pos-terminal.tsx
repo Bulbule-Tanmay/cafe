@@ -256,17 +256,17 @@ export function POSTerminal({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* LEFT PANE: MENU CATEGORIES & TOUCH GRID (7 cols) */}
-      <div className="lg:col-span-7 bg-white rounded-2xl p-4 border border-[#E7DFD3] shadow-xs space-y-4">
+      <div className="lg:col-span-7 bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs space-y-4">
         {/* Search & Veg Filter */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#6F655C] absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#3b4836] absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search coffee, toasties, bakes..."
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#B8402A]"
+              className="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#167a00]"
             />
           </div>
 
@@ -276,7 +276,7 @@ export function POSTerminal({
             className={`px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 shrink-0 ${
               vegOnly
                 ? "bg-emerald-50 border-emerald-300 text-emerald-800 ring-2 ring-emerald-200"
-                : "bg-white border-[#E7DFD3] text-[#6F655C] hover:bg-slate-50"
+                : "bg-white border-[#d7e3d0] text-[#3b4836] hover:bg-slate-50"
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-600" />
@@ -291,8 +291,8 @@ export function POSTerminal({
             onClick={() => setSelectedCategory("all")}
             className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition ${
               selectedCategory === "all"
-                ? "bg-[#B8402A] text-white shadow-xs"
-                : "bg-[#FAF7F2] text-[#6F655C] hover:bg-slate-100 border border-[#E7DFD3]"
+                ? "bg-[#167a00] text-white shadow-xs"
+                : "bg-[#eef7e7] text-[#3b4836] hover:bg-slate-100 border border-[#d7e3d0]"
             }`}
           >
             All Items ({items.length})
@@ -304,8 +304,8 @@ export function POSTerminal({
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3 py-1.5 rounded-full font-bold whitespace-nowrap transition ${
                 selectedCategory === cat.id
-                  ? "bg-[#B8402A] text-white shadow-xs"
-                  : "bg-[#FAF7F2] text-[#6F655C] hover:bg-slate-100 border border-[#E7DFD3]"
+                  ? "bg-[#167a00] text-white shadow-xs"
+                  : "bg-[#eef7e7] text-[#3b4836] hover:bg-slate-100 border border-[#d7e3d0]"
               }`}
             >
               {cat.name}
@@ -316,7 +316,7 @@ export function POSTerminal({
         {/* Items Touch Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[620px] overflow-y-auto pr-1">
           {filteredItems.length === 0 ? (
-            <div className="col-span-full py-16 text-center text-[#6F655C] text-xs">
+            <div className="col-span-full py-16 text-center text-[#3b4836] text-xs">
               No matching items found.
             </div>
           ) : (
@@ -330,7 +330,7 @@ export function POSTerminal({
                   key={item.id}
                   type="button"
                   onClick={() => handleItemClick(item)}
-                  className="bg-[#FAF7F2]/50 hover:bg-[#FAF7F2] active:scale-[0.98] border border-[#E7DFD3] hover:border-[#B8402A]/40 rounded-xl p-3 text-left transition flex flex-col justify-between h-36 relative group shadow-xs"
+                  className="bg-[#eef7e7]/50 hover:bg-[#eef7e7] active:scale-[0.98] border border-[#d7e3d0] hover:border-[#167a00]/40 rounded-xl p-3 text-left transition flex flex-col justify-between h-36 relative group shadow-xs"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-1 mb-1">
@@ -341,20 +341,20 @@ export function POSTerminal({
                         </span>
                       )}
                     </div>
-                    <h3 className="text-xs font-bold text-[#1F1A17] line-clamp-2 leading-tight">
+                    <h3 className="text-xs font-bold text-[#0f1a0c] line-clamp-2 leading-tight">
                       {item.name}
                     </h3>
                   </div>
 
-                  <div className="flex items-end justify-between mt-2 pt-2 border-t border-[#E7DFD3]/60">
-                    <span className="text-xs font-extrabold text-[#1F1A17] font-display tabular-nums">
+                  <div className="flex items-end justify-between mt-2 pt-2 border-t border-[#d7e3d0]/60">
+                    <span className="text-xs font-extrabold text-[#0f1a0c] font-display tabular-nums">
                       {formatINR(item.price)}
                     </span>
                     <div
                       className={`w-7 h-7 rounded-lg flex items-center justify-center transition ${
                         inCartCount > 0
-                          ? "bg-[#B8402A] text-white font-bold text-xs"
-                          : "bg-white text-[#B8402A] border border-[#E7DFD3] group-hover:border-[#B8402A]"
+                          ? "bg-[#167a00] text-white font-bold text-xs"
+                          : "bg-white text-[#167a00] border border-[#d7e3d0] group-hover:border-[#167a00]"
                       }`}
                     >
                       {inCartCount > 0 ? inCartCount : <Plus className="w-4 h-4" />}
@@ -368,10 +368,10 @@ export function POSTerminal({
       </div>
 
       {/* RIGHT PANE: ORDER TICKET & ACTIONS (5 cols) */}
-      <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-[#E7DFD3] shadow-xs space-y-4">
+      <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-[#d7e3d0] shadow-xs space-y-4">
         {/* Table Selector */}
         <div>
-          <label className="text-xs font-bold text-[#1F1A17] block mb-1.5">
+          <label className="text-xs font-bold text-[#0f1a0c] block mb-1.5">
             Select Dining Table
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -380,8 +380,8 @@ export function POSTerminal({
               onClick={() => setSelectedTableId(null)}
               className={`p-2.5 rounded-xl border text-xs font-bold text-center transition ${
                 selectedTableId === null
-                  ? "bg-[#1F1A17] text-white border-[#1F1A17] shadow-xs"
-                  : "bg-[#FAF7F2] text-[#1F1A17] border-[#E7DFD3] hover:bg-slate-100"
+                  ? "bg-[#0f1a0c] text-white border-[#0f1a0c] shadow-xs"
+                  : "bg-[#eef7e7] text-[#0f1a0c] border-[#d7e3d0] hover:bg-slate-100"
               }`}
             >
               🛍️ Takeaway / Counter
@@ -390,7 +390,7 @@ export function POSTerminal({
             <select
               value={selectedTableId || ""}
               onChange={(e) => setSelectedTableId(e.target.value || null)}
-              className="p-2.5 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] text-xs font-bold text-[#1F1A17] focus:bg-white focus:outline-none"
+              className="p-2.5 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] text-xs font-bold text-[#0f1a0c] focus:bg-white focus:outline-none"
             >
               <option value="">Choose Table...</option>
               {tables.map((tbl) => (
@@ -409,20 +409,20 @@ export function POSTerminal({
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="Guest Name (optional)"
-            className="text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+            className="text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
           />
           <input
             type="tel"
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
             placeholder="Phone (optional CRM)"
-            className="text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+            className="text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
           />
         </div>
 
         {/* Running Cart Lines */}
-        <div className="border border-[#E7DFD3] rounded-xl p-3 bg-[#FAF7F2]/40 space-y-2">
-          <div className="flex justify-between items-center text-[11px] font-bold text-[#6F655C] uppercase border-b border-[#E7DFD3] pb-1.5">
+        <div className="border border-[#d7e3d0] rounded-xl p-3 bg-[#eef7e7]/40 space-y-2">
+          <div className="flex justify-between items-center text-[11px] font-bold text-[#3b4836] uppercase border-b border-[#d7e3d0] pb-1.5">
             <span>Ticket Items ({cart.reduce((s, c) => s + c.qty, 0)})</span>
             <button
               type="button"
@@ -434,9 +434,9 @@ export function POSTerminal({
             </button>
           </div>
 
-          <div className="space-y-2 max-h-56 overflow-y-auto divide-y divide-[#E7DFD3]/60 pr-1">
+          <div className="space-y-2 max-h-56 overflow-y-auto divide-y divide-[#d7e3d0]/60 pr-1">
             {cart.length === 0 ? (
-              <div className="py-8 text-center text-[#6F655C] text-xs">
+              <div className="py-8 text-center text-[#3b4836] text-xs">
                 No items added to ticket yet. Tap any item on the left.
               </div>
             ) : (
@@ -449,11 +449,11 @@ export function POSTerminal({
                 return (
                   <div key={line.id} className="pt-2 flex items-start justify-between gap-2">
                     <div className="flex-1">
-                      <span className="text-xs font-bold text-[#1F1A17] block">
+                      <span className="text-xs font-bold text-[#0f1a0c] block">
                         {line.name}
                       </span>
                       {line.selectedModifiers.length > 0 && (
-                        <span className="text-[10px] text-[#6F655C] block">
+                        <span className="text-[10px] text-[#3b4836] block">
                           {line.selectedModifiers.map((m) => m.name).join(", ")}
                         </span>
                       )}
@@ -462,7 +462,7 @@ export function POSTerminal({
                           &quot;{line.itemNote}&quot;
                         </span>
                       )}
-                      <span className="text-xs font-bold text-[#1F1A17] tabular-nums mt-0.5 block">
+                      <span className="text-xs font-bold text-[#0f1a0c] tabular-nums mt-0.5 block">
                         {formatINR(lineTotal)}
                       </span>
                     </div>
@@ -471,7 +471,7 @@ export function POSTerminal({
                       <button
                         type="button"
                         onClick={() => handleUpdateQty(line.id, -1)}
-                        className="w-6 h-6 rounded-md bg-white border border-[#E7DFD3] flex items-center justify-center text-[#1F1A17] hover:bg-slate-100"
+                        className="w-6 h-6 rounded-md bg-white border border-[#d7e3d0] flex items-center justify-center text-[#0f1a0c] hover:bg-slate-100"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -479,7 +479,7 @@ export function POSTerminal({
                       <button
                         type="button"
                         onClick={() => handleUpdateQty(line.id, 1)}
-                        className="w-6 h-6 rounded-md bg-white border border-[#E7DFD3] flex items-center justify-center text-[#1F1A17] hover:bg-slate-100"
+                        className="w-6 h-6 rounded-md bg-white border border-[#d7e3d0] flex items-center justify-center text-[#0f1a0c] hover:bg-slate-100"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -504,14 +504,14 @@ export function POSTerminal({
           value={orderNote}
           onChange={(e) => setOrderNote(e.target.value)}
           placeholder="Special kitchen note (e.g. less ice, extra napkins)..."
-          className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+          className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
         />
 
         {/* Bill Summary */}
-        <div className="border-t border-[#E7DFD3] pt-3 space-y-1.5 text-xs text-[#6F655C]">
+        <div className="border-t border-[#d7e3d0] pt-3 space-y-1.5 text-xs text-[#3b4836]">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span className="font-semibold text-[#1F1A17]">
+            <span className="font-semibold text-[#0f1a0c]">
               {formatINR(billBreakdown.itemsSubtotal)}
             </span>
           </div>
@@ -521,9 +521,9 @@ export function POSTerminal({
               <span>{formatINR(billBreakdown.taxTotal)}</span>
             </div>
           )}
-          <div className="flex justify-between items-baseline pt-2 border-t border-[#E7DFD3] text-sm font-bold text-[#1F1A17]">
+          <div className="flex justify-between items-baseline pt-2 border-t border-[#d7e3d0] text-sm font-bold text-[#0f1a0c]">
             <span>Total Payable</span>
-            <span className="text-lg font-black text-[#B8402A] font-display tabular-nums">
+            <span className="text-lg font-black text-[#167a00] font-display tabular-nums">
               {formatINR(billBreakdown.grandTotal)}
             </span>
           </div>
@@ -549,9 +549,9 @@ export function POSTerminal({
             type="button"
             onClick={() => handlePlaceOrder(true)}
             disabled={cart.length === 0 || isSubmitting}
-            className="flex-1 py-3 px-3 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] hover:bg-slate-100 text-xs font-bold text-[#1F1A17] flex items-center justify-center gap-1.5 transition disabled:opacity-40"
+            className="flex-1 py-3 px-3 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] hover:bg-slate-100 text-xs font-bold text-[#0f1a0c] flex items-center justify-center gap-1.5 transition disabled:opacity-40"
           >
-            <Receipt className="w-4 h-4 text-[#B8402A]" />
+            <Receipt className="w-4 h-4 text-[#167a00]" />
             <span>Send & Pay</span>
           </button>
 
@@ -559,7 +559,7 @@ export function POSTerminal({
             type="button"
             onClick={() => handlePlaceOrder(false)}
             disabled={cart.length === 0 || isSubmitting}
-            className="flex-1 py-3 px-3 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-40"
+            className="flex-1 py-3 px-3 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-1.5 disabled:opacity-40"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -574,13 +574,13 @@ export function POSTerminal({
       {/* Modifier Dialog for customized items */}
       {customizingItem && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#E7DFD3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E7DFD3]">
+          <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-[#d7e3d0] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-2 border-b border-[#d7e3d0]">
               <div>
-                <h3 className="text-sm font-bold text-[#1F1A17] font-display">
+                <h3 className="text-sm font-bold text-[#0f1a0c] font-display">
                   Customize {customizingItem.name}
                 </h3>
-                <span className="text-xs font-extrabold text-[#B8402A]">
+                <span className="text-xs font-extrabold text-[#167a00]">
                   Base: {formatINR(customizingItem.price)}
                 </span>
               </div>
@@ -596,7 +596,7 @@ export function POSTerminal({
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
               {customizingItem.modifier_groups?.map((group) => (
                 <div key={group.id} className="space-y-1.5">
-                  <span className="text-xs font-bold text-[#1F1A17] block">
+                  <span className="text-xs font-bold text-[#0f1a0c] block">
                     {group.name}
                   </span>
                   <div className="space-y-1">
@@ -630,7 +630,7 @@ export function POSTerminal({
                           className={`w-full text-left p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition ${
                             isSelected
                               ? "bg-purple-50 border-purple-400 text-purple-900"
-                              : "bg-[#FAF7F2] border-[#E7DFD3] text-[#1F1A17] hover:bg-slate-50"
+                              : "bg-[#eef7e7] border-[#d7e3d0] text-[#0f1a0c] hover:bg-slate-50"
                           }`}
                         >
                           <span>{mod.name}</span>
@@ -645,7 +645,7 @@ export function POSTerminal({
               ))}
 
               <div>
-                <label className="text-[11px] font-bold text-[#6F655C] block mb-1">
+                <label className="text-[11px] font-bold text-[#3b4836] block mb-1">
                   Item Note
                 </label>
                 <input
@@ -653,23 +653,23 @@ export function POSTerminal({
                   value={itemNote}
                   onChange={(e) => setItemNote(e.target.value)}
                   placeholder="e.g. Less spicy, warm milk..."
-                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#E7DFD3] bg-[#FAF7F2] focus:bg-white"
+                  className="w-full text-xs px-3 py-2 rounded-xl border border-[#d7e3d0] bg-[#eef7e7] focus:bg-white"
                 />
               </div>
             </div>
 
-            <div className="flex gap-2 pt-2 border-t border-[#E7DFD3]">
+            <div className="flex gap-2 pt-2 border-t border-[#d7e3d0]">
               <button
                 type="button"
                 onClick={() => setCustomizingItem(null)}
-                className="flex-1 py-2.5 rounded-xl border border-[#E7DFD3] text-xs font-bold text-[#6F655C]"
+                className="flex-1 py-2.5 rounded-xl border border-[#d7e3d0] text-xs font-bold text-[#3b4836]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleAddCustomized}
-                className="flex-1 py-2.5 rounded-xl bg-[#B8402A] text-white text-xs font-bold hover:bg-[#A03520] transition shadow-xs"
+                className="flex-1 py-2.5 rounded-xl bg-[#167a00] text-white text-xs font-bold hover:bg-[#0f5c00] transition shadow-xs"
               >
                 Add to Ticket
               </button>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { X, ZoomIn, Smartphone, Laptop } from "lucide-react";
+import { X, ZoomIn, ZoomOut, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface GalleryItem {
@@ -74,124 +74,195 @@ const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 export function ScreenshotsGallery() {
-  const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+
+  const activeItem = activeIndex !== null ? GALLERY_ITEMS[activeIndex] : null;
+
+  const close = () => {
+    setActiveIndex(null);
+    setZoomed(false);
+  };
+  const prev = () => {
+    if (activeIndex === null) return;
+    setZoomed(false);
+    setActiveIndex((activeIndex - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
+  };
+  const next = () => {
+    if (activeIndex === null) return;
+    setZoomed(false);
+    setActiveIndex((activeIndex + 1) % GALLERY_ITEMS.length);
+  };
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") prev();
+      if (e.key === "ArrowRight") next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   return (
-    <section id="screenshots" aria-labelledby="gallery-heading" className="py-20 sm:py-28 bg-[#FAF7F2]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full inline-block">
-            Production Interface
-          </span>
-          <h2
-            id="gallery-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1F1A17] text-balance"
-          >
-            Real screens from live countertops
-          </h2>
-          <p className="text-base sm:text-lg text-[#554D47] leading-relaxed">
-            Click any device below to inspect the actual user interfaces your diners and staff will use every day.
+    <section id="gallery" aria-labelledby="gallery-heading" className="py-20 sm:py-28 bg-white">
+      <div className="mp-container space-y-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-rule pb-8">
+          <div className="space-y-3 max-w-2xl">
+            <p className="mp-eyebrow">Production interface</p>
+            <h2
+              id="gallery-heading"
+              className="mp-display text-[clamp(2rem,4.6vw,3.75rem)] text-balance"
+            >
+              Real screens from <em>live countertops.</em>
+            </h2>
+          </div>
+          <p className="text-sm sm:text-[15px] text-ink-soft max-w-sm">
+            Click any frame to open the fullscreen viewer with zoom and keyboard navigation.
           </p>
         </div>
 
-        {/* Gallery Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {GALLERY_ITEMS.map((item) => (
+          {GALLERY_ITEMS.map((item, idx) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveItem(item)}
-              className="text-left group rounded-[28px] bg-white border border-[#E7DFD3] p-4 sm:p-5 shadow-[0_10px_30px_-15px_rgba(31,26,23,0.08)] hover:-translate-y-1.5 hover:shadow-[0_25px_50px_-20px_rgba(184,64,42,0.25)] hover:border-primary/40 transition-all duration-300 cursor-pointer flex flex-col justify-between"
+              onClick={() => {
+                setActiveIndex(idx);
+                setZoomed(false);
+              }}
+              className="text-left group mp-shot-frame hover:-translate-y-1 hover:border-[#2b9a0073] transition-all duration-200 cursor-pointer flex flex-col justify-between"
             >
-              <div className="space-y-2 mb-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary bg-primary/10 px-2 py-0.5 rounded">
-                    {item.tag}
-                  </span>
-                  <ZoomIn className="w-4 h-4 text-[#6F655C] group-hover:text-primary transition-colors" />
-                </div>
-                <h3 className="font-display font-extrabold text-base sm:text-lg text-[#1F1A17]">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-[#554D47] line-clamp-2">
-                  {item.description}
-                </p>
+              <div className="relative w-full rounded-[10px] lg:rounded-[13px] overflow-hidden bg-wash/60 shadow-[inset_0_0_0_1px_#0f1a0c1a] aspect-[4/3]">
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-300"
+                />
+                <span className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/95 border border-rule text-ink flex items-center justify-center shadow-sm group-hover:bg-brand transition-colors">
+                  <ZoomIn className="w-4 h-4" />
+                </span>
               </div>
 
-              {/* Preview Thumbnail Container */}
-              <div className="relative w-full rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#E7DFD3] aspect-[4/3] flex items-center justify-center p-2">
-                <div className="relative w-full h-full rounded-xl overflow-hidden">
-                  <Image
-                    src={item.src}
-                    alt={item.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
+              <div className="p-3.5 sm:p-4 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.07em] text-brand-text">
+                    {item.tag}
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-soft tabular-nums">
+                    0{idx + 1}
+                  </span>
                 </div>
+                <h3 className="mp-display text-[1.15rem] sm:text-[1.28rem] leading-tight">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-ink-soft line-clamp-2 leading-relaxed">
+                  {item.description}
+                </p>
               </div>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Lightbox Modal */}
-      {activeItem && (
+      {/* #0d140b Fullscreen Lightbox Viewer */}
+      {activeItem && activeIndex !== null && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-fade-in"
-          onClick={() => setActiveItem(null)}
+          className="mp-viewer-in fixed inset-0 z-[70] flex flex-col bg-[#0d140b] text-white"
+          onClick={close}
         >
+          {/* Top toolbar */}
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] rounded-[32px] bg-white p-4 sm:p-6 overflow-hidden flex flex-col shadow-2xl"
+            className="flex items-center justify-between gap-3 px-4 sm:px-6 h-16 border-b border-white/15 shrink-0"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E7DFD3]">
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">
-                  {activeItem.tag}
-                </span>
-                <h3 className="font-display font-extrabold text-lg sm:text-xl text-[#1F1A17]">
-                  {activeItem.title}
-                </h3>
-              </div>
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-brand">
+                {activeItem.tag}
+              </p>
+              <h3 className="font-display font-extrabold [font-stretch:88%] text-base sm:text-lg truncate">
+                {activeItem.title}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="font-mono text-xs text-white/75 tabular-nums mr-1">
+                {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                {String(GALLERY_ITEMS.length).padStart(2, "0")}
+              </span>
               <button
                 type="button"
-                onClick={() => setActiveItem(null)}
-                aria-label="Close dialog"
-                className="w-9 h-9 rounded-full bg-[#FAF7F2] hover:bg-[#E7DFD3] text-[#1F1A17] flex items-center justify-center transition cursor-pointer"
+                onClick={() => setZoomed((z) => !z)}
+                aria-label={zoomed ? "Zoom out" : "Zoom in"}
+                className="h-9 px-3 rounded-full bg-[#ffffff14] hover:bg-[#ffffff29] border border-[#ffffff4d] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                {zoomed ? <ZoomOut className="w-4 h-4" /> : <ZoomIn className="w-4 h-4" />}
+                <span className="hidden sm:inline">{zoomed ? "Zoom out" : "Zoom in"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close viewer"
+                className="w-9 h-9 rounded-full bg-[#ffffff14] hover:bg-[#ffffff29] border border-[#ffffff4d] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
+          </div>
 
-            {/* Modal Image Viewport */}
-            <div className="relative flex-1 min-h-[300px] sm:min-h-[500px] overflow-auto rounded-2xl bg-[#FAF7F2] border border-[#E7DFD3] flex items-center justify-center p-2">
-              <div
-                className={cn(
-                  "relative",
-                  activeItem.device === "mobile"
-                    ? "w-[340px] aspect-[390/844]"
-                    : "w-full max-w-3xl aspect-[1200/760]"
-                )}
-              >
-                <Image
-                  src={activeItem.src}
-                  alt={activeItem.title}
-                  fill
-                  sizes="100vw"
-                  className="object-contain"
-                  priority
-                />
-              </div>
+          {/* Stage */}
+          <div
+            className="flex-1 min-h-0 overflow-auto flex items-center justify-center p-4 sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className={cn(
+                "relative transition-transform duration-200",
+                activeItem.device === "mobile"
+                  ? "w-[320px] sm:w-[360px] aspect-[390/844]"
+                  : "w-full max-w-5xl aspect-[1200/760]",
+                zoomed && "scale-125 origin-center"
+              )}
+            >
+              <Image
+                src={activeItem.src}
+                alt={activeItem.title}
+                fill
+                sizes="100vw"
+                className="object-contain"
+                priority
+              />
             </div>
+          </div>
 
-            <p className="text-xs text-[#554D47] mt-3 text-center">
+          {/* Bottom nav bar */}
+          <div
+            className="flex items-center justify-between gap-4 px-4 sm:px-6 py-4 border-t border-white/15 shrink-0"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={prev}
+              className="h-10 px-4 rounded-full bg-[#ffffff14] hover:bg-[#ffffff29] border border-[#ffffff4d] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" /> Previous
+            </button>
+            <p className="hidden md:block text-xs text-white/75 text-center truncate max-w-xl">
               {activeItem.description}
             </p>
+            <button
+              type="button"
+              onClick={next}
+              className="h-10 px-4 rounded-full bg-[#ffffff14] hover:bg-[#ffffff29] border border-[#ffffff4d] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              Next <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}

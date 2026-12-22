@@ -122,7 +122,7 @@ export function QRModal({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
           <div className="w-full max-w-md bg-surface rounded-[20px] border border-line shadow-2xl overflow-hidden my-auto">
             {/* Header */}
-            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between text-left bg-[#FAF7F2]">
+            <div className="px-5 py-3.5 border-b border-line flex items-center justify-between text-left bg-[#eef7e7]">
               <div>
                 <h3 className="font-display text-sm font-bold text-ink flex items-center gap-1.5">
                   <span>{tableLabel}</span>
@@ -188,7 +188,7 @@ export function QRModal({
               </div>
 
               {/* Live Card Preview */}
-              <div className="bg-[#FAF7F2] p-3 rounded-[16px] border border-line overflow-hidden flex items-center justify-center">
+              <div className="bg-[#eef7e7] p-3 rounded-[16px] border border-line overflow-hidden flex items-center justify-center">
                 <TableCardPreview
                   restaurantName={effectiveShopName}
                   restaurantSlug={restaurantSlug}
@@ -209,7 +209,7 @@ export function QRModal({
                   size="sm"
                   onClick={handleDownloadCard}
                   disabled={isDownloading}
-                  className="w-full text-xs font-bold bg-[#B8402A] hover:bg-[#9E3522] text-white flex items-center justify-center gap-1.5 py-2.5 shadow-sm"
+                  className="w-full text-xs font-bold bg-[#167a00] hover:bg-[#0f5c00] text-white flex items-center justify-center gap-1.5 py-2.5 shadow-sm"
                 >
                   {isDownloading ? (
                     <>
