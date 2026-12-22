@@ -1,4 +1,5 @@
 import robots from "../app/robots";
+import { GET as getLlmsTxt } from "../app/llms.txt/route";
 
 function assert(condition: boolean, msg: string) {
   if (!condition) {
@@ -48,6 +49,32 @@ async function runTests() {
   assert(sampleJsonLd["@type"] === "Restaurant", "JSON-LD schema type is Restaurant");
   assert(sampleJsonLd.address.addressCountry === "IN", "Address country is India (IN)");
   assert(sampleJsonLd.servesCuisine.length > 0, "Cuisine array present");
+
+  // 3. llms.txt follows llmstxt.org and Lighthouse Agentic Browsing recommendations
+  const llmsRes = await getLlmsTxt();
+  assert(llmsRes.status === 200, "llms.txt responds with HTTP 200");
+  assert(
+    (llmsRes.headers.get("Content-Type") ?? "").includes("text/markdown"),
+    "llms.txt serves text/markdown content type"
+  );
+  const llmsBody = await llmsRes.text();
+  assert(llmsBody.length >= 50, "llms.txt body is at least 50 characters");
+  assert(/^# .+/m.test(llmsBody), "llms.txt contains an H1 header");
+  assert(/^> .+/m.test(llmsBody), "llms.txt contains a blockquote summary");
+  const markdownLinkPattern = /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/;
+  assert(markdownLinkPattern.test(llmsBody), "llms.txt contains Markdown links");
+  const keyUrlsSection = llmsBody.match(/## Key URLs\r?\n([\s\S]*?)(?:\r?\n## |\s*$)/)?.[1] ?? "";
+  const keyUrlLines = keyUrlsSection
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("- "));
+  assert(keyUrlLines.length > 0, "llms.txt lists Key URLs");
+  for (const line of keyUrlLines) {
+    assert(
+      /^- \[[^\]]+\]\(https?:\/\/[^)\s]+\)/.test(line),
+      `Key URL line must be a Markdown link: ${line}`
+    );
+  }
 
   console.log("✓ All Phase 7 Marketing Site & SEO tests passed successfully!");
 }

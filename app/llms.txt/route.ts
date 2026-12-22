@@ -13,7 +13,7 @@ export async function GET() {
 - **Primary Market:** India (en-IN)
 - **Pricing:** 7-day free trial (₹0 today), then ₹499/month flat (GST-inclusive). Zero order commission. Cancel anytime in 1 click.
 - **Headquarters:** Pune, Maharashtra, India
-- **Founder:** ${APP_CONFIG.founder.name} (${APP_CONFIG.founder.linkedin})
+- **Founder:** [${APP_CONFIG.founder.name}](${APP_CONFIG.founder.linkedin})
 - **Contact:** ${APP_CONFIG.supportEmail} · ${APP_CONFIG.supportPhone}
 - **Last Updated:** November 21, 2026
 
@@ -26,15 +26,18 @@ export async function GET() {
 - **Multi-Tenant Security:** PostgreSQL Row-Level Security (RLS) and server-side session guards ensuring strict tenant data isolation.
 
 ## Key URLs
-- Home: ${APP_CONFIG.baseUrl}/
-- Pricing: ${APP_CONFIG.baseUrl}/pricing
-- Features: ${APP_CONFIG.baseUrl}/features
-- Web Push vs WhatsApp Comparison: ${APP_CONFIG.baseUrl}/compare/web-push-vs-whatsapp-marketing
-- Restaurant GST Guide: ${APP_CONFIG.baseUrl}/blog/restaurant-gst-bill-cgst-sgst-calculation-rules
-- Glossary: ${APP_CONFIG.baseUrl}/glossary
-- About: ${APP_CONFIG.baseUrl}/about
-- Contact: ${APP_CONFIG.baseUrl}/contact
-- Live Demo Menu: ${APP_CONFIG.baseUrl}/cafe-mocha
+- [Home](${APP_CONFIG.baseUrl}/): Overview of Cryemic's café POS, QR ordering, and Web Push platform.
+- [Pricing](${APP_CONFIG.baseUrl}/pricing): Flat ₹499/month GST-inclusive pricing with a 7-day free trial and 0% commission.
+- [Features](${APP_CONFIG.baseUrl}/features): Detailed breakdown of Web Push, QR ordering, GST billing, UPI QR, KDS, and inventory.
+- [Web Push vs WhatsApp Comparison](${APP_CONFIG.baseUrl}/compare/web-push-vs-whatsapp-marketing): Cost and risk comparison for Indian café marketing.
+- [Restaurant GST Guide](${APP_CONFIG.baseUrl}/blog/restaurant-gst-bill-cgst-sgst-calculation-rules): Statutory 50/50 CGST/SGST calculation rules for Indian restaurants.
+- [Glossary](${APP_CONFIG.baseUrl}/glossary): Definitions of restaurant POS, GST, UPI, and Web Push terms.
+- [About](${APP_CONFIG.baseUrl}/about): Company background, mission, and team details.
+- [Contact](${APP_CONFIG.baseUrl}/contact): Support email, phone, and WhatsApp details.
+- [Live Demo Menu](${APP_CONFIG.baseUrl}/cafe-mocha): Interactive QR menu demo for Cafe Mocha.
+
+## Optional
+- [Full System Specification](${APP_CONFIG.baseUrl}/llms-full.txt): Extended technical, pricing, and compliance guide for LLMs.
 `;
 
   return new NextResponse(content, {
