@@ -18,9 +18,22 @@ export function HeroMascot() {
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
+    let heroVisible = true;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        heroVisible = entries.some((e) => e.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(intro);
 
     const triggerShine = () => {
       if (cancelled) return;
+      if (!heroVisible) {
+        timer = setTimeout(triggerShine, 2000);
+        return;
+      }
       shine.currentTime = 0;
       shine
         .play()
@@ -49,6 +62,7 @@ export function HeroMascot() {
 
     return () => {
       cancelled = true;
+      io.disconnect();
       if (timer) clearTimeout(timer);
       intro.removeEventListener("ended", onIntroEnded);
       shine.removeEventListener("ended", onShineEnded);
