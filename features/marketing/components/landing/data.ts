@@ -224,18 +224,45 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "owner",
-    tabLabel: "4. Owner Analytics & Push",
+    tabLabel: "4. Owner Reports & Analytics",
     role: "Café Owner",
+    title: "Live turnover, UPI vs Cash split, and GST ledger",
+    description:
+      "See gross revenue, completed orders, average order value, payment method split, and your statutory 50/50 CGST/SGST tax summary ledger in real time—exportable to CSV in one click.",
+    imageSrc: "/marketing/screen-owner-dashboard.png",
+    aspect: "desktop",
+    callouts: [
+      {
+        badge: "Live metrics",
+        title: "Real-time revenue & AOV",
+        description: "Filter by Today, 7 Days, 30 Days, This Month, or All Time in one tap.",
+      },
+      {
+        badge: "Payment split",
+        title: "UPI vs Cash breakdown",
+        description: "Track exact digital UPI share and transaction counts straight from settlement.",
+      },
+      {
+        badge: "GST ready",
+        title: "50/50 CGST & SGST ledger",
+        description: "Statutory tax summary ready for monthly filing with one-click CSV export.",
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    tabLabel: "5. Marketing & Promotions Hub",
+    role: "Growth & Retention",
     title: "Broadcast offers for ₹0 and measure exact ₹ sales",
     description:
-      "When Tuesday is quiet or rain pours, write a broadcast and watch it land on regulars' lock-screens. Cryemic tracks the exact rupee orders generated within 24 hours so you see tangible ROI on every message.",
-    imageSrc: "/marketing/screen-owner-dashboard.png",
+      "When Tuesday is quiet or rain pours, launch a Web Push broadcast straight to regulars' lock screens. Track subscribers, delivery rate, clicks, orders, and 24-hour attributed revenue in ₹.",
+    imageSrc: "/marketing/screen-push-offers.png",
     aspect: "desktop",
     callouts: [
       {
         badge: "₹0 per message",
         title: "Unlimited lock-screen broadcasts",
-        description: "No WhatsApp per-conversation fee (₹0.75–₹0.90) and no risk of number suspension.",
+        description: "No WhatsApp per-conversation fee (₹0.75–₹0.90) and zero risk of number bans.",
       },
       {
         badge: "Attribution window",
@@ -243,9 +270,36 @@ export const PRODUCT_TOUR_STEPS: TourStep[] = [
         description: "Know exactly how many diners ordered and the total ₹ revenue generated per campaign.",
       },
       {
+        badge: "Table tents",
+        title: "Built-in Offers QR & Coupons",
+        description: "Generate printable counter QR tents and discount codes right from the same screen.",
+      },
+    ],
+  },
+  {
+    id: "composer",
+    tabLabel: "6. Push Campaign Composer",
+    role: "One-Tap Broadcasts",
+    title: "Pick a template, preview the lock screen, hit send",
+    description:
+      "Launch Happy Hour, Weekend Offer, New Item, or Festive Treat alerts in seconds with a live Android & iOS lock-screen preview, audience targeting, deep links, and automated IST quiet hours.",
+    imageSrc: "/marketing/screen-settings-rewards.png",
+    aspect: "desktop",
+    callouts: [
+      {
+        badge: "Live preview",
+        title: "Android & iOS lock-screen mockup",
+        description: "See exactly how your title, message, and CTA render before you broadcast.",
+      },
+      {
         badge: "DPDP compliant",
-        title: "Quiet Hours 10 PM to 8 AM",
-        description: "Automated schedule protects diners while staying fully compliant with Indian privacy law.",
+        title: "Quiet Hours 10 PM to 8 AM IST",
+        description: "Auto-delays late-night sends to 8:00 AM unless you explicitly override.",
+      },
+      {
+        badge: "Smart targeting",
+        title: "Send now or schedule later",
+        description: "Target all subscribers or VIP segments, upload a banner image, and test on your device first.",
       },
     ],
   },
