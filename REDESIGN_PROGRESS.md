@@ -36,7 +36,7 @@
   - `npx tsc --noEmit` — PASSED (0 errors)
   - `pnpm build` — PASSED (75/75 static pages generated)
   - Playwright real browser check (Chrome/Edge, `1440×900` & `390×844`) — PASSED (`overflowDesktop: 0`, `overflowMobile: 0`, `errors: []`, receipt toggle & lightbox verified visually).
-  - Note: Existing `public/marketing/screen-*.png` screenshots still show pre-redesign UI; plan to refresh them after Phases 2–3.
+  - Refreshed all 7 retina (2x) marketing screenshots in `public/marketing/screen-*.png` using the redesigned UI and live demo café session (`aarambh`, with credentials passed strictly via env vars and never committed).
 
 ### Phase 2: Restaurant Dashboard
 - Status: **Completed**
