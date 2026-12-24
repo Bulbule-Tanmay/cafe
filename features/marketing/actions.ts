@@ -33,7 +33,7 @@ import {
   sendTestPushToSubscriber,
   type PushSubscriptionRecord,
 } from "./push-sender";
-import { awardPushOptInCashback } from "./push-cashback";
+import { applyPushDiscountToSameOrder } from "./push-cashback";
 
 // Abuse guard constants
 const MAX_DAILY_CAMPAIGNS = 5;
@@ -169,7 +169,7 @@ export async function subscribePushAction(
     return { success: false, error: "Failed to record push subscription." };
   }
 
-  // 5. Link subscription to order if order_token matched
+  // 5. Link subscription to order and apply same-order alert discount if enabled
   let cashbackAwarded: number | undefined;
   let cashbackPendingPhone: number | undefined;
   if (linkedOrderId) {
@@ -182,22 +182,16 @@ export async function subscribePushAction(
       { onConflict: "order_id,subscription_id" }
     );
 
-    const cashbackRes = await awardPushOptInCashback({
+    const discountRes = await applyPushDiscountToSameOrder({
       supabase,
       restaurantId: restaurant.id,
       orderId: linkedOrderId,
-      customerId: nextCustomerId,
-      grandTotal: linkedOrderGrandTotal,
       enabled: Boolean(restaurant.push_cashback_enabled),
       percent: Number(restaurant.push_cashback_percent || 0),
-      expiryDays: Number(restaurant.roundup_expiry_days || 90),
-      subscriptionId: savedSub.id,
     });
 
-    if (cashbackRes.awarded) {
-      cashbackAwarded = cashbackRes.amount;
-    } else if (cashbackRes.reason === "needs_phone") {
-      cashbackPendingPhone = cashbackRes.amount;
+    if (discountRes.applied) {
+      cashbackAwarded = discountRes.amount;
     }
   }
 
@@ -302,31 +296,14 @@ export async function resyncPushSubscriptionAction(
       );
 
       if (order.status !== "cancelled" && order.status !== "completed") {
-        let customerId: string | null = existingSub.customer_id ?? null;
-        const phone = order.customer_phone ? normalizeIndianPhone(order.customer_phone) : null;
-        if (phone?.isValid && phone.normalized) {
-          const { data: customer } = await supabase
-            .from("customers")
-            .select("id")
-            .eq("restaurant_id", restaurant.id)
-            .eq("phone", phone.normalized)
-            .maybeSingle();
-          if (customer) customerId = customer.id;
-        }
-
-        const cashbackRes = await awardPushOptInCashback({
+        const discountRes = await applyPushDiscountToSameOrder({
           supabase,
           restaurantId: restaurant.id,
           orderId: order.id,
-          customerId,
-          grandTotal: Number(order.grand_total || 0),
           enabled: Boolean(restaurant.push_cashback_enabled),
           percent: Number(restaurant.push_cashback_percent || 0),
-          expiryDays: Number(restaurant.roundup_expiry_days || 90),
-          subscriptionId: existingSub.id,
         });
-        if (cashbackRes.awarded) cashbackAwarded = cashbackRes.amount;
-        else if (cashbackRes.reason === "needs_phone") cashbackPendingPhone = cashbackRes.amount;
+        if (discountRes.applied) cashbackAwarded = discountRes.amount;
       }
     }
   }

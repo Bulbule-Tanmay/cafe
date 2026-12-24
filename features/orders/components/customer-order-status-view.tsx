@@ -700,23 +700,21 @@ export function CustomerOrderStatusView({
 
             {restaurant.push_cashback_enabled &&
               Number(restaurant.push_cashback_percent || 0) > 0 &&
-              order.status !== "cancelled" && (() => {
+              order.status !== "cancelled" &&
+              order.discount_total <= 0 &&
+              (() => {
                 const pct = Math.min(Number(restaurant.push_cashback_percent || 0), 50);
-                const estCashback = Math.round(order.grand_total * pct) / 100;
-                if (estCashback <= 0) return null;
-                const hasPhone = Boolean(order.customer_phone || phoneLinked);
+                const estDiscount = Math.round(order.grand_total * pct) / 100;
+                if (estDiscount <= 0) return null;
                 return (
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#167a00] bg-[#eef7e7] border border-[#167a00]/25 rounded-lg px-2.5 py-2 mt-1">
-                    <span>
-                      Alert Cashback ({pct}%)
-                      {!pushSubscribed
-                        ? " — Enable alerts"
-                        : !hasPhone
-                        ? " — Add phone below"
-                        : " · Wallet"}
-                    </span>
-                    <span className="tabular-nums shrink-0">+{formatINR(estCashback)}</span>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPushSheetOpen(true)}
+                    className="w-full flex items-center justify-between gap-2 text-[11px] font-bold text-[#167a00] bg-[#eef7e7] border border-[#167a00]/30 rounded-lg px-2.5 py-2 mt-1 cursor-pointer hover:bg-[#e1f0d6]"
+                  >
+                    <span>Enable alerts for {pct}% off this order</span>
+                    <span className="tabular-nums shrink-0">-{formatINR(estDiscount)}</span>
+                  </button>
                 );
               })()}
 

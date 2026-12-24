@@ -148,6 +148,13 @@ export function BillingView({
         setWalletRedeemAmount(0);
         setCashReceived("");
         setApplyRoundupReward(true);
+        if (Number(currentOrder.discount_total || 0) > 0) {
+          setDiscountType("flat");
+          setDiscountValue(Number(currentOrder.discount_total));
+        } else {
+          setDiscountType("none");
+          setDiscountValue(0);
+        }
       });
 
       if (initialPhone) {
@@ -522,8 +529,13 @@ export function BillingView({
                       onClick={() => {
                         setSelectedOrderId(order.id);
                         setMobilePane("bill");
-                        setDiscountType("none");
-                        setDiscountValue(0);
+                        if (Number(order.discount_total || 0) > 0) {
+                          setDiscountType("flat");
+                          setDiscountValue(Number(order.discount_total));
+                        } else {
+                          setDiscountType("none");
+                          setDiscountValue(0);
+                        }
                         setSettleError(null);
                       }}
                       className={`w-full text-left p-3 rounded-xl border transition flex items-center justify-between ${

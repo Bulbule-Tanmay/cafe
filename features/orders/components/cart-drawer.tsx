@@ -405,49 +405,57 @@ export function CartDrawer({
               </div>
             )}
 
-            <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
-              <span>Grand Total</span>
-              <span className="tabular-nums text-primary font-display text-base">
-                {formatINR(billBreakdown.grandTotal)}
-              </span>
-            </div>
-
-            {pushCashbackPercent > 0 && (() => {
-              const estCashback =
-                Math.round(billBreakdown.grandTotal * Math.min(pushCashbackPercent, 50)) / 100;
-              if (estCashback <= 0) return null;
+            {(() => {
+              const estAlertDiscount =
+                pushCashbackPercent > 0
+                  ? Math.round(billBreakdown.grandTotal * Math.min(pushCashbackPercent, 50)) / 100
+                  : 0;
+              const previewTotal =
+                pushSubscribed && estAlertDiscount > 0
+                  ? Math.max(0, Math.round(billBreakdown.grandTotal - estAlertDiscount))
+                  : billBreakdown.grandTotal;
               return (
-                <div className="mt-2 p-2.5 rounded-[6px] bg-white border border-primary/30 flex items-center justify-between gap-2 text-[11px]">
-                  <div>
-                    <span className="font-bold text-primary block">
-                      {pushSubscribed
-                        ? `Alert Cashback (${pushCashbackPercent}%) · Wallet`
-                        : `Get ${pushCashbackPercent}% Cashback with Alerts`}
-                    </span>
-                    <span className="text-[10px] text-muted">
-                      {pushSubscribed
-                        ? "Auto-credited to your wallet once ordered (1x per device)."
-                        : "Approve order-ready notifications to earn wallet cashback."}
+                <>
+                  {pushSubscribed && estAlertDiscount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-semibold">
+                      <span>Alert Discount ({pushCashbackPercent}%)</span>
+                      <span className="tabular-nums">- {formatINR(estAlertDiscount)}</span>
+                    </div>
+                  )}
+
+                  <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
+                    <span>Grand Total</span>
+                    <span className="tabular-nums text-primary font-display text-base">
+                      {formatINR(previewTotal)}
                     </span>
                   </div>
-                  {pushSubscribed ? (
-                    <span className="font-extrabold text-primary tabular-nums shrink-0">
-                      +{formatINR(estCashback)}
-                    </span>
-                  ) : onOpenPushAlerts ? (
-                    <button
-                      type="button"
-                      onClick={onOpenPushAlerts}
-                      className="px-2.5 py-1 rounded-[6px] bg-primary text-white font-bold text-[10px] shrink-0 cursor-pointer hover:bg-primary/90"
-                    >
-                      Enable +{formatINR(estCashback)}
-                    </button>
-                  ) : (
-                    <span className="font-extrabold text-primary tabular-nums shrink-0">
-                      +{formatINR(estCashback)}
-                    </span>
+
+                  {!pushSubscribed && estAlertDiscount > 0 && (
+                    <div className="mt-2 p-2.5 rounded-[6px] bg-white border border-primary/30 flex items-center justify-between gap-2 text-[11px]">
+                      <div>
+                        <span className="font-bold text-primary block">
+                          Get {pushCashbackPercent}% Off This Order
+                        </span>
+                        <span className="text-[10px] text-muted">
+                          Approve order-ready notifications to deduct {formatINR(estAlertDiscount)} now.
+                        </span>
+                      </div>
+                      {onOpenPushAlerts ? (
+                        <button
+                          type="button"
+                          onClick={onOpenPushAlerts}
+                          className="px-2.5 py-1 rounded-[6px] bg-primary text-white font-bold text-[10px] shrink-0 cursor-pointer hover:bg-primary/90"
+                        >
+                          Save {formatINR(estAlertDiscount)}
+                        </button>
+                      ) : (
+                        <span className="font-extrabold text-primary tabular-nums shrink-0">
+                          -{formatINR(estAlertDiscount)}
+                        </span>
+                      )}
+                    </div>
                   )}
-                </div>
+                </>
               );
             })()}
           </div>

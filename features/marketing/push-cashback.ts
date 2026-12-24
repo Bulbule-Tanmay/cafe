@@ -7,6 +7,91 @@ export interface AwardPushCashbackResult {
   reason?: "disabled" | "device_already_rewarded" | "needs_phone" | "already_awarded" | "zero" | "error";
 }
 
+export interface ApplyPushDiscountResult {
+  applied: boolean;
+  amount: number;
+  newGrandTotal?: number;
+  reason?: "disabled" | "already_applied" | "paid_or_cancelled" | "zero" | "error";
+}
+
+/**
+ * Applies the café's optional X% notification cashback directly as a discount
+ * on the SAME order (grand_total drops immediately; no phone number required).
+ * Idempotent via orders.push_discount_amount > 0.
+ */
+export async function applyPushDiscountToSameOrder(params: {
+  supabase: SupabaseClient;
+  restaurantId: string;
+  orderId: string;
+  enabled: boolean;
+  percent: number;
+}): Promise<ApplyPushDiscountResult> {
+  const { supabase, restaurantId, orderId, enabled, percent } = params;
+
+  if (!enabled || percent <= 0) {
+    return { applied: false, amount: 0, reason: "disabled" };
+  }
+
+  const { data: order, error: orderErr } = await supabase
+    .from("orders")
+    .select("id, grand_total, discount_total, round_off, payment_status, status, push_discount_amount")
+    .eq("id", orderId)
+    .eq("restaurant_id", restaurantId)
+    .maybeSingle();
+
+  if (orderErr || !order) {
+    return { applied: false, amount: 0, reason: "error" };
+  }
+
+  if (order.payment_status === "paid" || order.status === "cancelled") {
+    return { applied: false, amount: 0, reason: "paid_or_cancelled" };
+  }
+
+  if (Number(order.push_discount_amount || 0) > 0) {
+    return {
+      applied: false,
+      amount: Number(order.push_discount_amount),
+      newGrandTotal: Number(order.grand_total),
+      reason: "already_applied",
+    };
+  }
+
+  const currentTotal = Number(order.grand_total || 0);
+  const discountAmount = calculatePushCashback(currentTotal, percent);
+  if (discountAmount <= 0) {
+    return { applied: false, amount: 0, reason: "zero" };
+  }
+
+  const rawNewTotal = Math.max(0, currentTotal - discountAmount);
+  const newGrandTotal = Math.round(rawNewTotal);
+  const newDiscountTotal = Math.round((Number(order.discount_total || 0) + discountAmount) * 100) / 100;
+  const newRoundOff =
+    Math.round((Number(order.round_off || 0) + (newGrandTotal - rawNewTotal)) * 100) / 100;
+
+  const { data: updated, error: updateErr } = await supabase
+    .from("orders")
+    .update({
+      discount_total: newDiscountTotal,
+      push_discount_amount: discountAmount,
+      round_off: newRoundOff,
+      grand_total: newGrandTotal,
+    })
+    .eq("id", orderId)
+    .eq("restaurant_id", restaurantId)
+    .eq("push_discount_amount", 0)
+    .select("id")
+    .maybeSingle();
+
+  if (updateErr) {
+    return { applied: false, amount: 0, reason: "error" };
+  }
+  if (!updated) {
+    return { applied: false, amount: 0, reason: "already_applied" };
+  }
+
+  return { applied: true, amount: discountAmount, newGrandTotal };
+}
+
 /**
  * Credits optional X% wallet cashback for approving push notifications on an order.
  * Uses idempotency_key = `push_cashback:<orderId>` so each order can be rewarded at most once.

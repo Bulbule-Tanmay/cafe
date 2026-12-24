@@ -204,11 +204,11 @@ export function PushOptInBanner({
                 setMarketingConsent(resyncRes.data.marketingConsent);
                 const { cashbackAwarded, cashbackPendingPhone } = resyncRes.data;
                 if (cashbackAwarded) {
-                  setCashbackNotice(`₹${cashbackAwarded} cashback added to your wallet!`);
+                  setCashbackNotice(`₹${cashbackAwarded} discount applied to this order!`);
                   setShowResult(true);
                 } else if (cashbackPendingPhone) {
                   setCashbackNotice(
-                    `Add your mobile number below to claim ₹${cashbackPendingPhone} wallet cashback.`
+                    `Add your mobile number below to claim ₹${cashbackPendingPhone} off.`
                   );
                   setShowResult(true);
                 }
@@ -476,10 +476,10 @@ export function PushOptInBanner({
         setEndpoint(jsonSub.endpoint);
         setMarketingConsent(Boolean(res.data?.marketingConsent));
         if (res.data?.cashbackAwarded && res.data.cashbackAwarded > 0) {
-          setCashbackNotice(`₹${res.data.cashbackAwarded} cashback added to your wallet!`);
+          setCashbackNotice(`₹${res.data.cashbackAwarded} discount applied to this order!`);
         } else if (res.data?.cashbackPendingPhone && res.data.cashbackPendingPhone > 0) {
           setCashbackNotice(
-            `Add your mobile number below to claim ₹${res.data.cashbackPendingPhone} wallet cashback.`
+            `Add your mobile number below to claim ₹${res.data.cashbackPendingPhone} off.`
           );
         }
         setShowResult(true);
@@ -763,7 +763,7 @@ export function PushOptInBanner({
                   isSheet ? "text-xs px-3 py-1.5 mt-1" : "text-[11px] px-2.5 py-1"
                 }`}
               >
-                Get {pushCashbackPercent}% cashback in your wallet when you enable alerts
+                Get {pushCashbackPercent}% off this order when you enable alerts
               </p>
             )}
           </div>
