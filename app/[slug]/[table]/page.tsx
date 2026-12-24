@@ -107,6 +107,8 @@ export default async function CustomerTableOrderPage({
           gst_rate: Number(restaurant.gst_rate),
           prices_include_gst: restaurant.prices_include_gst,
           phone: restaurant.phone ?? null,
+          push_cashback_enabled: restaurant.push_cashback_enabled ?? false,
+          push_cashback_percent: Number(restaurant.push_cashback_percent ?? 0),
         }}
         table={{
           id: table.id,
@@ -131,6 +133,8 @@ export default async function CustomerTableOrderPage({
         gst_rate: Number(restaurant.gst_rate),
         prices_include_gst: restaurant.prices_include_gst,
         upi_id: restaurant.upi_id ?? null,
+        push_cashback_enabled: restaurant.push_cashback_enabled ?? false,
+        push_cashback_percent: Number(restaurant.push_cashback_percent ?? 0),
       }}
       table={{
         id: table.id,

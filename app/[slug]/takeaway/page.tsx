@@ -104,6 +104,8 @@ export default async function TakeawayOrderingPage({
         upi_id: restaurant.upi_id ?? null,
         accepts_takeaway: restaurant.accepts_takeaway,
         takeaway_prep_min: restaurant.takeaway_prep_min,
+        push_cashback_enabled: restaurant.push_cashback_enabled ?? false,
+        push_cashback_percent: Number(restaurant.push_cashback_percent ?? 0),
       }}
       table={null}
       initialOrderType="takeaway"

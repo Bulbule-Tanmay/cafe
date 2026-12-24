@@ -87,6 +87,14 @@ export const RoundupRewardSettingsSchema = z.object({
     .max(100, "Daily limit cannot exceed ₹100"),
 });
 
+export const PushCashbackSettingsSchema = z.object({
+  push_cashback_enabled: z.boolean(),
+  push_cashback_percent: z.coerce
+    .number()
+    .min(0, "Cashback percent cannot be negative")
+    .max(50, "Cashback percent cannot exceed 50%"),
+});
+
 export const TakeawayDiscoverySettingsSchema = z.object({
   is_listed: z.boolean(),
   accepts_takeaway: z.boolean(),
@@ -105,4 +113,5 @@ export type PaymentSettingsInput = z.infer<typeof PaymentSettingsSchema>;
 export type ReceiptSettingsInput = z.infer<typeof ReceiptSettingsSchema>;
 export type OperationsSettingsInput = z.infer<typeof OperationsSettingsSchema>;
 export type RoundupRewardSettingsInput = z.infer<typeof RoundupRewardSettingsSchema>;
+export type PushCashbackSettingsInput = z.infer<typeof PushCashbackSettingsSchema>;
 export type TakeawayDiscoverySettingsInput = z.infer<typeof TakeawayDiscoverySettingsSchema>;

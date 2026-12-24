@@ -25,6 +25,8 @@ export interface RestaurantSettingsRecord {
   roundup_max_inr?: number;
   roundup_expiry_days?: number;
   roundup_daily_limit_per_phone?: number;
+  push_cashback_enabled?: boolean;
+  push_cashback_percent?: number;
   is_listed?: boolean;
   accepts_takeaway?: boolean;
   takeaway_prep_min?: number;

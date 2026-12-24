@@ -10,6 +10,7 @@ import {
   ReceiptSettingsSchema,
   OperationsSettingsSchema,
   RoundupRewardSettingsSchema,
+  PushCashbackSettingsSchema,
   TakeawayDiscoverySettingsSchema,
   type ProfileSettingsInput,
   type BillingTaxSettingsInput,
@@ -17,6 +18,7 @@ import {
   type ReceiptSettingsInput,
   type OperationsSettingsInput,
   type RoundupRewardSettingsInput,
+  type PushCashbackSettingsInput,
   type TakeawayDiscoverySettingsInput,
 } from "./validations";
 import { geocodeAddressNominatim } from "@/lib/geo";
@@ -311,6 +313,54 @@ export async function updateRoundupRewardSettingsAction(
     revalidatePath(`/${restaurantSlug}/dashboard/billing`);
     revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
     revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    return { success: true };
+  });
+}
+
+/**
+ * Updates optional X% cashback offered when diners approve push notifications on an order.
+ * Role required: owner, manager
+ */
+export async function updatePushCashbackSettingsAction(
+  restaurantSlug: string,
+  input: PushCashbackSettingsInput
+): Promise<ActionResult> {
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager"], async ({ restaurant, user, supabase }) => {
+    const parsed = PushCashbackSettingsSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { push_cashback_enabled, push_cashback_percent } = parsed.data;
+
+    const { error } = await supabase
+      .from("restaurants")
+      .update({
+        push_cashback_enabled,
+        push_cashback_percent,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", restaurant.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    await logAuditEvent({
+      restaurantId: restaurant.id,
+      userId: user.id,
+      action: "settings.push_cashback_updated",
+      entity: "restaurants",
+      entityId: restaurant.id,
+      meta: { push_cashback_enabled, push_cashback_percent },
+    });
+
+    revalidatePath(`/${restaurantSlug}/dashboard/settings`);
+    revalidatePath(`/${restaurantSlug}/dashboard/menu`);
+    revalidateTag(`settings-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`settings-${restaurant.id}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurantSlug}`, { expire: 0 });
+    revalidateTag(`restaurant-${restaurant.id}`, { expire: 0 });
     return { success: true };
   });
 }

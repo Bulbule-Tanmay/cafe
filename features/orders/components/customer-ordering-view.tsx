@@ -56,6 +56,8 @@ interface CustomerOrderingViewProps {
     upi_id: string | null;
     accepts_takeaway?: boolean;
     takeaway_prep_min?: number;
+    push_cashback_enabled?: boolean;
+    push_cashback_percent?: number;
   };
   table?: {
     id: string;
@@ -760,6 +762,9 @@ export function CustomerOrderingView({
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
+          pushCashbackPercent={
+            restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
+          }
           trigger="manual"
           isOpen={isPushSheetOpen}
           onClose={() => setIsPushSheetOpen(false)}

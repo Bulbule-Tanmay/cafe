@@ -4,6 +4,18 @@
  */
 
 export const ROUNDUP_MAX_INR = 9;
+export const PUSH_CASHBACK_MAX_PERCENT = 50;
+
+/**
+ * Calculates optional wallet cashback for approving push notifications on an order.
+ * Clamps percent to [0, 50] and rounds to 2 decimal places (INR).
+ */
+export function calculatePushCashback(orderTotal: number, percent: number): number {
+  if (!Number.isFinite(orderTotal) || !Number.isFinite(percent)) return 0;
+  if (orderTotal <= 0 || percent <= 0) return 0;
+  const clampedPercent = Math.min(percent, PUSH_CASHBACK_MAX_PERCENT);
+  return Math.round(orderTotal * clampedPercent) / 100;
+}
 
 export interface RoundupCalculation {
   grandTotal: number;

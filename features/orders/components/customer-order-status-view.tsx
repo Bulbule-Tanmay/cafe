@@ -42,6 +42,8 @@ interface CustomerOrderStatusViewProps {
     prices_include_gst: boolean;
     phone?: string | null;
     address?: string | null;
+    push_cashback_enabled?: boolean;
+    push_cashback_percent?: number;
   };
   table?: {
     id?: string;
@@ -62,6 +64,7 @@ export function CustomerOrderStatusView({
   const [phoneInput, setPhoneInput] = useState("");
   const [linkingPhone, setLinkingPhone] = useState(false);
   const [phoneLinked, setPhoneLinked] = useState(false);
+  const [phoneCashbackMsg, setPhoneCashbackMsg] = useState<string | null>(null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushSheetOpen, setPushSheetOpen] = useState(false);
@@ -122,6 +125,9 @@ export function CustomerOrderStatusView({
     setLinkingPhone(false);
     if (res.success) {
       setPhoneLinked(true);
+      if (res.data?.cashbackAwarded && res.data.cashbackAwarded > 0) {
+        setPhoneCashbackMsg(`₹${res.data.cashbackAwarded} cashback added to your wallet!`);
+      }
       setOrder((prev) => ({ ...prev, customer_phone: `91${phoneInput}` }));
     } else {
       setPhoneError(res.error || "Failed to link phone number.");
@@ -370,6 +376,9 @@ export function CustomerOrderStatusView({
             slug={restaurant.slug}
             restaurantName={restaurant.name}
             orderToken={order.public_token || null}
+            pushCashbackPercent={
+              restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
+            }
             trigger="post_order"
             variant="inline_card"
             onSubscribedChange={setPushSubscribed}
@@ -765,7 +774,14 @@ export function CustomerOrderStatusView({
         ) : phoneLinked ? (
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>Your phone is linked! You are eligible for VIP regular offers &amp; rewards.</span>
+            <span>
+              Your phone is linked!{" "}
+              {phoneCashbackMsg ? (
+                <strong>{phoneCashbackMsg}</strong>
+              ) : (
+                "You are eligible for VIP regular offers & rewards."
+              )}
+            </span>
           </div>
         ) : null}
 
@@ -774,6 +790,9 @@ export function CustomerOrderStatusView({
           slug={restaurant.slug}
           restaurantName={restaurant.name}
           orderToken={order.public_token || null}
+          pushCashbackPercent={
+            restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
+          }
           trigger="manual"
           isOpen={pushSheetOpen}
           onClose={() => setPushSheetOpen(false)}

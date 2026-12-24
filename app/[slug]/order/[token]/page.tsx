@@ -66,6 +66,8 @@ export default async function OrderTokenPage({
         prices_include_gst: restaurant.prices_include_gst,
         phone: restaurant.phone,
         address: restaurant.address,
+        push_cashback_enabled: restaurant.push_cashback_enabled ?? false,
+        push_cashback_percent: Number(restaurant.push_cashback_percent ?? 0),
       }}
       table={
         order.table_label
