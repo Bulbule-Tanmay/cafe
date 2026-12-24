@@ -10,7 +10,7 @@ import type { ActionResult } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { sendPushToSubscription, type PushSubscriptionRecord } from "@/features/marketing/push-sender";
-import { awardPushOptInCashback } from "@/features/marketing/push-cashback";
+import { awardPushOptInCashback, reversePushOptInCashback } from "@/features/marketing/push-cashback";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
@@ -381,6 +381,10 @@ export async function updateOrderStatusAction(
         return { success: false, error: error.message };
       }
 
+      if (status === "cancelled") {
+        await reversePushOptInCashback(createAdminClient(), order_id);
+      }
+
       // Order Ready Push Notification to Diner (dispatched after response, in parallel)
       // Also handles orders jumped straight to "served" without passing through "ready".
       const shouldSendOrderReadyPush =
@@ -677,7 +681,7 @@ export async function linkOrderCustomerPhoneAction(
     .update({ customer_phone: phoneNorm.normalized })
     .eq("id", orderId)
     .eq("restaurant_id", restaurant.id)
-    .select("id, grand_total")
+    .select("id, grand_total, status")
     .maybeSingle();
 
   // 3. If the diner already enabled push alerts on this order, award deferred cashback once
@@ -685,6 +689,7 @@ export async function linkOrderCustomerPhoneAction(
   if (
     customer?.id &&
     updatedOrder &&
+    updatedOrder.status !== "cancelled" &&
     restaurant.push_cashback_enabled &&
     Number(restaurant.push_cashback_percent || 0) > 0
   ) {
@@ -706,6 +711,7 @@ export async function linkOrderCustomerPhoneAction(
         enabled: true,
         percent: Number(restaurant.push_cashback_percent || 0),
         expiryDays: Number(restaurant.roundup_expiry_days || 90),
+        subscriptionId: pushLink.subscription_id,
       });
       if (cashbackRes.awarded) {
         cashbackAwarded = cashbackRes.amount;
@@ -823,6 +829,8 @@ export async function cancelTakeawayOrderAction(
     return { success: false, error: updateErr.message };
   }
 
+  await reversePushOptInCashback(supabase, order.id);
+
   return { success: true, data: { orderId: order.id, status: "cancelled" } };
 }
 
@@ -858,6 +866,15 @@ export async function markOrderNoShowAction(
       if (error) {
         return { success: false, error: error.message };
       }
+
+      // Scoped check: only reverse for an order that belongs to this restaurant.
+      const { data: noShow } = await supabase
+        .from("orders")
+        .select("id")
+        .eq("id", parsed.data.order_id)
+        .eq("restaurant_id", restaurant.id)
+        .maybeSingle();
+      if (noShow) await reversePushOptInCashback(createAdminClient(), noShow.id);
 
       await logAuditEvent({
         restaurantId: restaurant.id,

@@ -118,6 +118,8 @@ export function PushOptInBanner({
   const [copiedLink, setCopiedLink] = useState(false);
   const [statusLoaded, setStatusLoaded] = useState(false);
   const [cashbackNotice, setCashbackNotice] = useState<string | null>(null);
+  // True when this visit produced something to show (just enabled, or cashback landed).
+  const [showResult, setShowResult] = useState(false);
 
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const cardShownLoggedRef = useRef(false);
@@ -193,12 +195,23 @@ export function PushOptInBanner({
                 endpoint: jsonSub.endpoint,
                 p256dh: jsonSub.keys.p256dh,
                 auth: jsonSub.keys.auth,
-                order_token: orderToken || null,
+                // Only the auto-shown banner links the order, so its cashback notice is not lost.
+                order_token: isControlled ? null : orderToken || null,
                 user_agent: navigator.userAgent,
               });
               if (!cancelled && resyncRes.success && resyncRes.data?.isActive) {
                 notifySubscribed(true);
                 setMarketingConsent(resyncRes.data.marketingConsent);
+                const { cashbackAwarded, cashbackPendingPhone } = resyncRes.data;
+                if (cashbackAwarded) {
+                  setCashbackNotice(`₹${cashbackAwarded} cashback added to your wallet!`);
+                  setShowResult(true);
+                } else if (cashbackPendingPhone) {
+                  setCashbackNotice(
+                    `Add your mobile number below to claim ₹${cashbackPendingPhone} wallet cashback.`
+                  );
+                  setShowResult(true);
+                }
                 setStatusLoaded(true);
                 return;
               }
@@ -469,6 +482,7 @@ export function PushOptInBanner({
             `Add your mobile number below to claim ₹${res.data.cashbackPendingPhone} wallet cashback.`
           );
         }
+        setShowResult(true);
         notifySubscribed(true);
         void recordPushOptInEventAction(slug, "saved");
       } catch (err) {
@@ -523,7 +537,8 @@ export function PushOptInBanner({
   };
 
   if (!visible) return null;
-  if (!isControlled && trigger === "immediate" && statusLoaded && subscribed) return null;
+  // Auto-shown banners wait for the status check, and stay hidden for existing subscribers.
+  if (!isControlled && (!statusLoaded || (subscribed && !showResult))) return null;
 
   const isIOSBrowser = isIOS && !isStandalone;
   const isSheet = variant === "sheet";

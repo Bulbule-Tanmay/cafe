@@ -104,12 +104,12 @@ export async function subscribePushAction(
   if (order_token) {
     const { data: order } = await supabase
       .from("orders")
-      .select("id, customer_phone, grand_total")
+      .select("id, customer_phone, grand_total, status")
       .eq("restaurant_id", restaurant.id)
       .eq("public_token", order_token)
       .maybeSingle();
 
-    if (order) {
+    if (order && order.status !== "cancelled") {
       linkedOrderId = order.id;
       linkedOrderGrandTotal = Number(order.grand_total || 0);
       if (order.customer_phone) {
@@ -191,6 +191,7 @@ export async function subscribePushAction(
       enabled: Boolean(restaurant.push_cashback_enabled),
       percent: Number(restaurant.push_cashback_percent || 0),
       expiryDays: Number(restaurant.roundup_expiry_days || 90),
+      subscriptionId: savedSub.id,
     });
 
     if (cashbackRes.awarded) {
@@ -224,7 +225,15 @@ export async function resyncPushSubscriptionAction(
     order_token?: string | null;
     user_agent?: string | null;
   }
-): Promise<ActionResult<{ synced: boolean; isActive: boolean; marketingConsent: boolean }>> {
+): Promise<
+  ActionResult<{
+    synced: boolean;
+    isActive: boolean;
+    marketingConsent: boolean;
+    cashbackAwarded?: number;
+    cashbackPendingPhone?: number;
+  }>
+> {
   const parsed = ResyncPushSubscriptionInputSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message || "Invalid resync data" };
@@ -235,7 +244,7 @@ export async function resyncPushSubscriptionAction(
 
   const { data: restaurant } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, push_cashback_enabled, push_cashback_percent, roundup_expiry_days")
     .eq("slug", slug)
     .single();
 
@@ -245,7 +254,7 @@ export async function resyncPushSubscriptionAction(
 
   const { data: existingSub } = await supabase
     .from("push_subscriptions")
-    .select("id, is_active, marketing_consent")
+    .select("id, is_active, marketing_consent, customer_id")
     .eq("restaurant_id", restaurant.id)
     .eq("endpoint", endpoint)
     .maybeSingle();
@@ -270,11 +279,14 @@ export async function resyncPushSubscriptionAction(
     return { success: false, error: "Failed to sync push subscription." };
   }
 
-  // If on an active order tracking page, link this already-active device to the new order
+  // If on an active order tracking page, link this already-active device to the new order.
+  // Diners who enabled alerts on the menu (before ordering) earn their cashback here.
+  let cashbackAwarded: number | undefined;
+  let cashbackPendingPhone: number | undefined;
   if (order_token) {
     const { data: order } = await supabase
       .from("orders")
-      .select("id")
+      .select("id, customer_phone, grand_total, status")
       .eq("restaurant_id", restaurant.id)
       .eq("public_token", order_token)
       .maybeSingle();
@@ -288,6 +300,34 @@ export async function resyncPushSubscriptionAction(
         },
         { onConflict: "order_id,subscription_id" }
       );
+
+      if (order.status !== "cancelled" && order.status !== "completed") {
+        let customerId: string | null = existingSub.customer_id ?? null;
+        const phone = order.customer_phone ? normalizeIndianPhone(order.customer_phone) : null;
+        if (phone?.isValid && phone.normalized) {
+          const { data: customer } = await supabase
+            .from("customers")
+            .select("id")
+            .eq("restaurant_id", restaurant.id)
+            .eq("phone", phone.normalized)
+            .maybeSingle();
+          if (customer) customerId = customer.id;
+        }
+
+        const cashbackRes = await awardPushOptInCashback({
+          supabase,
+          restaurantId: restaurant.id,
+          orderId: order.id,
+          customerId,
+          grandTotal: Number(order.grand_total || 0),
+          enabled: Boolean(restaurant.push_cashback_enabled),
+          percent: Number(restaurant.push_cashback_percent || 0),
+          expiryDays: Number(restaurant.roundup_expiry_days || 90),
+          subscriptionId: existingSub.id,
+        });
+        if (cashbackRes.awarded) cashbackAwarded = cashbackRes.amount;
+        else if (cashbackRes.reason === "needs_phone") cashbackPendingPhone = cashbackRes.amount;
+      }
     }
   }
 
@@ -297,6 +337,8 @@ export async function resyncPushSubscriptionAction(
       synced: true,
       isActive: true,
       marketingConsent: Boolean(existingSub.marketing_consent),
+      cashbackAwarded,
+      cashbackPendingPhone,
     },
   };
 }

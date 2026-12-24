@@ -4,7 +4,7 @@ import { calculatePushCashback } from "@/lib/wallet";
 export interface AwardPushCashbackResult {
   awarded: boolean;
   amount: number;
-  reason?: "disabled" | "needs_phone" | "already_awarded" | "zero" | "error";
+  reason?: "disabled" | "device_already_rewarded" | "needs_phone" | "already_awarded" | "zero" | "error";
 }
 
 /**
@@ -20,6 +20,8 @@ export async function awardPushOptInCashback(params: {
   enabled: boolean;
   percent: number;
   expiryDays?: number;
+  /** When given, a device is rewarded only once per café. */
+  subscriptionId?: string;
 }): Promise<AwardPushCashbackResult> {
   const {
     supabase,
@@ -30,6 +32,7 @@ export async function awardPushOptInCashback(params: {
     enabled,
     percent,
     expiryDays = 90,
+    subscriptionId,
   } = params;
 
   if (!enabled || percent <= 0) {
@@ -39,6 +42,29 @@ export async function awardPushOptInCashback(params: {
   const amount = calculatePushCashback(grandTotal, percent);
   if (amount <= 0) {
     return { awarded: false, amount: 0, reason: "zero" };
+  }
+
+  if (subscriptionId) {
+    const { data: links, error: linkErr } = await supabase
+      .from("order_push_subscriptions")
+      .select("order_id")
+      .eq("subscription_id", subscriptionId)
+      .neq("order_id", orderId);
+    if (linkErr) return { awarded: false, amount: 0, reason: "error" };
+
+    const otherOrderIds = (links || []).map((l) => l.order_id as string);
+    if (otherOrderIds.length > 0) {
+      const { data: earlier, error: earlierErr } = await supabase
+        .from("wallet_transactions")
+        .select("id")
+        .eq("type", "push_cashback")
+        .in("order_id", otherOrderIds)
+        .limit(1);
+      if (earlierErr) return { awarded: false, amount: 0, reason: "error" };
+      if (earlier && earlier.length > 0) {
+        return { awarded: false, amount: 0, reason: "device_already_rewarded" };
+      }
+    }
   }
 
   if (!customerId) {
@@ -116,4 +142,51 @@ export async function awardPushOptInCashback(params: {
     .eq("id", wallet.id);
 
   return { awarded: true, amount };
+}
+
+/**
+ * Takes back the opt-in cashback when its order is cancelled.
+ * Never drives the wallet negative; safe to call more than once.
+ */
+export async function reversePushOptInCashback(
+  supabase: SupabaseClient,
+  orderId: string
+): Promise<void> {
+  const { data: tx } = await supabase
+    .from("wallet_transactions")
+    .select("restaurant_id, wallet_id, customer_id, amount")
+    .eq("idempotency_key", `push_cashback:${orderId}`)
+    .maybeSingle();
+  if (!tx) return;
+
+  const { data: wallet } = await supabase
+    .from("wallet_accounts")
+    .select("balance")
+    .eq("id", tx.wallet_id)
+    .maybeSingle();
+  if (!wallet) return;
+
+  const balance = Number(wallet.balance || 0);
+  const amount = Math.min(balance, Number(tx.amount || 0));
+  if (amount <= 0) return;
+  const newBalance = Math.round((balance - amount) * 100) / 100;
+
+  // Ledger row first: the unique key stops a double deduction.
+  const { error } = await supabase.from("wallet_transactions").insert({
+    restaurant_id: tx.restaurant_id,
+    wallet_id: tx.wallet_id,
+    customer_id: tx.customer_id,
+    order_id: orderId,
+    type: "adjustment",
+    amount,
+    balance_after: newBalance,
+    idempotency_key: `push_cashback_reversal:${orderId}`,
+    notes: "Alert cashback reversed: order cancelled",
+  });
+  if (error) return;
+
+  await supabase
+    .from("wallet_accounts")
+    .update({ balance: newBalance, updated_at: new Date().toISOString() })
+    .eq("id", tx.wallet_id);
 }
