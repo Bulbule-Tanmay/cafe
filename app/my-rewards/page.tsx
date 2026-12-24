@@ -351,12 +351,18 @@ export default function MyRewardsPage() {
 
                 <div className="bg-white rounded-2xl p-4 border border-[#d7e3d0] shadow-xs divide-y divide-[#d7e3d0]">
                   {walletData.transactions.map((t) => {
-                    const isCredit = t.type === "roundup_credit";
+                    const isCredit = t.type === "roundup_credit" || t.type === "push_cashback";
                     return (
                       <div key={t.id} className="py-2.5 flex items-center justify-between text-xs">
                         <div>
                           <p className="font-bold text-[#0f1a0c]">
-                            {isCredit ? "Round-up Reward Credit" : t.type === "redeem" ? "Redeemed at Counter" : "Balance Adjustment"}
+                            {t.type === "roundup_credit"
+                              ? "Round-up Reward Credit"
+                              : t.type === "push_cashback"
+                              ? "Notification Cashback Credit"
+                              : t.type === "redeem"
+                              ? "Redeemed at Counter"
+                              : "Balance Adjustment"}
                           </p>
                           <p className="text-[11px] text-[#3b4836]">
                             {t.restaurantName} · {new Date(t.createdAt).toLocaleDateString("en-IN", { month: "short", day: "numeric" })}

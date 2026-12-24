@@ -560,7 +560,12 @@ export function BillingView({
                         <span className="text-xs font-extrabold text-[#0f1a0c] block">
                           {formatINR(order.grand_total)}
                         </span>
-                        <span className="text-[10px] text-[#3b4836] font-semibold">
+                        {Number(order.push_cashback_credit || 0) > 0 && (
+                          <span className="inline-block text-[9px] font-bold text-[#167a00] bg-[#eef7e7] border border-[#167a00]/25 px-1.5 py-0.5 rounded mt-0.5">
+                            Cashback +{formatINR(Number(order.push_cashback_credit))}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-[#3b4836] font-semibold block">
                           {new Date(order.created_at).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
@@ -831,6 +836,15 @@ export function BillingView({
                       {formatINR(billBreakdown.grandTotal)}
                     </span>
                   </div>
+
+                  {Number(currentOrder.push_cashback_credit || 0) > 0 && (
+                    <div className="flex justify-between items-center text-xs font-bold text-[#167a00] bg-[#eef7e7] border border-[#167a00]/25 rounded-lg px-2.5 py-1.5">
+                      <span>Notification Cashback Credited (Wallet)</span>
+                      <span className="tabular-nums">
+                        +{formatINR(Number(currentOrder.push_cashback_credit))}
+                      </span>
+                    </div>
+                  )}
 
                   {walletRedeemAmount > 0 && (
                     <div className="pt-1.5 border-t border-dashed border-[#d7e3d0] space-y-1">

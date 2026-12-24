@@ -387,6 +387,13 @@ export function ReceiptModal({ isOpen, onClose, data, slug }: ReceiptModalProps)
                 <span>+{formatINR(Number(order.roundup_credit))}</span>
               </div>
             )}
+
+            {Number(order.push_cashback_credit || 0) > 0 && (
+              <div className="pt-1 mt-1 border-t border-dotted border-slate-300 text-slate-800 flex justify-between font-bold">
+                <span>ALERT CASHBACK:</span>
+                <span>+{formatINR(Number(order.push_cashback_credit))}</span>
+              </div>
+            )}
           </div>
 
           <div className="border-t border-dashed border-slate-400 my-1.5" />

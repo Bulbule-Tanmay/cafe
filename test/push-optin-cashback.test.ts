@@ -209,6 +209,57 @@ async function runTests() {
   );
   console.log("  [PASS] 5. UI wiring checks");
 
+  // 6. Verify billing, receipt, my-rewards, and wallet RPC integration
+  const billingQueriesSrc = fs.readFileSync(
+    path.join(process.cwd(), "features/billing/queries.ts"),
+    "utf8"
+  );
+  assert.ok(
+    billingQueriesSrc.includes("push_cashback_credit") &&
+      billingQueriesSrc.includes("getPushCashbackByOrderIds"),
+    "billing/queries.ts must hydrate push_cashback_credit per order"
+  );
+
+  const billingViewSrc = fs.readFileSync(
+    path.join(process.cwd(), "features/billing/components/billing-view.tsx"),
+    "utf8"
+  );
+  assert.ok(
+    billingViewSrc.includes("push_cashback_credit"),
+    "billing-view.tsx must display push_cashback_credit"
+  );
+
+  const receiptSrc = fs.readFileSync(
+    path.join(process.cwd(), "features/billing/components/receipt-modal.tsx"),
+    "utf8"
+  );
+  assert.ok(
+    receiptSrc.includes("push_cashback_credit"),
+    "receipt-modal.tsx must display push_cashback_credit"
+  );
+
+  const myRewardsSrc = fs.readFileSync(
+    path.join(process.cwd(), "app/my-rewards/page.tsx"),
+    "utf8"
+  );
+  assert.ok(
+    myRewardsSrc.includes("push_cashback") &&
+      myRewardsSrc.includes("Notification Cashback Credit"),
+    "my-rewards/page.tsx must label push_cashback transactions properly"
+  );
+
+  const rpcMigrationPath = path.join(
+    process.cwd(),
+    "supabase/migrations/00028_push_cashback_billing_rpc.sql"
+  );
+  assert.equal(fs.existsSync(rpcMigrationPath), true, "Migration 00028 must exist");
+  const rpcSql = fs.readFileSync(rpcMigrationPath, "utf8");
+  assert.ok(
+    rpcSql.includes("in ('roundup_credit', 'push_cashback')"),
+    "Migration 00028 must include push_cashback in both void_wallet_transaction and get_restaurant_wallet_liability"
+  );
+  console.log("  [PASS] 6. Billing, receipt, my-rewards, and wallet RPC integration");
+
   console.log("\nALL PUSH OPT-IN CASHBACK TESTS PASSED!");
 }
 

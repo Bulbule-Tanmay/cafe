@@ -53,6 +53,32 @@ interface DbOrderRow {
 }
 
 /**
+ * Fetches push_cashback amounts credited per order in a single batched query.
+ */
+async function getPushCashbackByOrderIds(
+  restaurantId: string,
+  orderIds: string[]
+): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  if (orderIds.length === 0) return map;
+
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from("wallet_transactions")
+    .select("order_id, amount")
+    .eq("restaurant_id", restaurantId)
+    .eq("type", "push_cashback")
+    .in("order_id", orderIds);
+
+  for (const row of data || []) {
+    if (row.order_id) {
+      map.set(row.order_id, (map.get(row.order_id) || 0) + Number(row.amount || 0));
+    }
+  }
+  return map;
+}
+
+/**
  * Fetches all active / unbilled dining orders eligible for counter billing.
  */
 export async function getActiveOrdersForBilling(
@@ -87,6 +113,10 @@ export async function getActiveOrdersForBilling(
   }
 
   const rows = data as unknown as DbOrderRow[];
+  const cashbackMap = await getPushCashbackByOrderIds(
+    restaurantId,
+    rows.map((o) => o.id)
+  );
 
   return rows.map((o) => ({
     id: o.id,
@@ -107,6 +137,7 @@ export async function getActiveOrdersForBilling(
     bill_number: o.bill_number ?? null,
     public_token: o.public_token ?? null,
     roundup_credit: o.roundup_credit != null ? Number(o.roundup_credit) : 0,
+    push_cashback_credit: cashbackMap.get(o.id) || 0,
     wallet_redeemed: o.wallet_redeemed != null ? Number(o.wallet_redeemed) : 0,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({
@@ -165,6 +196,10 @@ export async function getSettledBills(
   }
 
   const rows = data as unknown as DbOrderRow[];
+  const cashbackMap = await getPushCashbackByOrderIds(
+    restaurantId,
+    rows.map((o) => o.id)
+  );
 
   return rows.map((o) => ({
     id: o.id,
@@ -185,6 +220,7 @@ export async function getSettledBills(
     bill_number: o.bill_number ?? null,
     public_token: o.public_token ?? null,
     roundup_credit: o.roundup_credit != null ? Number(o.roundup_credit) : 0,
+    push_cashback_credit: cashbackMap.get(o.id) || 0,
     wallet_redeemed: o.wallet_redeemed != null ? Number(o.wallet_redeemed) : 0,
     created_at: o.created_at,
     items: (o.order_items || []).map((i) => ({

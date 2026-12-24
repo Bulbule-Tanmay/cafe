@@ -56,6 +56,7 @@ export interface ActiveBillableOrder {
   bill_number: string | null;
   public_token?: string | null;
   roundup_credit?: number;
+  push_cashback_credit?: number;
   wallet_redeemed?: number;
   created_at: string;
   items: OrderBillingItem[];
@@ -95,7 +96,7 @@ export interface WalletTransaction {
   wallet_id: string;
   customer_id: string;
   order_id: string | null;
-  type: "roundup_credit" | "redeem" | "expiry" | "adjustment";
+  type: "roundup_credit" | "push_cashback" | "redeem" | "expiry" | "adjustment";
   amount: number;
   balance_after: number;
   expires_at: string | null;
