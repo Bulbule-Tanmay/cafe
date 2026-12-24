@@ -13,6 +13,7 @@ import {
   Coffee,
   Copy,
   RotateCcw,
+  ExternalLink,
 } from "lucide-react";
 import {
   subscribePushAction,
@@ -22,6 +23,14 @@ import {
   getPushSubscriptionStatusAction,
   recordPushOptInEventAction,
 } from "../actions";
+import {
+  PUSH_SETUP_TIMEOUT_MS,
+  getBrowserInfoFromWindow,
+  getChromeIntentUrl,
+  isPushSupported,
+  logPushFailure,
+  withTimeout,
+} from "../push-client";
 
 interface PushOptInBannerProps {
   slug: string;
@@ -91,6 +100,9 @@ export function PushOptInBanner({
 
   const [isStandalone, setIsStandalone] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isSamsungInternet, setIsSamsungInternet] = useState(false);
+  const [isUnsupportedBrowser, setIsUnsupportedBrowser] = useState(false);
+  const [chromeIntentUrl, setChromeIntentUrl] = useState<string | null>(null);
   const [canInstallPwa, setCanInstallPwa] = useState(false);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [isUnsubscribing, setIsUnsubscribing] = useState(false);
@@ -98,6 +110,7 @@ export function PushOptInBanner({
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [updatingConsent, setUpdatingConsent] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  const [permissionDismissed, setPermissionDismissed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -122,12 +135,18 @@ export function PushOptInBanner({
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
 
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isAppleDevice = /iphone|ipad|ipod/.test(ua);
+    const browserInfo = getBrowserInfoFromWindow();
+    const unsupported = !browserInfo.isIOS && !isPushSupported();
+    const intentUrl = browserInfo.isAndroid
+      ? getChromeIntentUrl(window.location.href)
+      : null;
 
     Promise.resolve().then(() => {
       setIsStandalone(Boolean(checkStandalone));
-      setIsIOS(isAppleDevice);
+      setIsIOS(browserInfo.isIOS);
+      setIsSamsungInternet(browserInfo.isSamsungInternet);
+      setIsUnsupportedBrowser(unsupported);
+      setChromeIntentUrl(intentUrl);
       if ("Notification" in window && Notification.permission === "denied") {
         setPermissionDenied(true);
       }
@@ -287,83 +306,182 @@ export function PushOptInBanner({
     }
   };
 
-  const handleSubscribe = async () => {
+  const handleSubscribe = () => {
+    const browserInfo = getBrowserInfoFromWindow();
+    const currentPermission =
+      typeof window !== "undefined" && "Notification" in window
+        ? Notification.permission
+        : "unsupported";
+
+    if (!isPushSupported()) {
+      logPushFailure({
+        reason: browserInfo.isInApp ? "in_app_browser" : "unsupported",
+        browser: browserInfo.browser,
+        permission: currentPermission,
+      });
+      setIsUnsupportedBrowser(true);
+      if (typeof window !== "undefined" && browserInfo.isAndroid) {
+        setChromeIntentUrl(getChromeIntentUrl(window.location.href));
+      }
+      setErrorMsg(null);
+      setPermissionDismissed(false);
+      return;
+    }
+
+    if (currentPermission === "denied") {
+      logPushFailure({
+        reason: "permission_already_denied",
+        browser: browserInfo.browser,
+        permission: currentPermission,
+      });
+      setPermissionDenied(true);
+      setPermissionDismissed(false);
+      setErrorMsg(null);
+      void recordPushOptInEventAction(slug, "denied");
+      return;
+    }
+
+    // Call Notification.requestPermission() synchronously inside the tap gesture,
+    // with nothing awaited before it (critical for Samsung Internet & Android Chrome).
+    let permissionPromise: Promise<NotificationPermission>;
+    try {
+      permissionPromise = Notification.requestPermission();
+    } catch (err) {
+      logPushFailure(
+        {
+          reason: "request_permission_threw",
+          browser: browserInfo.browser,
+          permission: currentPermission,
+        },
+        err
+      );
+      setErrorMsg("Could not open the notification permission popup. Please try again.");
+      return;
+    }
+
     setIsSubscribing(true);
     setErrorMsg(null);
+    setPermissionDismissed(false);
     void recordPushOptInEventAction(slug, "button_tapped");
 
-    try {
-      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
-        throw new Error("Push notifications are not supported on this browser.");
-      }
+    void (async () => {
+      try {
+        const permission = await withTimeout(
+          permissionPromise,
+          PUSH_SETUP_TIMEOUT_MS,
+          "Notification permission"
+        );
 
-      // Permission prompt called ONLY inside this tap handler
-      const permission = await Notification.requestPermission();
-      if (permission === "granted") {
-        void recordPushOptInEventAction(slug, "granted");
-      } else if (permission === "denied") {
-        void recordPushOptInEventAction(slug, "denied");
-        setPermissionDenied(true);
-        setIsSubscribing(false);
-        return;
-      } else {
-        setIsSubscribing(false);
-        return;
-      }
-
-      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!vapidKey) {
-        throw new Error("Push notifications are not configured on the server yet.");
-      }
-
-      await navigator.serviceWorker.register("/sw.js");
-      const reg = await navigator.serviceWorker.ready;
-
-      const existingSub = await reg.pushManager.getSubscription();
-      let subscription: PushSubscription;
-      if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
-        subscription = existingSub;
-      } else {
-        if (existingSub) {
-          try {
-            await existingSub.unsubscribe();
-          } catch {
-            // ignore
-          }
+        if (permission === "granted") {
+          void recordPushOptInEventAction(slug, "granted");
+        } else if (permission === "denied") {
+          logPushFailure({
+            reason: "permission_denied",
+            browser: browserInfo.browser,
+            permission,
+          });
+          void recordPushOptInEventAction(slug, "denied");
+          setPermissionDenied(true);
+          return;
+        } else {
+          logPushFailure({
+            reason: "permission_dismissed_or_not_shown",
+            browser: browserInfo.browser,
+            permission,
+          });
+          setPermissionDismissed(true);
+          return;
         }
-        subscription = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey),
-        });
+
+        const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+        if (!vapidKey) {
+          throw new Error("Push notifications are not configured on the server yet.");
+        }
+
+        await withTimeout(
+          navigator.serviceWorker.register("/sw.js"),
+          PUSH_SETUP_TIMEOUT_MS,
+          "Service worker registration"
+        );
+        const reg = await withTimeout(
+          navigator.serviceWorker.ready,
+          PUSH_SETUP_TIMEOUT_MS,
+          "Service worker ready"
+        );
+
+        const existingSub = await withTimeout(
+          reg.pushManager.getSubscription(),
+          PUSH_SETUP_TIMEOUT_MS,
+          "Checking existing subscription"
+        );
+        let subscription: PushSubscription;
+        if (existingSub && isSameApplicationServerKey(existingSub, vapidKey)) {
+          subscription = existingSub;
+        } else {
+          if (existingSub) {
+            try {
+              await existingSub.unsubscribe();
+            } catch {
+              // ignore
+            }
+          }
+          subscription = await withTimeout(
+            reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(vapidKey),
+            }),
+            PUSH_SETUP_TIMEOUT_MS,
+            "Push subscription"
+          );
+        }
+
+        const jsonSub = subscription.toJSON();
+        if (!jsonSub.endpoint || !jsonSub.keys?.p256dh || !jsonSub.keys?.auth) {
+          throw new Error("Could not create a valid push subscription.");
+        }
+
+        const res = await withTimeout(
+          subscribePushAction(slug, {
+            endpoint: jsonSub.endpoint,
+            p256dh: jsonSub.keys.p256dh,
+            auth: jsonSub.keys.auth,
+            order_token: orderToken || null,
+            marketing_consent: false,
+            user_agent: navigator.userAgent,
+          }),
+          PUSH_SETUP_TIMEOUT_MS,
+          "Saving alert subscription"
+        );
+
+        if (!res.success) {
+          throw new Error(res.error || "Could not save your alert subscription. Please try again.");
+        }
+
+        setEndpoint(jsonSub.endpoint);
+        setMarketingConsent(Boolean(res.data?.marketingConsent));
+        notifySubscribed(true);
+        void recordPushOptInEventAction(slug, "saved");
+      } catch (err) {
+        logPushFailure(
+          {
+            reason: "setup_failed",
+            browser: browserInfo.browser,
+            permission:
+              typeof window !== "undefined" && "Notification" in window
+                ? Notification.permission
+                : "unsupported",
+          },
+          err
+        );
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Could not finish enabling notifications. Please try again."
+        );
+      } finally {
+        setIsSubscribing(false);
       }
-
-      const jsonSub = subscription.toJSON();
-      if (!jsonSub.endpoint || !jsonSub.keys?.p256dh || !jsonSub.keys?.auth) {
-        throw new Error("Could not create a valid push subscription.");
-      }
-
-      const res = await subscribePushAction(slug, {
-        endpoint: jsonSub.endpoint,
-        p256dh: jsonSub.keys.p256dh,
-        auth: jsonSub.keys.auth,
-        order_token: orderToken || null,
-        marketing_consent: false,
-        user_agent: navigator.userAgent,
-      });
-
-      if (!res.success) {
-        throw new Error(res.error || "Could not save your alert subscription. Please try again.");
-      }
-
-      setEndpoint(jsonSub.endpoint);
-      setMarketingConsent(Boolean(res.data?.marketingConsent));
-      notifySubscribed(true);
-      void recordPushOptInEventAction(slug, "saved");
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to enable notifications.");
-    } finally {
-      setIsSubscribing(false);
-    }
+    })();
   };
 
   const handleToggleMarketingConsent = async (checked: boolean) => {
@@ -403,14 +521,14 @@ export function PushOptInBanner({
       {errorMsg && (
         <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center justify-between gap-2">
           <span>{errorMsg}</span>
-          {!subscribed && !permissionDenied && (
+          {!subscribed && !permissionDenied && !isUnsupportedBrowser && (
             <button
               type="button"
               onClick={handleSubscribe}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
-              Retry
+              Try again
             </button>
           )}
         </div>
@@ -451,8 +569,8 @@ export function PushOptInBanner({
             </div>
           </label>
 
-          {/* Offer install ONLY after permission is granted and saved (Android/desktop) */}
-          {!isStandalone && !isIOS && canInstallPwa && (
+          {/* Offer install ONLY after permission is granted and saved (never on Samsung Internet) */}
+          {!isStandalone && !isIOS && !isSamsungInternet && canInstallPwa && (
             <button
               type="button"
               onClick={handleInstallPwa}
@@ -484,6 +602,36 @@ export function PushOptInBanner({
             )}
           </div>
         </div>
+      ) : isUnsupportedBrowser ? (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2.5 text-xs">
+          <div className="flex items-center gap-2 font-bold">
+            <BellOff className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>Open this page in Chrome for alerts</span>
+          </div>
+          <p className="text-[11px] text-amber-800 leading-relaxed">
+            This browser or in-app viewer does not support notification alerts. Open the link in
+            Google Chrome to get order-ready pings.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            {chromeIntentUrl && (
+              <a
+                href={chromeIntentUrl}
+                className="flex-1 py-2 px-3 rounded-xl bg-[#167a00] hover:bg-[#0f5c00] text-white text-[11px] font-bold flex items-center justify-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Open in Chrome</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={handleCopyOrderLink}
+              className="flex-1 py-2 px-3 rounded-xl border border-[#d7e3d0] bg-white text-[#0f1a0c] text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#eef7e7]"
+            >
+              <Copy className="w-3.5 h-3.5 text-[#167a00]" />
+              <span>{copiedLink ? "Link copied!" : "Copy link"}</span>
+            </button>
+          </div>
+        </div>
       ) : permissionDenied ? (
         <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2 text-xs">
           <div className="flex items-center gap-2 font-bold">
@@ -491,15 +639,40 @@ export function PushOptInBanner({
             <span>Notifications are blocked</span>
           </div>
           <p className="text-[11px] text-amber-800 leading-relaxed">
-            To get order-ready pings, tap the lock or tune icon next to the URL bar, open{" "}
+            In your browser, tap the lock or tune icon next to the address bar, open{" "}
             <strong>Permissions</strong>, and set <strong>Notifications</strong> to{" "}
             <strong>Allow</strong>.
+          </p>
+          <p className="text-[11px] text-amber-800 leading-relaxed">
+            If it&apos;s still blocked on Android: open <strong>Android Settings</strong> &rarr;{" "}
+            <strong>Apps</strong> &rarr; your browser &rarr; <strong>Notifications</strong> &rarr;{" "}
+            <strong>Allow</strong>, then come back and reload.
           </p>
           {orderToken && (
             <p className="text-[11px] text-amber-800 font-medium">
               Your live order status below will keep updating automatically.
             </p>
           )}
+        </div>
+      ) : permissionDismissed ? (
+        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-2.5 text-xs">
+          <div className="flex items-center gap-2 font-bold">
+            <Bell className="w-4 h-4 text-amber-700 shrink-0" />
+            <span>Permission popup was dismissed or hidden</span>
+          </div>
+          <p className="text-[11px] text-amber-800 leading-relaxed">
+            Check the address bar at the top for a bell or lock icon to allow notifications, then
+            tap <strong>Try again</strong>.
+          </p>
+          <button
+            type="button"
+            onClick={handleSubscribe}
+            disabled={isSubscribing}
+            className="w-full py-2.5 px-4 bg-[#167a00] hover:bg-[#0f5c00] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-70"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Try again</span>
+          </button>
         </div>
       ) : isIOSBrowser ? (
         <div className="space-y-2.5 text-xs text-[#3b4836] bg-white p-3.5 rounded-xl border border-[#d7e3d0]">

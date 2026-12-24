@@ -23,6 +23,8 @@ import {
   unsubscribePushAction,
 } from "@/features/marketing/actions";
 
+import { getBrowserInfoFromWindow } from "@/features/marketing/push-client";
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
@@ -31,6 +33,7 @@ interface BeforeInstallPromptEvent extends Event {
 export default function DinerSettingsPage() {
   const [isStandalone, setIsStandalone] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [isSamsungInternet, setIsSamsungInternet] = useState(false);
   const [canInstallPwa, setCanInstallPwa] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<string>("default");
   const [serviceWorkerActive, setServiceWorkerActive] = useState(false);
@@ -52,12 +55,13 @@ export default function DinerSettingsPage() {
     const checkStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    const ua = window.navigator.userAgent.toLowerCase();
-    const isAppleDevice = /iphone|ipad|ipod/.test(ua) && !ua.includes("crios");
+    const browserInfo = getBrowserInfoFromWindow();
+    const isAppleDevice = browserInfo.isIOS && !window.navigator.userAgent.toLowerCase().includes("crios");
 
     Promise.resolve().then(() => {
       setIsStandalone(Boolean(checkStandalone));
       setIsIOS(isAppleDevice);
+      setIsSamsungInternet(browserInfo.isSamsungInternet);
       if ("Notification" in window) {
         setNotificationPermission(Notification.permission);
       }
@@ -233,7 +237,7 @@ export default function DinerSettingsPage() {
                       <span>Launch Cryemic from your home screen</span>
                     </div>
                   </div>
-                ) : (
+                ) : !isSamsungInternet ? (
                   <button
                     type="button"
                     onClick={handleInstallPwa}
@@ -242,7 +246,7 @@ export default function DinerSettingsPage() {
                     <Download className="w-4 h-4 text-[#E0A526]" />
                     <span>{canInstallPwa ? "Install Cryemic PWA on Phone" : "Install / Add to Home Screen"}</span>
                   </button>
-                )}
+                ) : null}
               </div>
             )}
           </div>
