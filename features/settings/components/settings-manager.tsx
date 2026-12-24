@@ -9,6 +9,7 @@ import {
   updateReceiptSettingsAction,
   updateOperationsSettingsAction,
   updateRoundupRewardSettingsAction,
+  updatePushCashbackSettingsAction,
   updateTakeawayDiscoverySettingsAction,
   geocodeRestaurantAddressAction,
 } from "../actions";
@@ -83,6 +84,13 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
   const [roundupExpiryDays, setRoundupExpiryDays] = useState(settings.roundup_expiry_days ?? 90);
   const [roundupDailyLimit, setRoundupDailyLimit] = useState(
     settings.roundup_daily_limit_per_phone ?? 30
+  );
+  // Push Opt-In Cashback state (optional)
+  const [pushCashbackEnabled, setPushCashbackEnabled] = useState(
+    settings.push_cashback_enabled ?? false
+  );
+  const [pushCashbackPercent, setPushCashbackPercent] = useState(
+    settings.push_cashback_percent ?? 0
   );
   const [liabilityReport, setLiabilityReport] = useState<WalletLiabilityReport | null>(null);
   const [loadingLiability, setLoadingLiability] = useState(false);
@@ -239,6 +247,23 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
       setSuccessMsg("Round-up rewards configuration saved.");
     } else {
       setErrorMsg(res.error || "Failed to update round-up reward settings.");
+    }
+  };
+
+  // Push Opt-In Cashback Save
+  const handleSavePushCashback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    clearMessages();
+    setSaving(true);
+    const res = await updatePushCashbackSettingsAction(settings.slug, {
+      push_cashback_enabled: pushCashbackEnabled,
+      push_cashback_percent: Number(pushCashbackPercent),
+    });
+    setSaving(false);
+    if (res.success) {
+      setSuccessMsg("Notification opt-in cashback settings saved.");
+    } else {
+      setErrorMsg(res.error || "Failed to update notification cashback settings.");
     }
   };
 
@@ -997,6 +1022,83 @@ export function SettingsManager({ settings }: SettingsManagerProps) {
                       <>
                         <Save className="w-4 h-4 mr-1.5" />
                         Save Reward Rules
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Optional Push Notification Cashback */}
+          <Card className="p-6">
+            <CardHeader className="p-0 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Percent className="w-5 h-5 text-primary" />
+                    Notification Approval Cashback (Optional)
+                  </CardTitle>
+                  <CardDescription>
+                    Give diners an optional X% wallet cashback when they enable order-ready
+                    notifications on their order.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0 pt-4 border-t border-line/60">
+              <form onSubmit={handleSavePushCashback} className="space-y-4">
+                <div className="flex items-center justify-between p-3.5 bg-surface rounded-[8px] border border-line">
+                  <div>
+                    <label className="text-xs font-semibold text-ink block">
+                      Offer Cashback on Notification Approval
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      Credited once per order to the diner&apos;s café wallet (requires phone number).
+                    </p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={pushCashbackEnabled}
+                    onChange={(e) => setPushCashbackEnabled(e.target.checked)}
+                    disabled={saving}
+                    className="w-4 h-4 accent-primary cursor-pointer"
+                  />
+                </div>
+
+                <div className="max-w-xs space-y-1">
+                  <label className="text-xs font-semibold text-ink">
+                    Cashback Percentage (%)
+                  </label>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={50}
+                    step={0.5}
+                    value={pushCashbackPercent}
+                    onChange={(e) => {
+                      const val = Math.min(Math.max(Number(e.target.value) || 0, 0), 50);
+                      setPushCashbackPercent(val);
+                    }}
+                    disabled={saving || !pushCashbackEnabled}
+                  />
+                  <p className="text-[10px] text-muted">
+                    Range: 0%–50%. Example: 5% on a ₹200 order credits ₹10.
+                  </p>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <Button type="submit" disabled={saving}>
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        Saving...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-1.5" />
+                        Save Cashback Rule
                       </>
                     )}
                   </Button>

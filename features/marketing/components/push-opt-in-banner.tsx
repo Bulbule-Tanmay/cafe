@@ -36,6 +36,7 @@ interface PushOptInBannerProps {
   slug: string;
   restaurantName: string;
   orderToken?: string | null;
+  pushCashbackPercent?: number;
   trigger?: "post_order" | "immediate" | "manual";
   variant?: "sheet" | "inline_card";
   isOpen?: boolean;
@@ -88,6 +89,7 @@ export function PushOptInBanner({
   slug,
   restaurantName,
   orderToken,
+  pushCashbackPercent = 0,
   trigger = "manual",
   variant = "sheet",
   isOpen,
@@ -115,6 +117,7 @@ export function PushOptInBanner({
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [statusLoaded, setStatusLoaded] = useState(false);
+  const [cashbackNotice, setCashbackNotice] = useState<string | null>(null);
 
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
   const cardShownLoggedRef = useRef(false);
@@ -459,6 +462,13 @@ export function PushOptInBanner({
 
         setEndpoint(jsonSub.endpoint);
         setMarketingConsent(Boolean(res.data?.marketingConsent));
+        if (res.data?.cashbackAwarded && res.data.cashbackAwarded > 0) {
+          setCashbackNotice(`₹${res.data.cashbackAwarded} cashback added to your wallet!`);
+        } else if (res.data?.cashbackPendingPhone && res.data.cashbackPendingPhone > 0) {
+          setCashbackNotice(
+            `Add your mobile number below to claim ₹${res.data.cashbackPendingPhone} wallet cashback.`
+          );
+        }
         notifySubscribed(true);
         void recordPushOptInEventAction(slug, "saved");
       } catch (err) {
@@ -547,6 +557,9 @@ export function PushOptInBanner({
                   ? "We'll ping your phone the second your order is ready."
                   : "You'll get notified when your orders are ready."}
               </p>
+              {cashbackNotice && (
+                <p className="mt-1 font-semibold text-emerald-800">{cashbackNotice}</p>
+              )}
             </div>
           </div>
 
@@ -723,6 +736,11 @@ export function PushOptInBanner({
               No need to keep checking this screen. We&apos;ll alert you right when{" "}
               {restaurantName} has it ready.
             </p>
+            {pushCashbackPercent > 0 && (
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#167a00] bg-white border border-[#167a00]/25 px-2.5 py-1 rounded-full">
+                Get {pushCashbackPercent}% cashback in your wallet when you enable alerts
+              </p>
+            )}
           </div>
 
           <button

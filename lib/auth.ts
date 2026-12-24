@@ -36,6 +36,8 @@ export interface RestaurantRecord {
   roundup_max_inr?: number;
   roundup_expiry_days?: number;
   roundup_daily_limit_per_phone?: number;
+  push_cashback_enabled?: boolean;
+  push_cashback_percent?: number;
   accepts_takeaway?: boolean;
   takeaway_prep_min?: number;
   is_listed?: boolean;
@@ -206,6 +208,9 @@ export const getCachedRestaurantBySlug = (slug: string) =>
           order_acceptance_mode,
           receipt_header,
           receipt_footer,
+          push_cashback_enabled,
+          push_cashback_percent,
+          roundup_expiry_days,
           plan_status,
           trial_started_at,
           trial_ends_at,

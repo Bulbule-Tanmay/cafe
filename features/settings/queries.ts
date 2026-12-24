@@ -44,6 +44,8 @@ async function fetchRestaurantSettings(
     roundup_max_inr: Number(restaurant.roundup_max_inr ?? 9),
     roundup_expiry_days: Number(restaurant.roundup_expiry_days ?? 90),
     roundup_daily_limit_per_phone: Number(restaurant.roundup_daily_limit_per_phone ?? 30),
+    push_cashback_enabled: restaurant.push_cashback_enabled ?? false,
+    push_cashback_percent: Number(restaurant.push_cashback_percent ?? 0),
     is_listed: restaurant.is_listed ?? true,
     accepts_takeaway: restaurant.accepts_takeaway ?? true,
     takeaway_prep_min: Number(restaurant.takeaway_prep_min ?? 15),

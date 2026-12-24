@@ -33,6 +33,7 @@ import {
   sendTestPushToSubscriber,
   type PushSubscriptionRecord,
 } from "./push-sender";
+import { awardPushOptInCashback } from "./push-cashback";
 
 // Abuse guard constants
 const MAX_DAILY_CAMPAIGNS = 5;
@@ -65,7 +66,14 @@ function isSubscribeRateLimited(key: string): boolean {
 export async function subscribePushAction(
   slug: string,
   input: PushSubscriptionInput
-): Promise<ActionResult<{ subscribed: boolean; marketingConsent: boolean }>> {
+): Promise<
+  ActionResult<{
+    subscribed: boolean;
+    marketingConsent: boolean;
+    cashbackAwarded?: number;
+    cashbackPendingPhone?: number;
+  }>
+> {
   const parsed = PushSubscriptionInputSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message || "Invalid subscription data" };
@@ -80,7 +88,7 @@ export async function subscribePushAction(
   // 1. Resolve restaurant
   const { data: restaurant, error: restError } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, push_cashback_enabled, push_cashback_percent, roundup_expiry_days")
     .eq("slug", slug)
     .single();
 
@@ -90,18 +98,20 @@ export async function subscribePushAction(
 
   // 2. If order_token is provided, verify order on server and derive customer_id server-side
   let linkedOrderId: string | null = null;
+  let linkedOrderGrandTotal = 0;
   let customerId: string | null = null;
 
   if (order_token) {
     const { data: order } = await supabase
       .from("orders")
-      .select("id, customer_phone")
+      .select("id, customer_phone, grand_total")
       .eq("restaurant_id", restaurant.id)
       .eq("public_token", order_token)
       .maybeSingle();
 
     if (order) {
       linkedOrderId = order.id;
+      linkedOrderGrandTotal = Number(order.grand_total || 0);
       if (order.customer_phone) {
         const phoneNorm = normalizeIndianPhone(order.customer_phone);
         if (phoneNorm.isValid && phoneNorm.normalized) {
@@ -160,6 +170,8 @@ export async function subscribePushAction(
   }
 
   // 5. Link subscription to order if order_token matched
+  let cashbackAwarded: number | undefined;
+  let cashbackPendingPhone: number | undefined;
   if (linkedOrderId) {
     await supabase.from("order_push_subscriptions").upsert(
       {
@@ -169,9 +181,34 @@ export async function subscribePushAction(
       },
       { onConflict: "order_id,subscription_id" }
     );
+
+    const cashbackRes = await awardPushOptInCashback({
+      supabase,
+      restaurantId: restaurant.id,
+      orderId: linkedOrderId,
+      customerId: nextCustomerId,
+      grandTotal: linkedOrderGrandTotal,
+      enabled: Boolean(restaurant.push_cashback_enabled),
+      percent: Number(restaurant.push_cashback_percent || 0),
+      expiryDays: Number(restaurant.roundup_expiry_days || 90),
+    });
+
+    if (cashbackRes.awarded) {
+      cashbackAwarded = cashbackRes.amount;
+    } else if (cashbackRes.reason === "needs_phone") {
+      cashbackPendingPhone = cashbackRes.amount;
+    }
   }
 
-  return { success: true, data: { subscribed: true, marketingConsent: nextMarketingConsent } };
+  return {
+    success: true,
+    data: {
+      subscribed: true,
+      marketingConsent: nextMarketingConsent,
+      cashbackAwarded,
+      cashbackPendingPhone,
+    },
+  };
 }
 
 /**

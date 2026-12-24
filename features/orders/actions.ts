@@ -10,6 +10,7 @@ import type { ActionResult } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { sendPushToSubscription, type PushSubscriptionRecord } from "@/features/marketing/push-sender";
+import { awardPushOptInCashback } from "@/features/marketing/push-cashback";
 import {
   PlaceOrderSchema,
   UpdateOrderStatusSchema,
@@ -634,7 +635,7 @@ export async function linkOrderCustomerPhoneAction(
   slug: string,
   orderId: string,
   phone: string
-): Promise<ActionResult<{ success: boolean }>> {
+): Promise<ActionResult<{ success: boolean; cashbackAwarded?: number }>> {
   const phoneNorm = normalizeIndianPhone(phone);
   if (!phoneNorm.isValid || !phoneNorm.normalized) {
     return {
@@ -647,7 +648,7 @@ export async function linkOrderCustomerPhoneAction(
 
   const { data: restaurant } = await supabase
     .from("restaurants")
-    .select("id")
+    .select("id, push_cashback_enabled, push_cashback_percent, roundup_expiry_days")
     .eq("slug", slug)
     .single();
 
@@ -656,7 +657,7 @@ export async function linkOrderCustomerPhoneAction(
   }
 
   // 1. Upsert customer CRM record with marketing consent
-  await supabase
+  const { data: customer } = await supabase
     .from("customers")
     .upsert(
       {
@@ -671,13 +672,48 @@ export async function linkOrderCustomerPhoneAction(
     .single();
 
   // 2. Link phone to the order
-  await supabase
+  const { data: updatedOrder } = await supabase
     .from("orders")
     .update({ customer_phone: phoneNorm.normalized })
     .eq("id", orderId)
-    .eq("restaurant_id", restaurant.id);
+    .eq("restaurant_id", restaurant.id)
+    .select("id, grand_total")
+    .maybeSingle();
 
-  return { success: true, data: { success: true } };
+  // 3. If the diner already enabled push alerts on this order, award deferred cashback once
+  let cashbackAwarded: number | undefined;
+  if (
+    customer?.id &&
+    updatedOrder &&
+    restaurant.push_cashback_enabled &&
+    Number(restaurant.push_cashback_percent || 0) > 0
+  ) {
+    const { data: pushLink } = await supabase
+      .from("order_push_subscriptions")
+      .select("subscription_id")
+      .eq("order_id", updatedOrder.id)
+      .eq("restaurant_id", restaurant.id)
+      .limit(1)
+      .maybeSingle();
+
+    if (pushLink) {
+      const cashbackRes = await awardPushOptInCashback({
+        supabase,
+        restaurantId: restaurant.id,
+        orderId: updatedOrder.id,
+        customerId: customer.id,
+        grandTotal: Number(updatedOrder.grand_total || 0),
+        enabled: true,
+        percent: Number(restaurant.push_cashback_percent || 0),
+        expiryDays: Number(restaurant.roundup_expiry_days || 90),
+      });
+      if (cashbackRes.awarded) {
+        cashbackAwarded = cashbackRes.amount;
+      }
+    }
+  }
+
+  return { success: true, data: { success: true, cashbackAwarded } };
 }
 
 /**
