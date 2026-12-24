@@ -180,17 +180,19 @@ async function runPhase3Tests() {
   const orderingViewPath = path.resolve(__dirname, "../features/orders/components/customer-ordering-view.tsx");
   const orderingViewSource = fs.readFileSync(orderingViewPath, "utf-8");
   assert(
-    orderingViewSource.includes('trigger="manual"'),
-    "customer-ordering-view.tsx must set trigger='manual' to avoid popping up during cold menu browsing"
+    orderingViewSource.includes('trigger="immediate"') &&
+      orderingViewSource.includes('variant="sheet"'),
+    "customer-ordering-view.tsx must show the prominent sheet modal immediately on ordering"
   );
 
   const orderStatusViewPath = path.resolve(__dirname, "../features/orders/components/customer-order-status-view.tsx");
   const orderStatusViewSource = fs.readFileSync(orderStatusViewPath, "utf-8");
   assert(
-    orderStatusViewSource.includes('trigger="post_order"'),
-    "customer-order-status-view.tsx must use trigger='post_order' at the value moment"
+    orderStatusViewSource.includes('trigger="post_order"') &&
+      orderStatusViewSource.includes('variant="sheet"'),
+    "customer-order-status-view.tsx must use trigger='post_order' with variant='sheet'"
   );
-  console.log("  ✓ Opt-in banner provides 2-step PWA install + push opt-in with 7-day cooldown and manual trigger on cold menu");
+  console.log("  ✓ Opt-in banner displays prominent sheet modal immediately on menu & post-order with 7-day cooldown");
 
   // -------------------------------------------------------------------------
   // 6. Verify PWA Explore (/explore) & Settings (/settings) Routes

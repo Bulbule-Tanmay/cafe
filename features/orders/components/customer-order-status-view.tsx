@@ -370,7 +370,7 @@ export function CustomerOrderStatusView({
           </p>
         </div>
 
-        {/* Main opt-in moment right after order is placed */}
+        {/* Prominent opt-in modal right after order is placed */}
         {isOrderActive && (
           <PushOptInBanner
             slug={restaurant.slug}
@@ -380,7 +380,7 @@ export function CustomerOrderStatusView({
               restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
             }
             trigger="post_order"
-            variant="inline_card"
+            variant="sheet"
             onSubscribedChange={setPushSubscribed}
           />
         )}

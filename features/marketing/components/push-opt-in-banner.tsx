@@ -236,7 +236,7 @@ export function PushOptInBanner({
         const dismissedUntil = localStorage.getItem(cooldownKey);
         if (!dismissedUntil || Number(dismissedUntil) <= Date.now()) {
           if (!("Notification" in window) || Notification.permission !== "denied") {
-            const timer = setTimeout(() => setInternalVisible(true), 1200);
+            const timer = setTimeout(() => setInternalVisible(true), 400);
             return () => {
               cancelled = true;
               clearTimeout(timer);
@@ -523,8 +523,10 @@ export function PushOptInBanner({
   };
 
   if (!visible) return null;
+  if (!isControlled && trigger === "immediate" && statusLoaded && subscribed) return null;
 
   const isIOSBrowser = isIOS && !isStandalone;
+  const isSheet = variant === "sheet";
 
   const bodyContent = (
     <div className="space-y-3.5">
@@ -727,17 +729,25 @@ export function PushOptInBanner({
           )}
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="space-y-1">
-            <h3 className="font-display text-base font-extrabold text-[#0f1a0c] leading-snug">
+        <div className={isSheet ? "space-y-4" : "space-y-3"}>
+          <div className={isSheet ? "space-y-2" : "space-y-1"}>
+            <h3
+              className={`font-display font-extrabold text-[#0f1a0c] leading-snug ${
+                isSheet ? "text-xl sm:text-2xl" : "text-base"
+              }`}
+            >
               Get a ping when your order is ready
             </h3>
-            <p className="text-xs text-[#3b4836]">
+            <p className={isSheet ? "text-sm text-[#3b4836]" : "text-xs text-[#3b4836]"}>
               No need to keep checking this screen. We&apos;ll alert you right when{" "}
               {restaurantName} has it ready.
             </p>
             {pushCashbackPercent > 0 && (
-              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#167a00] bg-white border border-[#167a00]/25 px-2.5 py-1 rounded-full">
+              <p
+                className={`inline-flex items-center gap-1.5 font-bold text-[#167a00] bg-white border border-[#167a00]/30 rounded-full ${
+                  isSheet ? "text-xs px-3 py-1.5 mt-1" : "text-[11px] px-2.5 py-1"
+                }`}
+              >
                 Get {pushCashbackPercent}% cashback in your wallet when you enable alerts
               </p>
             )}
@@ -747,20 +757,32 @@ export function PushOptInBanner({
             type="button"
             onClick={handleSubscribe}
             disabled={isSubscribing}
-            className="w-full py-3.5 px-4 bg-[#167a00] hover:bg-[#0f5c00] text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-sm disabled:opacity-70"
+            className={`w-full bg-[#167a00] hover:bg-[#0f5c00] text-white font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-md disabled:opacity-70 ${
+              isSheet ? "py-4 px-5 text-base rounded-2xl" : "py-3.5 px-4 text-sm rounded-xl"
+            }`}
           >
             {isSubscribing ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className={isSheet ? "w-5 h-5 animate-spin" : "w-4 h-4 animate-spin"} />
                 <span>Enabling...</span>
               </>
             ) : (
               <>
-                <Bell className="w-4 h-4" />
+                <Bell className={isSheet ? "w-5 h-5" : "w-4 h-4"} />
                 <span>Notify me</span>
               </>
             )}
           </button>
+
+          {isSheet && (
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="w-full py-2.5 text-sm font-semibold text-[#3b4836] hover:text-[#0f1a0c] transition cursor-pointer"
+            >
+              Not now
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -786,41 +808,41 @@ export function PushOptInBanner({
     );
   }
 
-  // Modal / Bottom sheet variant (menu bell button & manual triggers)
+  // Modal / Bottom sheet variant (prominent first-impression ordering modal & bell trigger)
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`Notifications for ${restaurantName}`}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
     >
       <div className="absolute inset-0" onClick={handleDismiss} />
 
-      <div className="relative w-full sm:max-w-md bg-[#eef7e7] text-[#0f1a0c] rounded-t-[28px] sm:rounded-2xl border-t sm:border border-[#d7e3d0] shadow-2xl p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-6 z-10 max-h-[92vh] overflow-y-auto">
-        <div className="sm:hidden flex justify-center -mt-1 mb-3">
-          <div className="w-10 h-1 rounded-full bg-[#d7e3d0]" />
+      <div className="relative w-full sm:max-w-[440px] bg-[#eef7e7] text-[#0f1a0c] rounded-t-[32px] sm:rounded-3xl border-t sm:border border-[#d7e3d0] shadow-2xl p-6 sm:p-7 pb-[calc(1.75rem+env(safe-area-inset-bottom,0px))] sm:pb-7 z-10 max-h-[92vh] overflow-y-auto">
+        <div className="sm:hidden flex justify-center -mt-2 mb-4">
+          <div className="w-12 h-1.5 rounded-full bg-[#c5d6ba]" />
         </div>
 
-        <div className="flex items-start justify-between gap-3 pb-3 mb-4 border-b border-[#d7e3d0]/70">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#167a00] text-white flex items-center justify-center shrink-0">
-              <Coffee className="w-4 h-4" />
+        <div className="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-[#d7e3d0]">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#167a00] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Coffee className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="font-display text-sm font-bold text-[#0f1a0c] leading-tight">
+              <h2 className="font-display text-lg font-extrabold text-[#0f1a0c] leading-tight">
                 {restaurantName}
               </h2>
-              <p className="text-[11px] text-[#3b4836]">Order &amp; alert preferences</p>
+              <p className="text-xs text-[#3b4836]">Instant order alerts &amp; offers</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={handleDismiss}
-            className="text-[#3b4836] hover:text-[#0f1a0c] p-1.5 -mr-1 -mt-1 rounded-full hover:bg-black/5 cursor-pointer"
+            className="text-[#3b4836] hover:text-[#0f1a0c] p-2 -mr-1 -mt-1 rounded-full hover:bg-black/5 cursor-pointer"
             aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
