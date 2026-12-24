@@ -149,21 +149,37 @@ export function RestaurantDetailEditor({
             Slug: <span className="font-mono text-ink">/{restaurant.slug}</span> · ID:{" "}
             <span className="font-mono text-muted">{restaurant.id}</span>
           </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted mt-2">
+            <span>
+              Trial ends:{" "}
+              <span className="font-semibold text-ink tabular-nums">
+                {restaurant.trial_ends_at
+                  ? new Date(restaurant.trial_ends_at).toLocaleDateString("en-IN")
+                  : "Not set"}
+              </span>
+            </span>
+            <span>
+              Plan expiry:{" "}
+              <span className="font-semibold text-ink tabular-nums">
+                {restaurant.active_until
+                  ? new Date(restaurant.active_until).toLocaleDateString("en-IN")
+                  : "Not set"}
+              </span>
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {restaurant.plan_status === "trialing" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setExtendModalOpen(true)}
-              className="gap-1.5 text-xs h-9"
-            >
-              <Clock className="w-4 h-4 text-warning" />
-              Extend Trial
-            </Button>
-          )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setExtendModalOpen(true)}
+            className="gap-1.5 text-xs h-9"
+          >
+            <Clock className="w-4 h-4 text-warning" />
+            Extend / Set Date
+          </Button>
 
           <Button
             type="button"
@@ -385,6 +401,8 @@ export function RestaurantDetailEditor({
         restaurantId={restaurant.id}
         restaurantName={restaurant.name}
         currentTrialEndsAt={restaurant.trial_ends_at}
+        currentActiveUntil={restaurant.active_until}
+        defaultTarget={restaurant.plan_status === "active" ? "expiry" : "trial"}
         isOpen={extendModalOpen}
         onClose={() => setExtendModalOpen(false)}
         onSuccess={() => window.location.reload()}

@@ -65,6 +65,24 @@ export const ExtendTrialSchema = z.object({
   reason: z.string().min(5, "A descriptive reason (min 5 characters) is required for audit logs"),
 });
 
+export const ExtendCafeDateSchema = z.object({
+  restaurant_id: PostgresUUID,
+  target: z.enum(["trial", "expiry"]),
+  new_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
+    .refine((val) => {
+      const [y, m, d] = val.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return (
+        dt.getUTCFullYear() === y &&
+        dt.getUTCMonth() === m - 1 &&
+        dt.getUTCDate() === d
+      );
+    }, "Invalid calendar date"),
+  reason: z.string().min(5, "A descriptive reason (min 5 characters) is required for audit logs"),
+});
+
 export const ImpersonateSchema = z.object({
   restaurant_id: PostgresUUID,
   reason: z.string().min(5, "Support impersonation requires a documented reason (min 5 characters)"),
@@ -96,6 +114,7 @@ export type UpdateRestaurantInput = z.infer<typeof UpdateRestaurantSchema>;
 export type RecordSubscriptionInput = z.infer<typeof RecordSubscriptionSchema>;
 export type ToggleSuspendInput = z.infer<typeof ToggleSuspendSchema>;
 export type ExtendTrialInput = z.infer<typeof ExtendTrialSchema>;
+export type ExtendCafeDateInput = z.infer<typeof ExtendCafeDateSchema>;
 export type ImpersonateInput = z.infer<typeof ImpersonateSchema>;
 export type CafeFilterInput = z.infer<typeof CafeFilterSchema>;
 export type AuditLogFilterInput = z.infer<typeof AuditLogFilterSchema>;

@@ -49,7 +49,16 @@ export function RestaurantTable({
     id: string;
     name: string;
     trialEndsAt: string | null;
-  }>({ isOpen: false, id: "", name: "", trialEndsAt: null });
+    activeUntil: string | null;
+    defaultTarget: "trial" | "expiry";
+  }>({
+    isOpen: false,
+    id: "",
+    name: "",
+    trialEndsAt: null,
+    activeUntil: null,
+    defaultTarget: "trial",
+  });
 
   const [impersonateModal, setImpersonateModal] = useState<{
     isOpen: boolean;
@@ -312,25 +321,25 @@ export function RestaurantTable({
 
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        {r.plan_status === "trialing" && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              setExtendModal({
-                                isOpen: true,
-                                id: r.id,
-                                name: r.name,
-                                trialEndsAt: r.trial_ends_at,
-                              })
-                            }
-                            className="h-7 text-[11px] px-2 gap-1"
-                          >
-                            <Clock className="w-3 h-3 text-warning" />
-                            Extend
-                          </Button>
-                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setExtendModal({
+                              isOpen: true,
+                              id: r.id,
+                              name: r.name,
+                              trialEndsAt: r.trial_ends_at,
+                              activeUntil: r.active_until,
+                              defaultTarget: r.plan_status === "active" ? "expiry" : "trial",
+                            })
+                          }
+                          className="h-7 text-[11px] px-2 gap-1"
+                        >
+                          <Clock className="w-3 h-3 text-warning" />
+                          Extend
+                        </Button>
 
                         <Button
                           type="button"
@@ -404,25 +413,25 @@ export function RestaurantTable({
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-1 border-t border-line/60">
-                {r.plan_status === "trialing" && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      setExtendModal({
-                        isOpen: true,
-                        id: r.id,
-                        name: r.name,
-                        trialEndsAt: r.trial_ends_at,
-                      })
-                    }
-                    className="h-8 text-xs flex-1"
-                  >
-                    <Clock className="w-3.5 h-3.5 text-warning mr-1" />
-                    Extend
-                  </Button>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setExtendModal({
+                      isOpen: true,
+                      id: r.id,
+                      name: r.name,
+                      trialEndsAt: r.trial_ends_at,
+                      activeUntil: r.active_until,
+                      defaultTarget: r.plan_status === "active" ? "expiry" : "trial",
+                    })
+                  }
+                  className="h-8 text-xs flex-1"
+                >
+                  <Clock className="w-3.5 h-3.5 text-warning mr-1" />
+                  Extend
+                </Button>
 
                 <Button
                   type="button"
@@ -505,6 +514,8 @@ export function RestaurantTable({
         restaurantId={extendModal.id}
         restaurantName={extendModal.name}
         currentTrialEndsAt={extendModal.trialEndsAt}
+        currentActiveUntil={extendModal.activeUntil}
+        defaultTarget={extendModal.defaultTarget}
         isOpen={extendModal.isOpen}
         onClose={() => setExtendModal((prev) => ({ ...prev, isOpen: false }))}
         onSuccess={() => {
