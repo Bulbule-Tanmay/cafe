@@ -42,6 +42,7 @@ interface PushOptInBannerProps {
   isOpen?: boolean;
   onClose?: () => void;
   onSubscribedChange?: (subscribed: boolean) => void;
+  onDiscountApplied?: (amount: number) => void;
 }
 
 interface BeforeInstallPromptEvent extends Event {
@@ -95,6 +96,7 @@ export function PushOptInBanner({
   isOpen,
   onClose,
   onSubscribedChange,
+  onDiscountApplied,
 }: PushOptInBannerProps) {
   const isControlled = isOpen !== undefined;
   const [internalVisible, setInternalVisible] = useState(false);
@@ -206,6 +208,7 @@ export function PushOptInBanner({
                 if (cashbackAwarded) {
                   setCashbackNotice(`₹${cashbackAwarded} discount applied to this order!`);
                   setShowResult(true);
+                  onDiscountApplied?.(cashbackAwarded);
                 } else if (cashbackPendingPhone) {
                   setCashbackNotice(
                     `Add your mobile number below to claim ₹${cashbackPendingPhone} off.`
@@ -462,7 +465,7 @@ export function PushOptInBanner({
             p256dh: jsonSub.keys.p256dh,
             auth: jsonSub.keys.auth,
             order_token: orderToken || null,
-            marketing_consent: false,
+            marketing_consent: true,
             user_agent: navigator.userAgent,
           }),
           PUSH_SETUP_TIMEOUT_MS,
@@ -477,6 +480,7 @@ export function PushOptInBanner({
         setMarketingConsent(Boolean(res.data?.marketingConsent));
         if (res.data?.cashbackAwarded && res.data.cashbackAwarded > 0) {
           setCashbackNotice(`₹${res.data.cashbackAwarded} discount applied to this order!`);
+          onDiscountApplied?.(res.data.cashbackAwarded);
         } else if (res.data?.cashbackPendingPhone && res.data.cashbackPendingPhone > 0) {
           setCashbackNotice(
             `Add your mobile number below to claim ₹${res.data.cashbackPendingPhone} off.`
@@ -579,25 +583,6 @@ export function PushOptInBanner({
               )}
             </div>
           </div>
-
-          {/* Separate unticked offers toggle */}
-          <label className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-[#d7e3d0] text-xs cursor-pointer">
-            <input
-              type="checkbox"
-              checked={marketingConsent}
-              disabled={updatingConsent}
-              onChange={(e) => handleToggleMarketingConsent(e.target.checked)}
-              className="mt-0.5 rounded border-[#d7e3d0] text-[#167a00] focus:ring-[#167a00]"
-            />
-            <div>
-              <span className="font-semibold text-[#0f1a0c]">
-                Also send me offers from {restaurantName}
-              </span>
-              <p className="text-[11px] text-[#3b4836]">
-                Optional. Only occasional specials during daytime hours (8 AM – 10 PM).
-              </p>
-            </div>
-          </label>
 
           {/* Offer install ONLY after permission is granted and saved (never on Samsung Internet) */}
           {!isStandalone && !isIOS && !isSamsungInternet && canInstallPwa && (

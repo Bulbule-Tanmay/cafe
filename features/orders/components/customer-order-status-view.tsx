@@ -207,6 +207,7 @@ export function CustomerOrderStatusView({
               prev.status !== incoming.status ||
               prev.payment_status !== incoming.payment_status ||
               prev.grand_total !== incoming.grand_total ||
+              prev.discount_total !== incoming.discount_total ||
               prev.accepted_at !== incoming.accepted_at ||
               prev.completed_at !== incoming.completed_at ||
               prev.note !== incoming.note
@@ -244,6 +245,17 @@ export function CustomerOrderStatusView({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [order.id, order.status, restaurant.slug]);
+
+  const refreshOrderNow = async () => {
+    try {
+      const res = await getLiveCustomerOrderStatusAction(restaurant.slug, order.id);
+      if (res.success && res.data) {
+        setOrder((prev) => ({ ...prev, ...res.data }));
+      }
+    } catch {
+      // Heartbeat polling will catch up
+    }
+  };
 
   const handleCallWaiter = async (type: "call_waiter" | "request_bill") => {
     if (!table?.id) return;
@@ -382,6 +394,7 @@ export function CustomerOrderStatusView({
             trigger="post_order"
             variant="sheet"
             onSubscribedChange={setPushSubscribed}
+            onDiscountApplied={() => void refreshOrderNow()}
           />
         )}
 
@@ -824,6 +837,7 @@ export function CustomerOrderStatusView({
           isOpen={pushSheetOpen}
           onClose={() => setPushSheetOpen(false)}
           onSubscribedChange={setPushSubscribed}
+          onDiscountApplied={() => void refreshOrderNow()}
         />
       </main>
 
