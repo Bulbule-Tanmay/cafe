@@ -664,6 +664,13 @@ export function CustomerOrderStatusView({
               </span>
             </div>
 
+            {order.discount_total > 0 && (
+              <div className="flex justify-between text-emerald-700 font-semibold">
+                <span>Discount</span>
+                <span>-{formatINR(order.discount_total)}</span>
+              </div>
+            )}
+
             {restaurant.gst_enabled && order.tax_total > 0 && (
               <>
                 <div className="flex justify-between text-[11px]">
@@ -690,6 +697,28 @@ export function CustomerOrderStatusView({
                 {formatINR(order.grand_total)}
               </span>
             </div>
+
+            {restaurant.push_cashback_enabled &&
+              Number(restaurant.push_cashback_percent || 0) > 0 &&
+              order.status !== "cancelled" && (() => {
+                const pct = Math.min(Number(restaurant.push_cashback_percent || 0), 50);
+                const estCashback = Math.round(order.grand_total * pct) / 100;
+                if (estCashback <= 0) return null;
+                const hasPhone = Boolean(order.customer_phone || phoneLinked);
+                return (
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#167a00] bg-[#eef7e7] border border-[#167a00]/25 rounded-lg px-2.5 py-2 mt-1">
+                    <span>
+                      Alert Cashback ({pct}%)
+                      {!pushSubscribed
+                        ? " — Enable alerts"
+                        : !hasPhone
+                        ? " — Add phone below"
+                        : " · Wallet"}
+                    </span>
+                    <span className="tabular-nums shrink-0">+{formatINR(estCashback)}</span>
+                  </div>
+                );
+              })()}
 
             <div className="pt-2 text-center">
               <span

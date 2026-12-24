@@ -121,6 +121,7 @@ export function CustomerOrderingView({
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [isPushSheetOpen, setIsPushSheetOpen] = useState(false);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
 
   // Call waiter state
   const [callingWaiter, setCallingWaiter] = useState(false);
@@ -751,6 +752,14 @@ export function CustomerOrderingView({
             setCouponCode("");
           }}
           billBreakdown={billBreakdown}
+          pushCashbackPercent={
+            restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
+          }
+          pushSubscribed={pushSubscribed}
+          onOpenPushAlerts={() => {
+            setIsCartOpen(false);
+            setIsPushSheetOpen(true);
+          }}
           placingOrder={placingOrder}
           orderError={orderError}
           onPlaceOrder={handlePlaceOrder}
@@ -767,6 +776,7 @@ export function CustomerOrderingView({
           }
           trigger="immediate"
           variant="sheet"
+          onSubscribedChange={setPushSubscribed}
         />
 
         {/* Manual Push Notification Modal - reopened anytime via bell button */}
@@ -780,6 +790,7 @@ export function CustomerOrderingView({
           variant="sheet"
           isOpen={isPushSheetOpen}
           onClose={() => setIsPushSheetOpen(false)}
+          onSubscribedChange={setPushSubscribed}
         />
       </div>
     </div>

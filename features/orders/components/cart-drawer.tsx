@@ -47,6 +47,9 @@ interface CartDrawerProps {
   onApplyCoupon: () => void;
   onRemoveCoupon: () => void;
   billBreakdown: ReturnType<typeof calculateBill>;
+  pushCashbackPercent?: number;
+  pushSubscribed?: boolean;
+  onOpenPushAlerts?: () => void;
   placingOrder: boolean;
   orderError: string | null;
   onPlaceOrder: () => void;
@@ -82,6 +85,9 @@ export function CartDrawer({
   onApplyCoupon,
   onRemoveCoupon,
   billBreakdown,
+  pushCashbackPercent = 0,
+  pushSubscribed = false,
+  onOpenPushAlerts,
   placingOrder,
   orderError,
   onPlaceOrder,
@@ -405,6 +411,45 @@ export function CartDrawer({
                 {formatINR(billBreakdown.grandTotal)}
               </span>
             </div>
+
+            {pushCashbackPercent > 0 && (() => {
+              const estCashback =
+                Math.round(billBreakdown.grandTotal * Math.min(pushCashbackPercent, 50)) / 100;
+              if (estCashback <= 0) return null;
+              return (
+                <div className="mt-2 p-2.5 rounded-[6px] bg-white border border-primary/30 flex items-center justify-between gap-2 text-[11px]">
+                  <div>
+                    <span className="font-bold text-primary block">
+                      {pushSubscribed
+                        ? `Alert Cashback (${pushCashbackPercent}%) · Wallet`
+                        : `Get ${pushCashbackPercent}% Cashback with Alerts`}
+                    </span>
+                    <span className="text-[10px] text-muted">
+                      {pushSubscribed
+                        ? "Auto-credited to your wallet once ordered (1x per device)."
+                        : "Approve order-ready notifications to earn wallet cashback."}
+                    </span>
+                  </div>
+                  {pushSubscribed ? (
+                    <span className="font-extrabold text-primary tabular-nums shrink-0">
+                      +{formatINR(estCashback)}
+                    </span>
+                  ) : onOpenPushAlerts ? (
+                    <button
+                      type="button"
+                      onClick={onOpenPushAlerts}
+                      className="px-2.5 py-1 rounded-[6px] bg-primary text-white font-bold text-[10px] shrink-0 cursor-pointer hover:bg-primary/90"
+                    >
+                      Enable +{formatINR(estCashback)}
+                    </button>
+                  ) : (
+                    <span className="font-extrabold text-primary tabular-nums shrink-0">
+                      +{formatINR(estCashback)}
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           <p className="text-[11px] text-muted text-center italic">
