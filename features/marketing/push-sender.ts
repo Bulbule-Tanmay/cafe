@@ -57,6 +57,16 @@ export function parseISTScheduledAt(value: string): string {
 }
 
 /**
+ * Returns the UTC Date corresponding to midnight (00:00:00.000) IST of the given date.
+ */
+export function getISTDayStartUTC(date = new Date()): Date {
+  const istOffsetMs = 330 * 60 * 1000;
+  const istDate = new Date(date.getTime() + istOffsetMs);
+  istDate.setUTCHours(0, 0, 0, 0);
+  return new Date(istDate.getTime() - istOffsetMs);
+}
+
+/**
  * Evaluates whether a given date falls within IST quiet hours (10:00 PM – 08:00 AM IST).
  * IST is UTC+05:30.
  */
@@ -96,9 +106,12 @@ export function isISTQuietHours(date = new Date()): {
   };
 }
 
+const AUDIENCE_PAGE_SIZE = 500;
+const CUSTOMER_ID_CHUNK_SIZE = 200;
+
 /**
- * Resolves audience filter and returns matching push subscription IDs.
- * Empty match returns [] with zero recipients (fixing silent skip bug).
+ * Resolves audience filter with pagination (handles >1,000 subscribers).
+ * Marketing audiences strictly require is_active=true, marketing_consent=true, is_staff_test=false.
  */
 export async function getAudienceSubscriptions(
   restaurantId: string,
@@ -106,80 +119,111 @@ export async function getAudienceSubscriptions(
 ): Promise<PushSubscriptionRecord[]> {
   const supabase = createAdminClient();
 
+  async function fetchAllSubscriptions(customerIds?: string[]): Promise<PushSubscriptionRecord[]> {
+    const results: PushSubscriptionRecord[] = [];
+    let offset = 0;
+
+    while (true) {
+      let query = supabase
+        .from("push_subscriptions")
+        .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
+        .eq("restaurant_id", restaurantId)
+        .eq("is_active", true)
+        .eq("marketing_consent", true)
+        .eq("is_staff_test", false)
+        .order("id", { ascending: true })
+        .range(offset, offset + AUDIENCE_PAGE_SIZE - 1);
+
+      if (customerIds) {
+        query = query.in("customer_id", customerIds);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        throw new Error(`Failed to fetch push audience: ${error.message}`);
+      }
+
+      const page = (data || []) as PushSubscriptionRecord[];
+      results.push(...page);
+      if (page.length < AUDIENCE_PAGE_SIZE) break;
+      offset += AUDIENCE_PAGE_SIZE;
+    }
+
+    return results;
+  }
+
+  async function fetchAllCustomerIds(mode: "recent_30" | "recent_60" | "vip"): Promise<string[]> {
+    const ids: string[] = [];
+    let offset = 0;
+
+    while (true) {
+      let query = supabase
+        .from("customers")
+        .select("id")
+        .eq("restaurant_id", restaurantId)
+        .order("id", { ascending: true })
+        .range(offset, offset + AUDIENCE_PAGE_SIZE - 1);
+
+      if (mode === "vip") {
+        query = query.or("visits.gte.3,total_spent.gte.1000");
+      } else {
+        const days = mode === "recent_30" ? 30 : 60;
+        const sinceDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+        query = query.gte("last_visit", sinceDate);
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        throw new Error(`Failed to fetch audience customers: ${error.message}`);
+      }
+
+      const page = (data || []).map((c) => c.id as string);
+      ids.push(...page);
+      if (page.length < AUDIENCE_PAGE_SIZE) break;
+      offset += AUDIENCE_PAGE_SIZE;
+    }
+
+    return ids;
+  }
+
   if (audience === "all") {
-    const { data } = await supabase
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
-      .eq("restaurant_id", restaurantId)
-      .eq("is_active", true);
-
-    return data || [];
+    return fetchAllSubscriptions();
   }
 
-  if (audience === "recent_30" || audience === "recent_60") {
-    const days = audience === "recent_30" ? 30 : 60;
-    const sinceDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-
-    const { data: recentCusts } = await supabase
-      .from("customers")
-      .select("id")
-      .eq("restaurant_id", restaurantId)
-      .gte("last_visit", sinceDate);
-
-    const custIds = (recentCusts || []).map((c) => c.id);
-    // CRITICAL FIX: If no customers match the filter, return 0 recipients
-    if (custIds.length === 0) {
-      return [];
-    }
-
-    const { data } = await supabase
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
-      .eq("restaurant_id", restaurantId)
-      .eq("is_active", true)
-      .in("customer_id", custIds);
-
-    return data || [];
+  const custIds = await fetchAllCustomerIds(audience);
+  if (custIds.length === 0) {
+    return [];
   }
 
-  if (audience === "vip") {
-    // VIP defined as customers with 3+ visits OR total_spent >= ₹1,000
-    const { data: vipCusts } = await supabase
-      .from("customers")
-      .select("id")
-      .eq("restaurant_id", restaurantId)
-      .or("visits.gte.3,total_spent.gte.1000");
-
-    const custIds = (vipCusts || []).map((c) => c.id);
-    if (custIds.length === 0) {
-      return [];
-    }
-
-    const { data } = await supabase
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
-      .eq("restaurant_id", restaurantId)
-      .eq("is_active", true)
-      .in("customer_id", custIds);
-
-    return data || [];
+  const deduped = new Map<string, PushSubscriptionRecord>();
+  for (let i = 0; i < custIds.length; i += CUSTOMER_ID_CHUNK_SIZE) {
+    const chunk = custIds.slice(i, i + CUSTOMER_ID_CHUNK_SIZE);
+    const subs = await fetchAllSubscriptions(chunk);
+    for (const s of subs) deduped.set(s.id, s);
   }
+  return Array.from(deduped.values());
+}
 
-  return [];
+export interface SendPushOptions {
+  TTL?: number;
+  urgency?: "very-low" | "low" | "normal" | "high";
 }
 
 /**
  * Sends a web push notification to a single subscriber.
- * Deactivates dead/unregistered endpoints (HTTP 404/410/401/403).
+ * - On 404/410: deactivates EVERY row sharing this endpoint.
+ * - On 401/403: NEVER deactivates subscribers (likely a VAPID key mismatch) and flags vapidAuthError.
  */
 export async function sendPushToSubscription(
   subscription: PushSubscriptionRecord,
-  payload: PushNotificationPayload
-): Promise<{ success: boolean; statusCode?: number; error?: string }> {
+  payload: PushNotificationPayload,
+  options: SendPushOptions = {}
+): Promise<{ success: boolean; statusCode?: number; error?: string; vapidAuthError?: boolean }> {
   if (!ensureVapidConfigured()) {
     return {
       success: false,
       error: "Web Push is not configured: VAPID keys are missing from environment variables.",
+      vapidAuthError: true,
     };
   }
 
@@ -195,7 +239,10 @@ export async function sendPushToSubscription(
   const supabase = createAdminClient();
 
   try {
-    const res = await webpush.sendNotification(pushSubscription, stringPayload);
+    const res = await webpush.sendNotification(pushSubscription, stringPayload, {
+      TTL: options.TTL ?? 14400, // default 4h for offers
+      urgency: options.urgency ?? "normal",
+    });
 
     await supabase
       .from("push_subscriptions")
@@ -215,15 +262,18 @@ export async function sendPushToSubscription(
     if (statusCode === 404 || statusCode === 410) {
       await supabase
         .from("push_subscriptions")
-        .update({ is_active: false })
-        .eq("id", subscription.id);
+        .update({ is_active: false, updated_at: new Date().toISOString() })
+        .eq("endpoint", subscription.endpoint);
       errorMsg = "Subscriber endpoint is expired or unsubscribed. Deactivated.";
     } else if (statusCode === 401 || statusCode === 403) {
-      await supabase
-        .from("push_subscriptions")
-        .update({ is_active: false })
-        .eq("id", subscription.id);
-      errorMsg = "Push credentials mismatch. Deactivated.";
+      // Do NOT deactivate subscribers on 401/403 — this usually means a VAPID key problem.
+      console.error("[PUSH VAPID AUTH ERROR] Push service returned", statusCode, pushErr?.body || errorMsg);
+      return {
+        success: false,
+        statusCode,
+        vapidAuthError: true,
+        error: `Push service auth error (${statusCode}). Check VAPID keys; subscribers were NOT deactivated.`,
+      };
     } else if (pushErr?.body) {
       errorMsg = `${pushErr.message}: ${pushErr.body.trim()}`;
     }
@@ -273,7 +323,7 @@ export async function enqueueCampaign(
     return { recipientsCount: 0 };
   }
 
-  // Insert rows into campaign_recipients in batches of 200
+  // Insert rows into campaign_recipients in batches of 200 and check every error
   const CHUNK_SIZE = 200;
   for (let i = 0; i < subs.length; i += CHUNK_SIZE) {
     const chunk = subs.slice(i, i + CHUNK_SIZE).map((s) => ({
@@ -283,18 +333,26 @@ export async function enqueueCampaign(
       status: "pending",
     }));
 
-    await supabase
+    const { error: upsertErr } = await supabase
       .from("campaign_recipients")
       .upsert(chunk, { onConflict: "campaign_id,subscription_id" });
+
+    if (upsertErr) {
+      throw new Error(`Failed to enqueue campaign recipients: ${upsertErr.message}`);
+    }
   }
 
-  await supabase
+  const { error: updateErr } = await supabase
     .from("campaigns")
     .update({
       status: "queued",
       recipients_count: subs.length,
     })
     .eq("id", campaignId);
+
+  if (updateErr) {
+    throw new Error(`Failed to update campaign queue state: ${updateErr.message}`);
+  }
 
   return { recipientsCount: subs.length };
 }
@@ -326,58 +384,103 @@ export async function processCampaignRecipients(
     throw new Error("Campaign not found for processing.");
   }
 
-  // Mark as sending
-  if (campaign.status === "queued") {
+  // Enforce quiet hours (10 PM - 8 AM IST) at send time for all marketing campaigns
+  const quiet = isISTQuietHours();
+  if (quiet.inQuietHours) {
     await supabase
       .from("campaigns")
-      .update({ status: "sending" })
+      .update({
+        status: "scheduled",
+        scheduled_at: quiet.nextAllowedDate.toISOString(),
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", campaignId);
+
+    return {
+      finished: false,
+      processed: 0,
+      delivered: 0,
+      failed: 0,
+      remaining: 0,
+    };
   }
 
-  const payload: PushNotificationPayload = {
-    title: campaign.title,
-    body: campaign.message,
-    icon: "/icons/icon-192.png",
-    badge: "/icons/badge-72.png",
-    image: campaign.image_url || undefined,
-    url: campaign.deep_link
-      ? `/api/track/push-click?campaignId=${campaignId}&redirect=${encodeURIComponent(campaign.deep_link)}`
-      : undefined,
-    campaignId,
-  };
+  // Resolve café slug so even campaigns without a deep_link open the café page & track clicks
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("slug")
+    .eq("id", campaign.restaurant_id)
+    .maybeSingle();
+
+  const fallbackTarget = restaurant?.slug ? `/${restaurant.slug}` : "/";
+  const resolvedRedirect = campaign.deep_link || fallbackTarget;
+
+  // Mark as sending with a 2-minute expiring lease
+  if (campaign.status === "queued" || campaign.status === "sending") {
+    await supabase
+      .from("campaigns")
+      .update({
+        status: "sending",
+        lease_until: new Date(Date.now() + 120_000).toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", campaignId);
+  }
 
   let totalProcessed = 0;
   let totalDelivered = 0;
   let totalFailed = 0;
+  let haltedForVapidError = false;
 
   const BATCH_SIZE = 15;
 
   while (Date.now() - startTime < timeBudgetMs) {
-    // 1. Fetch next batch of pending recipients
-    const { data: pendingRows } = await supabase
-      .from("campaign_recipients")
-      .select("id, subscription_id")
-      .eq("campaign_id", campaignId)
-      .eq("status", "pending")
-      .limit(BATCH_SIZE);
+    // 1. Atomically claim next batch via FOR UPDATE SKIP LOCKED + expiring lease
+    let claimedRows: Array<{ id: string; subscription_id: string }> = [];
+    const { data: rpcRows, error: rpcErr } = await supabase.rpc("claim_campaign_recipients", {
+      p_campaign_id: campaignId,
+      p_batch_size: BATCH_SIZE,
+      p_lease_seconds: 120,
+    });
 
-    if (!pendingRows || pendingRows.length === 0) {
+    if (!rpcErr && rpcRows) {
+      claimedRows = rpcRows as Array<{ id: string; subscription_id: string }>;
+    } else {
+      // Fallback if migration 00026 RPC isn't deployed yet
+      const { data: pendingRows, error: pendErr } = await supabase
+        .from("campaign_recipients")
+        .select("id, subscription_id")
+        .eq("campaign_id", campaignId)
+        .eq("status", "pending")
+        .limit(BATCH_SIZE);
+
+      if (pendErr) {
+        throw new Error(`Failed to fetch pending recipients: ${pendErr.message}`);
+      }
+      claimedRows = (pendingRows || []) as Array<{ id: string; subscription_id: string }>;
+    }
+
+    if (claimedRows.length === 0) {
       break;
     }
 
     // 2. Fetch push subscription keys for these recipients
-    const subIds = pendingRows.map((r) => r.subscription_id);
-    const { data: subs } = await supabase
+    const subIds = claimedRows.map((r) => r.subscription_id);
+    const { data: subs, error: subsErr } = await supabase
       .from("push_subscriptions")
       .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
       .in("id", subIds)
       .eq("is_active", true);
 
+    if (subsErr) {
+      throw new Error(`Failed to load subscriptions: ${subsErr.message}`);
+    }
+
     const subMap = new Map((subs || []).map((s) => [s.id, s]));
 
-    // 3. Dispatch concurrently
+    // 3. Dispatch concurrently with offer TTL (4h) & normal urgency
     const batchResults = await Promise.all(
-      pendingRows.map(async (row) => {
+      claimedRows.map(async (row) => {
         const sub = subMap.get(row.subscription_id);
         if (!sub) {
           return {
@@ -385,14 +488,28 @@ export async function processCampaignRecipients(
             success: false,
             error: "Subscription missing or inactive",
             statusCode: 410,
+            vapidAuthError: false,
           };
         }
-        const res = await sendPushToSubscription(sub, payload);
+        const payload: PushNotificationPayload = {
+          title: campaign.title,
+          body: campaign.message,
+          icon: "/icons/icon-192.png",
+          badge: "/icons/badge-72.png",
+          image: campaign.image_url || undefined,
+          url: `/api/track/push-click?campaignId=${campaignId}&rid=${row.id}&redirect=${encodeURIComponent(resolvedRedirect)}`,
+          campaignId,
+        };
+        const res = await sendPushToSubscription(sub, payload, {
+          TTL: 14400,
+          urgency: "normal",
+        });
         return {
           rowId: row.id,
           success: res.success,
           error: res.error,
           statusCode: res.statusCode,
+          vapidAuthError: Boolean(res.vapidAuthError),
         };
       })
     );
@@ -406,29 +523,49 @@ export async function processCampaignRecipients(
         totalFailed++;
       }
 
-      await supabase
+      const { error: rowErr } = await supabase
         .from("campaign_recipients")
         .update({
-          status: r.success ? "delivered" : "failed",
+          status: r.vapidAuthError ? "pending" : r.success ? "delivered" : "failed",
           error_message: r.error || null,
           status_code: r.statusCode || null,
-          sent_at: new Date().toISOString(),
+          lease_until: null,
+          sent_at: r.vapidAuthError ? null : new Date().toISOString(),
         })
         .eq("id", r.rowId);
+
+      if (rowErr) {
+        console.error("Failed to update recipient status:", rowErr.message);
+      }
+
+      if (r.vapidAuthError) {
+        haltedForVapidError = true;
+      }
+    }
+
+    if (haltedForVapidError) {
+      await supabase
+        .from("campaigns")
+        .update({
+          status: "failed",
+          lease_until: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", campaignId);
+      break;
     }
   }
 
-  // 5. Check remaining pending recipients
+  // 5. Check remaining pending or in-flight processing recipients
   const { count: remainingCount } = await supabase
     .from("campaign_recipients")
     .select("id", { count: "exact", head: true })
     .eq("campaign_id", campaignId)
-    .eq("status", "pending");
+    .in("status", ["pending", "processing"]);
 
-  const isFinished = (remainingCount || 0) === 0;
+  const isFinished = !haltedForVapidError && (remainingCount || 0) === 0;
 
   if (isFinished) {
-    // Aggregate final statistics
     const [{ count: deliveredCount }, { count: failedCount }] = await Promise.all([
       supabase
         .from("campaign_recipients")
@@ -446,6 +583,7 @@ export async function processCampaignRecipients(
       .from("campaigns")
       .update({
         status: (deliveredCount || 0) > 0 ? "sent" : (failedCount || 0) > 0 ? "failed" : "sent",
+        lease_until: null,
         sent_at: new Date().toISOString(),
         delivered_count: deliveredCount || 0,
         failed_count: failedCount || 0,
@@ -467,6 +605,11 @@ export async function processCampaignRecipients(
  * Claims atomically using RPC function to prevent double-sends.
  */
 export async function claimAndProcessQueue(timeBudgetMs = 25000) {
+  // Enforce quiet hours (10 PM - 8 AM IST) at send time for all marketing campaigns
+  if (isISTQuietHours().inQuietHours) {
+    return { processedCampaigns: [] as string[], deferredForQuietHours: true };
+  }
+
   const supabase = createAdminClient();
   const startTime = Date.now();
   const processedCampaigns: string[] = [];
@@ -528,7 +671,7 @@ export async function claimAndProcessQueue(timeBudgetMs = 25000) {
 }
 
 /**
- * Resets failed recipients to pending and requeues campaign for retry.
+ * Resets ONLY temporary failures (never expired 404/410 subscriptions) and requeues campaign.
  */
 export async function retryFailedRecipients(
   campaignId: string,
@@ -536,13 +679,13 @@ export async function retryFailedRecipients(
 ): Promise<{ retriedCount: number }> {
   const supabase = createAdminClient();
 
-  // Reset failed recipient records
   const { data: updated, error } = await supabase
     .from("campaign_recipients")
-    .update({ status: "pending", error_message: null })
+    .update({ status: "pending", error_message: null, lease_until: null })
     .eq("campaign_id", campaignId)
     .eq("restaurant_id", restaurantId)
     .eq("status", "failed")
+    .or("status_code.is.null,status_code.gte.500,status_code.eq.429,status_code.eq.408")
     .select("id");
 
   if (error) {

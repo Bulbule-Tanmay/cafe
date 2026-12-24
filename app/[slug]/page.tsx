@@ -76,6 +76,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `/${slug}`,
     },
+    manifest: `/${slug}/manifest.webmanifest`,
     robots: isDemoMocha
       ? {
           index: true,

@@ -1,7 +1,7 @@
 // Cryemic Progressive Web App & Push Notification Service Worker
-// Version: v2.0.0 (Growth Build PWA with Safe Fetch Strategy)
+// Version: v3.0.0 (Safe Tab Focus + Subscription Rotation Handling)
 
-const STATIC_CACHE_NAME = "cryemic-static-v2";
+const STATIC_CACHE_NAME = "cryemic-static-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE_ASSETS = [
   OFFLINE_URL,
@@ -153,26 +153,76 @@ self.addEventListener("push", (event) => {
 });
 
 // 6. Notification Click Navigation
+// Focus a tab already on the exact target URL path; otherwise open a new window.
+// Never hijack another tab (especially the staff dashboard).
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const targetUrl = event.notification.data?.url || "/explore";
+  const rawTarget = event.notification.data?.url || "/explore";
+  const resolvedTarget = new URL(rawTarget, self.location.origin);
 
   event.waitUntil(
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clientList) => {
-        // If an open window matches origin, focus and navigate
         for (const client of clientList) {
-          if ("focus" in client) {
-            client.navigate(targetUrl);
-            return client.focus();
+          try {
+            const clientUrl = new URL(client.url);
+            if (
+              clientUrl.origin === resolvedTarget.origin &&
+              clientUrl.pathname === resolvedTarget.pathname &&
+              "focus" in client
+            ) {
+              return client.focus();
+            }
+          } catch {
+            // ignore malformed client URL
           }
         }
-        // Otherwise open a new window
         if (self.clients.openWindow) {
-          return self.clients.openWindow(targetUrl);
+          return self.clients.openWindow(resolvedTarget.href);
         }
       })
+  );
+});
+
+// 7. Handle browser-initiated push subscription rotation
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const oldSub = event.oldSubscription;
+  const oldEndpoint = oldSub ? oldSub.endpoint : null;
+  const appServerKey = oldSub && oldSub.options ? oldSub.options.applicationServerKey : null;
+
+  event.waitUntil(
+    (async () => {
+      try {
+        const newSub =
+          event.newSubscription ||
+          (appServerKey
+            ? await self.registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: appServerKey,
+              })
+            : null);
+
+        if (!newSub) return;
+        const jsonSub = newSub.toJSON();
+        if (!jsonSub.endpoint || !jsonSub.keys || !jsonSub.keys.p256dh || !jsonSub.keys.auth) {
+          return;
+        }
+
+        await fetch("/api/push/resubscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            oldEndpoint,
+            endpoint: jsonSub.endpoint,
+            p256dh: jsonSub.keys.p256dh,
+            auth: jsonSub.keys.auth,
+          }),
+        });
+      } catch {
+        // Silent ignore; next page visit will re-sync
+      }
+    })()
   );
 });

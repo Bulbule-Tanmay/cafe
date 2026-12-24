@@ -9,8 +9,11 @@ import { normalizeIndianPhone } from "@/lib/phone";
 import {
   CampaignInputSchema,
   CouponInputSchema,
+  PushOptInEventTypeSchema,
   PushSubscriptionInputSchema,
+  ResyncPushSubscriptionInputSchema,
   ValidateCouponInputSchema,
+  normalizeAndValidateDeepLink,
   type CampaignInput,
   type CouponInput,
   type PushSubscriptionInput,
@@ -21,6 +24,7 @@ import {
   broadcastCampaign,
   sendPushToSubscription,
   isISTQuietHours,
+  getISTDayStartUTC,
   parseISTScheduledAt,
   enqueueCampaign,
   processCampaignRecipients,
@@ -33,6 +37,22 @@ import {
 // Abuse guard constants
 const MAX_DAILY_CAMPAIGNS = 5;
 const MIN_CAMPAIGN_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
+const SUBSCRIBE_RATE_WINDOW_MS = 60 * 1000;
+const SUBSCRIBE_RATE_MAX = 10;
+// shortcut: in-memory per-instance rate limiter, move to Redis/DB if multi-region abuse appears.
+const subscribeRateBuckets = new Map<string, number[]>();
+
+function isSubscribeRateLimited(key: string): boolean {
+  const now = Date.now();
+  const recent = (subscribeRateBuckets.get(key) || []).filter((t) => now - t < SUBSCRIBE_RATE_WINDOW_MS);
+  if (recent.length >= SUBSCRIBE_RATE_MAX) {
+    subscribeRateBuckets.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  subscribeRateBuckets.set(key, recent);
+  return false;
+}
 
 // ==========================================
 // 1. PUBLIC ACTIONS (Diner QR Interface)
@@ -40,17 +60,21 @@ const MIN_CAMPAIGN_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
 
 /**
  * Public action: Diners opt in to web push notifications for a restaurant.
+ * Never accepts a phone number from the client; links to an order via unguessable order_token.
  */
 export async function subscribePushAction(
   slug: string,
   input: PushSubscriptionInput
-): Promise<ActionResult<{ subscribed: boolean }>> {
+): Promise<ActionResult<{ subscribed: boolean; marketingConsent: boolean }>> {
   const parsed = PushSubscriptionInputSchema.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: parsed.error.issues[0]?.message || "Invalid subscription data" };
   }
 
-  const { endpoint, p256dh, auth, customer_phone, marketing_consent, user_agent } = parsed.data;
+  const { endpoint, p256dh, auth, order_token, marketing_consent, user_agent } = parsed.data;
+  if (isSubscribeRateLimited(`${slug}:${endpoint}`)) {
+    return { success: false, error: "Too many subscription requests. Please try again in a minute." };
+  }
   const supabase = createAdminClient();
 
   // 1. Resolve restaurant
@@ -64,54 +88,334 @@ export async function subscribePushAction(
     return { success: false, error: "Restaurant not found." };
   }
 
+  // 2. If order_token is provided, verify order on server and derive customer_id server-side
+  let linkedOrderId: string | null = null;
   let customerId: string | null = null;
 
-  // 2. If phone is provided, normalize and upsert customer with marketing consent
-  if (customer_phone && customer_phone.trim().length > 0) {
-    const phoneNorm = normalizeIndianPhone(customer_phone);
-    if (phoneNorm.isValid && phoneNorm.normalized) {
-      const nowIso = new Date().toISOString();
+  if (order_token) {
+    const { data: order } = await supabase
+      .from("orders")
+      .select("id, customer_phone")
+      .eq("restaurant_id", restaurant.id)
+      .eq("public_token", order_token)
+      .maybeSingle();
 
-      const { data: customer } = await supabase
-        .from("customers")
-        .upsert(
-          {
-            restaurant_id: restaurant.id,
-            phone: phoneNorm.normalized,
-            marketing_consent: Boolean(marketing_consent),
-            marketing_consent_at: marketing_consent ? nowIso : null,
-          },
-          { onConflict: "restaurant_id, phone" }
-        )
-        .select("id")
-        .single();
-
-      if (customer) {
-        customerId = customer.id;
+    if (order) {
+      linkedOrderId = order.id;
+      if (order.customer_phone) {
+        const phoneNorm = normalizeIndianPhone(order.customer_phone);
+        if (phoneNorm.isValid && phoneNorm.normalized) {
+          const { data: customer } = await supabase
+            .from("customers")
+            .select("id")
+            .eq("restaurant_id", restaurant.id)
+            .eq("phone", phoneNorm.normalized)
+            .maybeSingle();
+          if (customer) {
+            customerId = customer.id;
+          }
+        }
       }
     }
   }
 
-  // 3. Upsert push subscription
-  const { error: subError } = await supabase.from("push_subscriptions").upsert(
-    {
-      restaurant_id: restaurant.id,
-      customer_id: customerId,
-      endpoint,
-      p256dh,
-      auth,
-      user_agent: user_agent || null,
-      is_active: true,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "endpoint" }
-  );
+  // 3. Preserve existing customer_id and marketing_consent when updating an existing row
+  const { data: existingSub } = await supabase
+    .from("push_subscriptions")
+    .select("id, customer_id, marketing_consent, marketing_consent_at")
+    .eq("restaurant_id", restaurant.id)
+    .eq("endpoint", endpoint)
+    .maybeSingle();
 
-  if (subError) {
+  const nowIso = new Date().toISOString();
+  const nextCustomerId = customerId ?? existingSub?.customer_id ?? null;
+  const nextMarketingConsent = marketing_consent ? true : Boolean(existingSub?.marketing_consent);
+  const nextMarketingConsentAt = marketing_consent
+    ? nowIso
+    : existingSub?.marketing_consent_at ?? null;
+
+  // 4. Upsert push subscription scoped to (restaurant_id, endpoint)
+  const { data: savedSub, error: subError } = await supabase
+    .from("push_subscriptions")
+    .upsert(
+      {
+        restaurant_id: restaurant.id,
+        customer_id: nextCustomerId,
+        endpoint,
+        p256dh,
+        auth,
+        user_agent: user_agent || null,
+        marketing_consent: nextMarketingConsent,
+        marketing_consent_at: nextMarketingConsentAt,
+        is_active: true,
+        updated_at: nowIso,
+      },
+      { onConflict: "restaurant_id,endpoint" }
+    )
+    .select("id")
+    .single();
+
+  if (subError || !savedSub) {
     return { success: false, error: "Failed to record push subscription." };
   }
 
-  return { success: true, data: { subscribed: true } };
+  // 5. Link subscription to order if order_token matched
+  if (linkedOrderId) {
+    await supabase.from("order_push_subscriptions").upsert(
+      {
+        order_id: linkedOrderId,
+        subscription_id: savedSub.id,
+        restaurant_id: restaurant.id,
+      },
+      { onConflict: "order_id,subscription_id" }
+    );
+  }
+
+  return { success: true, data: { subscribed: true, marketingConsent: nextMarketingConsent } };
+}
+
+/**
+ * Public action: Silent background key re-sync for an already-active subscription.
+ * Never erases customer_id, never turns on marketing_consent, and never reactivates unsubscribed rows.
+ */
+export async function resyncPushSubscriptionAction(
+  slug: string,
+  input: {
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+    order_token?: string | null;
+    user_agent?: string | null;
+  }
+): Promise<ActionResult<{ synced: boolean; isActive: boolean; marketingConsent: boolean }>> {
+  const parsed = ResyncPushSubscriptionInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0]?.message || "Invalid resync data" };
+  }
+
+  const { endpoint, p256dh, auth, order_token, user_agent } = parsed.data;
+  const supabase = createAdminClient();
+
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  const { data: existingSub } = await supabase
+    .from("push_subscriptions")
+    .select("id, is_active, marketing_consent")
+    .eq("restaurant_id", restaurant.id)
+    .eq("endpoint", endpoint)
+    .maybeSingle();
+
+  // Do NOT create a new row or reactivate an unsubscribed diner on silent re-sync
+  if (!existingSub || !existingSub.is_active) {
+    return { success: true, data: { synced: false, isActive: false, marketingConsent: false } };
+  }
+
+  const { error: updateErr } = await supabase
+    .from("push_subscriptions")
+    .update({
+      p256dh,
+      auth,
+      user_agent: user_agent || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", existingSub.id)
+    .eq("is_active", true);
+
+  if (updateErr) {
+    return { success: false, error: "Failed to sync push subscription." };
+  }
+
+  // If on an active order tracking page, link this already-active device to the new order
+  if (order_token) {
+    const { data: order } = await supabase
+      .from("orders")
+      .select("id")
+      .eq("restaurant_id", restaurant.id)
+      .eq("public_token", order_token)
+      .maybeSingle();
+
+    if (order) {
+      await supabase.from("order_push_subscriptions").upsert(
+        {
+          order_id: order.id,
+          subscription_id: existingSub.id,
+          restaurant_id: restaurant.id,
+        },
+        { onConflict: "order_id,subscription_id" }
+      );
+    }
+  }
+
+  return {
+    success: true,
+    data: {
+      synced: true,
+      isActive: true,
+      marketingConsent: Boolean(existingSub.marketing_consent),
+    },
+  };
+}
+
+/**
+ * Public action: Separate explicit toggle for promotional offer notifications.
+ */
+export async function updateMarketingConsentAction(
+  slug: string,
+  endpoint: string,
+  consent: boolean
+): Promise<ActionResult<{ marketingConsent: boolean }>> {
+  if (!endpoint || !endpoint.startsWith("http")) {
+    return { success: false, error: "Invalid push subscription endpoint." };
+  }
+
+  const supabase = createAdminClient();
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .single();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  const nowIso = new Date().toISOString();
+  const { data: updated, error } = await supabase
+    .from("push_subscriptions")
+    .update({
+      marketing_consent: Boolean(consent),
+      marketing_consent_at: consent ? nowIso : null,
+      updated_at: nowIso,
+    })
+    .eq("restaurant_id", restaurant.id)
+    .eq("endpoint", endpoint)
+    .eq("is_active", true)
+    .select("marketing_consent")
+    .maybeSingle();
+
+  if (error || !updated) {
+    return { success: false, error: "No active subscription found for this café." };
+  }
+
+  return { success: true, data: { marketingConsent: Boolean(updated.marketing_consent) } };
+}
+
+/**
+ * Public action: Checks whether the given endpoint has an active subscription for this café.
+ */
+export async function getPushSubscriptionStatusAction(
+  slug: string,
+  endpoint: string
+): Promise<ActionResult<{ subscribed: boolean; marketingConsent: boolean }>> {
+  if (!endpoint || !endpoint.startsWith("http")) {
+    return { success: true, data: { subscribed: false, marketingConsent: false } };
+  }
+
+  const supabase = createAdminClient();
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (!restaurant) {
+    return { success: true, data: { subscribed: false, marketingConsent: false } };
+  }
+
+  const { data: sub } = await supabase
+    .from("push_subscriptions")
+    .select("is_active, marketing_consent")
+    .eq("restaurant_id", restaurant.id)
+    .eq("endpoint", endpoint)
+    .maybeSingle();
+
+  return {
+    success: true,
+    data: {
+      subscribed: Boolean(sub?.is_active),
+      marketingConsent: Boolean(sub?.is_active && sub?.marketing_consent),
+    },
+  };
+}
+
+/**
+ * Public action: Lists cafés this device endpoint is actively subscribed to (for /settings).
+ */
+export async function getSubscribedCafesAction(
+  endpoint: string
+): Promise<
+  ActionResult<{
+    cafes: Array<{ slug: string; name: string; marketingConsent: boolean }>;
+  }>
+> {
+  if (!endpoint || !endpoint.startsWith("http")) {
+    return { success: true, data: { cafes: [] } };
+  }
+
+  const supabase = createAdminClient();
+  const { data: rows, error } = await supabase
+    .from("push_subscriptions")
+    .select("marketing_consent, restaurants!inner(slug, name)")
+    .eq("endpoint", endpoint)
+    .eq("is_active", true);
+
+  if (error || !rows) {
+    return { success: true, data: { cafes: [] } };
+  }
+
+  const cafes = rows.map((row) => {
+    const rest = row.restaurants as unknown as { slug: string; name: string };
+    return {
+      slug: rest.slug,
+      name: rest.name,
+      marketingConsent: Boolean(row.marketing_consent),
+    };
+  });
+
+  return { success: true, data: { cafes } };
+}
+
+/**
+ * Public action: Records opt-in funnel events per café (card_shown, button_tapped, granted, denied, saved).
+ */
+export async function recordPushOptInEventAction(
+  slug: string,
+  eventType: "card_shown" | "button_tapped" | "granted" | "denied" | "saved"
+): Promise<ActionResult<{ recorded: boolean }>> {
+  const parsed = PushOptInEventTypeSchema.safeParse(eventType);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid event type." };
+  }
+
+  const supabase = createAdminClient();
+  const { data: restaurant } = await supabase
+    .from("restaurants")
+    .select("id")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (!restaurant) {
+    return { success: false, error: "Restaurant not found." };
+  }
+
+  const { error } = await supabase.from("push_opt_in_events").insert({
+    restaurant_id: restaurant.id,
+    event_type: parsed.data,
+  });
+
+  if (error) {
+    return { success: false, error: "Failed to record event." };
+  }
+
+  return { success: true, data: { recorded: true } };
 }
 
 /**
@@ -322,9 +626,14 @@ export async function createCampaignAction(
     const { title, message, image_url, deep_link, audience, schedule_mode, scheduled_at, ignore_quiet_hours } =
       parsed.data;
 
-    // Abuse guard: check daily campaigns count and last campaign timestamp
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
+    const normalizedLink = normalizeAndValidateDeepLink(deep_link);
+    if (!normalizedLink.valid) {
+      return { success: false, error: normalizedLink.error || "Invalid campaign link." };
+    }
+    const safeDeepLink = normalizedLink.value;
+
+    // Abuse guard: check daily campaigns count (resets at midnight IST, not UTC)
+    const todayStart = getISTDayStartUTC();
 
     const { data: todayCampaigns } = await supabase
       .from("campaigns")
@@ -386,7 +695,7 @@ export async function createCampaignAction(
         title,
         message,
         image_url: image_url || null,
-        deep_link: deep_link || null,
+        deep_link: safeDeepLink,
         audience,
         status: initialStatus,
         scheduled_at: isScheduled ? effectiveScheduledAt : null,
@@ -460,6 +769,52 @@ export async function retryCampaignAction(
   });
 }
 
+/**
+ * Staff action: Registers the current staff member's browser as a test device.
+ * Test devices never count as diners and never receive marketing campaigns.
+ */
+export async function registerStaffTestDeviceAction(
+  slug: string,
+  input: {
+    endpoint: string;
+    p256dh: string;
+    auth: string;
+    user_agent?: string | null;
+  }
+): Promise<ActionResult<{ registered: boolean }>> {
+  return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant }) => {
+    const parsed = ResyncPushSubscriptionInputSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0]?.message || "Invalid subscription data" };
+    }
+
+    const { endpoint, p256dh, auth, user_agent } = parsed.data;
+    const supabase = createAdminClient();
+    const { error } = await supabase.from("push_subscriptions").upsert(
+      {
+        restaurant_id: restaurant.id,
+        customer_id: null,
+        endpoint,
+        p256dh,
+        auth,
+        user_agent: user_agent || null,
+        marketing_consent: false,
+        marketing_consent_at: null,
+        is_staff_test: true,
+        is_active: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "restaurant_id,endpoint" }
+    );
+
+    if (error) {
+      return { success: false, error: "Failed to register staff test device." };
+    }
+
+    return { success: true, data: { registered: true } };
+  });
+}
+
 export async function sendTestNotificationAction(
   slug: string,
   title: string,
@@ -469,26 +824,27 @@ export async function sendTestNotificationAction(
   targetEndpoint?: string
 ): Promise<ActionResult<{ sent: boolean }>> {
   return withRestaurantAuth(slug, ["owner", "manager"], async ({ restaurant, supabase }) => {
-    let subQuery = supabase
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
-      .eq("restaurant_id", restaurant.id)
-      .eq("is_active", true);
-
-    if (targetEndpoint) {
-      subQuery = subQuery.eq("endpoint", targetEndpoint);
-    } else {
-      subQuery = subQuery.order("created_at", { ascending: false }).limit(1);
+    // Strictly require the caller's own device endpoint; never fall back to a real diner
+    if (!targetEndpoint || !targetEndpoint.startsWith("http")) {
+      return {
+        success: false,
+        error: "Click 'Enable on this device' first so the test goes only to your device.",
+      };
     }
 
-    const { data: targetSub, error } = await subQuery.maybeSingle();
+    const { data: targetSub, error } = await supabase
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth, restaurant_id, customer_id, is_staff_test")
+      .eq("restaurant_id", restaurant.id)
+      .eq("endpoint", targetEndpoint)
+      .eq("is_active", true)
+      .eq("is_staff_test", true)
+      .maybeSingle();
 
     if (error || !targetSub) {
       return {
         success: false,
-        error: targetEndpoint
-          ? "This device is not registered yet. Click 'Enable on this device' first."
-          : "No active push subscriber found. Please click 'Enable on this device' or opt in on your customer ordering page.",
+        error: "This device is not registered as a staff test device. Click 'Enable on this device' first.",
       };
     }
 

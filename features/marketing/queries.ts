@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 
 export interface MarketingAnalytics {
   activeSubscribers: number;
+  offerSubscribers: number;
   totalCampaigns: number;
   totalDelivered: number;
   deliveryRatePercent: number;
@@ -11,6 +12,14 @@ export interface MarketingAnalytics {
   totalRevenueAttributed: number;
   totalCouponsRedeemed: number;
   discountedRevenue: number;
+  optInFunnel: {
+    cardShown: number;
+    buttonTapped: number;
+    granted: number;
+    denied: number;
+    saved: number;
+    optInRatePercent: number;
+  };
 }
 
 export interface MarketingCampaignItem {
@@ -60,8 +69,10 @@ async function fetchMarketingData(restaurantId: string): Promise<MarketingData> 
     { data: campaigns },
     { data: coupons },
     { count: subscriberCount },
+    { count: offerSubscriberCount },
     { data: redemptions },
     { data: attributedOrders },
+    { data: optInEvents },
   ] = await Promise.all([
     supabase
       .from("campaigns")
@@ -77,7 +88,15 @@ async function fetchMarketingData(restaurantId: string): Promise<MarketingData> 
       .from("push_subscriptions")
       .select("id", { count: "exact", head: true })
       .eq("restaurant_id", restaurantId)
-      .eq("is_active", true),
+      .eq("is_active", true)
+      .eq("is_staff_test", false),
+    supabase
+      .from("push_subscriptions")
+      .select("id", { count: "exact", head: true })
+      .eq("restaurant_id", restaurantId)
+      .eq("is_active", true)
+      .eq("is_staff_test", false)
+      .eq("marketing_consent", true),
     supabase
       .from("coupon_redemptions")
       .select("id, coupon_id, discount_amount, order_id")
@@ -87,7 +106,31 @@ async function fetchMarketingData(restaurantId: string): Promise<MarketingData> 
       .select("id, campaign_id, grand_total, status, payment_status")
       .eq("restaurant_id", restaurantId)
       .not("campaign_id", "is", null),
+    supabase
+      .from("push_opt_in_events")
+      .select("event_type")
+      .eq("restaurant_id", restaurantId),
   ]);
+
+  const optInFunnel = {
+    cardShown: 0,
+    buttonTapped: 0,
+    granted: 0,
+    denied: 0,
+    saved: 0,
+    optInRatePercent: 0,
+  };
+  for (const ev of optInEvents || []) {
+    if (ev.event_type === "card_shown") optInFunnel.cardShown += 1;
+    else if (ev.event_type === "button_tapped") optInFunnel.buttonTapped += 1;
+    else if (ev.event_type === "granted") optInFunnel.granted += 1;
+    else if (ev.event_type === "denied") optInFunnel.denied += 1;
+    else if (ev.event_type === "saved") optInFunnel.saved += 1;
+  }
+  optInFunnel.optInRatePercent =
+    optInFunnel.cardShown > 0
+      ? Math.round((optInFunnel.saved / optInFunnel.cardShown) * 100)
+      : 0;
 
   // Aggregate orders & revenue per campaign
   const campaignAttributionMap = new Map<string, { ordersCount: number; revenue: number }>();
@@ -172,6 +215,7 @@ async function fetchMarketingData(restaurantId: string): Promise<MarketingData> 
     coupons: mappedCoupons,
     analytics: {
       activeSubscribers: subscriberCount || 0,
+      offerSubscribers: offerSubscriberCount || 0,
       totalCampaigns: sentCampaigns.length,
       totalDelivered,
       deliveryRatePercent,
@@ -180,6 +224,7 @@ async function fetchMarketingData(restaurantId: string): Promise<MarketingData> 
       totalRevenueAttributed,
       totalCouponsRedeemed: redemptions?.length || 0,
       discountedRevenue: totalDiscountGiven,
+      optInFunnel,
     },
   };
 }

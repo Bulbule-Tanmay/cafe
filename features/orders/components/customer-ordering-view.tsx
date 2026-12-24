@@ -6,6 +6,7 @@ import {
   UtensilsCrossed,
   Search,
   ShoppingBag,
+  Bell,
   BellRing,
   ChevronRight,
   Plus,
@@ -117,6 +118,7 @@ export function CustomerOrderingView({
   const [couponError, setCouponError] = useState<string | null>(null);
   const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
+  const [isPushSheetOpen, setIsPushSheetOpen] = useState(false);
 
   // Call waiter state
   const [callingWaiter, setCallingWaiter] = useState(false);
@@ -454,36 +456,48 @@ export function CustomerOrderingView({
               </div>
             </div>
 
-            {orderType === "takeaway" || !table ? (
-              <div className="px-2.5 py-1 rounded-[6px] bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">
-                ⚡ Ready ~{restaurant.takeaway_prep_min || 15}m
-              </div>
-            ) : (
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={handleCallWaiter}
-                disabled={callingWaiter || waiterCalled}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
-                  waiterCalled
-                    ? "bg-success text-white border-transparent"
-                    : "border-line text-ink hover:bg-bg"
-                }`}
+                onClick={() => setIsPushSheetOpen(true)}
+                aria-label="Order and offer alerts"
+                title="Alerts"
+                className="w-8 h-8 rounded-[6px] border border-line bg-bg flex items-center justify-center text-ink hover:border-primary/50 hover:text-primary transition-colors cursor-pointer shrink-0"
               >
-                {callingWaiter ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : waiterCalled ? (
-                  <>
-                    <Check className="w-3.5 h-3.5" />
-                    Waiter Alerted
-                  </>
-                ) : (
-                  <>
-                    <BellRing className="w-3.5 h-3.5 text-muted" />
-                    Call Waiter
-                  </>
-                )}
+                <Bell className="w-4 h-4" />
               </button>
-            )}
+
+              {orderType === "takeaway" || !table ? (
+                <div className="px-2.5 py-1 rounded-[6px] bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold">
+                  ⚡ Ready ~{restaurant.takeaway_prep_min || 15}m
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleCallWaiter}
+                  disabled={callingWaiter || waiterCalled}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border text-xs font-medium transition-colors ${
+                    waiterCalled
+                      ? "bg-success text-white border-transparent"
+                      : "border-line text-ink hover:bg-bg"
+                  }`}
+                >
+                  {callingWaiter ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : waiterCalled ? (
+                    <>
+                      <Check className="w-3.5 h-3.5" />
+                      Waiter Alerted
+                    </>
+                  ) : (
+                    <>
+                      <BellRing className="w-3.5 h-3.5 text-muted" />
+                      Call Waiter
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Search & Veg Filter */}
@@ -742,12 +756,13 @@ export function CustomerOrderingView({
           setHoneypot={setHoneypot}
         />
 
-        {/* Push Notification Opt-in Modal (Platform USP) - manual trigger only on cold menu browsing */}
+        {/* Push Notification Opt-in Modal (Platform USP) - manual trigger via bell button */}
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
-          customerPhone={customerPhone.trim() || null}
           trigger="manual"
+          isOpen={isPushSheetOpen}
+          onClose={() => setIsPushSheetOpen(false)}
         />
       </div>
     </div>

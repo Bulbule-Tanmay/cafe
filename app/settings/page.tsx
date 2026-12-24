@@ -18,7 +18,10 @@ import {
   PlusSquare,
   Check,
 } from "lucide-react";
-import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
+import {
+  getSubscribedCafesAction,
+  unsubscribePushAction,
+} from "@/features/marketing/actions";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -35,7 +38,11 @@ export default function DinerSettingsPage() {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [clearingCache, setClearingCache] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
-  const [isOptInOpen, setIsOptInOpen] = useState(false);
+  const [deviceEndpoint, setDeviceEndpoint] = useState<string | null>(null);
+  const [subscribedCafes, setSubscribedCafes] = useState<
+    Array<{ slug: string; name: string; marketingConsent: boolean }>
+  >([]);
+  const [unsubscribingSlug, setUnsubscribingSlug] = useState<string | null>(null);
   const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -73,10 +80,19 @@ export default function DinerSettingsPage() {
 
     window.addEventListener("appinstalled", handleAppInstalled);
 
-    // 3. Service Worker status
+    // 3. Service Worker status & subscribed cafés for this device
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistration().then((reg) => {
+      navigator.serviceWorker.getRegistration().then(async (reg) => {
         setServiceWorkerActive(Boolean(reg?.active));
+        const existingSub = reg ? await reg.pushManager.getSubscription() : null;
+        const ep = existingSub?.toJSON().endpoint;
+        if (ep) {
+          setDeviceEndpoint(ep);
+          const res = await getSubscribedCafesAction(ep);
+          if (res.success && res.data) {
+            setSubscribedCafes(res.data.cafes);
+          }
+        }
       });
     }
 
@@ -95,8 +111,17 @@ export default function DinerSettingsPage() {
         setCanInstallPwa(false);
       }
       deferredPromptRef.current = null;
-    } else {
-      setIsOptInOpen(true);
+    }
+  };
+
+  const handleUnsubscribeCafe = async (cafeSlug: string) => {
+    if (!deviceEndpoint) return;
+    setUnsubscribingSlug(cafeSlug);
+    // Never call browser subscription.unsubscribe() — keeps other cafés active
+    const res = await unsubscribePushAction(cafeSlug, deviceEndpoint);
+    setUnsubscribingSlug(null);
+    if (res.success) {
+      setSubscribedCafes((prev) => prev.filter((c) => c.slug !== cafeSlug));
     }
   };
 
@@ -180,8 +205,8 @@ export default function DinerSettingsPage() {
 
             <p className="text-xs text-[#3b4836] leading-relaxed">
               {isStandalone
-                ? "Cryemic is installed on your device as a Progressive Web App. You have full offline access and fast home-screen launching."
-                : "Cryemic is currently running inside your web browser. Install it to your home screen for full offline support and instant table ordering."}
+                ? "Cryemic is installed on your device as a Progressive Web App for fast home-screen launching."
+                : "Cryemic is currently running inside your web browser. Install it to your home screen for faster launching (required for push alerts on iPhone)."}
             </p>
 
             {!isStandalone && (
@@ -247,22 +272,37 @@ export default function DinerSettingsPage() {
             </div>
 
             <p className="text-xs text-[#3b4836] leading-relaxed">
-              {notificationPermission === "granted"
-                ? "You will receive real-time chimes when your food is ready at the counter, plus secret cafe treats and VIP regular discounts."
-                : notificationPermission === "denied"
+              {notificationPermission === "denied"
                 ? "Notifications are blocked in your browser site settings. Tap the lock icon in your address bar and set Notifications to Allow."
-                : "Enable push notifications to know the exact second your coffee or meal is served, without staying glued to your screen."}
+                : subscribedCafes.length > 0
+                ? "Manage alerts for cafés you opted in to on this device. Turning off one café keeps the others active."
+                : "You have not enabled alerts for any café on this device yet. Open a café's menu or place an order to turn on order-ready pings."}
             </p>
 
-            {notificationPermission !== "granted" && (
-              <button
-                type="button"
-                onClick={() => setIsOptInOpen(true)}
-                className="w-full py-2.5 px-4 bg-[#167a00] hover:bg-[#9E3420] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
-              >
-                <Bell className="w-4 h-4" />
-                <span>Enable Order &amp; Treat Alerts</span>
-              </button>
+            {subscribedCafes.length > 0 && (
+              <div className="divide-y divide-[#d7e3d0] rounded-xl border border-[#d7e3d0] overflow-hidden">
+                {subscribedCafes.map((cafe) => (
+                  <div
+                    key={cafe.slug}
+                    className="p-3 bg-[#eef7e7]/50 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0f1a0c] truncate">{cafe.name}</p>
+                      <p className="text-[11px] text-[#3b4836]">
+                        {cafe.marketingConsent ? "Order alerts & offers" : "Order alerts only"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnsubscribeCafe(cafe.slug)}
+                      disabled={unsubscribingSlug === cafe.slug}
+                      className="px-2.5 py-1 rounded-lg border border-rose-200 bg-white text-[11px] font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer shrink-0 disabled:opacity-50"
+                    >
+                      {unsubscribingSlug === cafe.slug ? "Turning off..." : "Unsubscribe"}
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
@@ -274,7 +314,7 @@ export default function DinerSettingsPage() {
                 <h2 className="text-sm font-bold text-[#0f1a0c]">Offline Cache &amp; Service Worker</h2>
               </div>
               <span className="text-[10px] font-mono text-[#3b4836] bg-[#eef7e7] px-2 py-0.5 rounded border border-[#d7e3d0]">
-                {serviceWorkerActive ? "active · cryemic-static-v2" : "cryemic-static-v2"}
+                {serviceWorkerActive ? "active · cryemic-static-v3" : "cryemic-static-v3"}
               </span>
             </div>
 
@@ -319,7 +359,7 @@ export default function DinerSettingsPage() {
               <h2 className="text-sm font-bold text-[#0f1a0c]">Diner Privacy Guarantee</h2>
             </div>
             <p className="text-xs text-[#3b4836] leading-relaxed">
-              Cryemic never tracks your background GPS, never injects 3rd-party ad trackers, and never sends promotional SMS/WhatsApp spam. All push alerts are encrypted via standard W3C Web Push protocols.
+              Cryemic never tracks your background GPS or sends promotional SMS/WhatsApp messages through this app. Push alerts use standard W3C Web Push encryption and are sent only after you tap to allow them.
             </p>
 
             <div className="divide-y divide-[#d7e3d0] pt-1">
@@ -354,15 +394,6 @@ export default function DinerSettingsPage() {
             </div>
           </div>
         </main>
-
-        {/* Modal Opt-In Sheet */}
-        <PushOptInBanner
-          slug="cafe-mocha"
-          restaurantName="Cryemic Diner"
-          trigger="manual"
-          isOpen={isOptInOpen}
-          onClose={() => setIsOptInOpen(false)}
-        />
       </div>
     </div>
   );

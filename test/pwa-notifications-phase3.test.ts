@@ -54,7 +54,7 @@ async function runPhase3Tests() {
   assert(fs.existsSync(swPath), "public/sw.js must exist");
 
   const swSource = fs.readFileSync(swPath, "utf-8");
-  assert(swSource.includes("cryemic-static-v2"), "Service Worker must use versioned cache 'cryemic-static-v2'");
+  assert(swSource.includes("cryemic-static-v3"), "Service Worker must use versioned cache 'cryemic-static-v3'");
   assert(swSource.includes("OFFLINE_URL"), "Service Worker must define OFFLINE_URL");
   assert(swSource.includes("self.skipWaiting()"), "Service Worker install must call self.skipWaiting()");
   assert(swSource.includes("clients.claim()"), "Service Worker activate must claim clients");
@@ -132,7 +132,8 @@ async function runPhase3Tests() {
     "Push alert must specify Order Ready message"
   );
   assert(
-    orderActionsSource.includes("/order/${currentOrder.public_token}"),
+    orderActionsSource.includes("/order/${orderTokenForPush}") ||
+      orderActionsSource.includes("/order/${currentOrder.public_token}"),
     "Order Ready push notification must link to /order/[token], not /bill/[token]"
   );
   const tokenFnStart = orderActionsSource.indexOf("export async function getOrderByPublicTokenAction");
@@ -207,7 +208,7 @@ async function runPhase3Tests() {
   assert(exploreSource.includes("public_cafe_discovery"), "Explore page must query public_cafe_discovery view");
 
   const settingsSource = fs.readFileSync(settingsPagePath, "utf-8");
-  assert(settingsSource.includes("cryemic-static-v2"), "Settings page must display cache version cryemic-static-v2");
+  assert(settingsSource.includes("cryemic-static-v3"), "Settings page must display cache version cryemic-static-v3");
   assert(settingsSource.includes("reg.update()"), "Settings page must allow checking for PWA updates");
   assert(settingsSource.includes("caches.delete"), "Settings page must allow clearing cache");
   console.log("  ✓ /explore and /settings provide complete PWA landing and client management");

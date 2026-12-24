@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Bell,
@@ -16,7 +16,12 @@ import {
   PlusSquare,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { subscribePushAction } from "../actions";
+import {
+  subscribePushAction,
+  unsubscribePushAction,
+  getPushSubscriptionStatusAction,
+  recordPushOptInEventAction,
+} from "../actions";
 import { urlBase64ToUint8Array, isSameApplicationServerKey } from "./push-opt-in-banner";
 
 interface OffersOptInViewProps {
@@ -41,15 +46,6 @@ function subscribeNoop() {
   return () => {};
 }
 
-function getPermissionSnapshot(): NotificationPermission | "unsupported" {
-  if (typeof window === "undefined" || !("Notification" in window)) return "unsupported";
-  return Notification.permission;
-}
-
-function getPermissionServerSnapshot(): NotificationPermission | "unsupported" {
-  return "unsupported";
-}
-
 function getIsIOSSnapshot(): boolean {
   if (typeof window === "undefined") return false;
   const userAgent = window.navigator.userAgent.toLowerCase();
@@ -68,16 +64,11 @@ export function OffersOptInView({
   restaurant,
   activeCoupons,
 }: OffersOptInViewProps) {
-  const [phone, setPhone] = useState("");
   const [isSubscribing, setIsSubscribing] = useState(false);
-  const [manuallySubscribed, setManuallySubscribed] = useState(false);
+  const [isUnsubscribing, setIsUnsubscribing] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [endpoint, setEndpoint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const permission = useSyncExternalStore(
-    subscribeNoop,
-    getPermissionSnapshot,
-    getPermissionServerSnapshot
-  );
 
   const isIOSWeb = useSyncExternalStore(
     subscribeNoop,
@@ -85,11 +76,35 @@ export function OffersOptInView({
     getIsIOSServerSnapshot
   );
 
-  const subscribed = manuallySubscribed || permission === "granted";
+  // Check real saved subscription status for THIS café (never assume from Notification.permission)
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    let cancelled = false;
+    navigator.serviceWorker
+      .getRegistration()
+      .then((reg) => reg?.pushManager.getSubscription() ?? null)
+      .then(async (existingSub) => {
+        if (!existingSub) return;
+        const jsonSub = existingSub.toJSON();
+        if (!jsonSub.endpoint) return;
+        if (!cancelled) setEndpoint(jsonSub.endpoint);
+        const statusRes = await getPushSubscriptionStatusAction(restaurant.slug, jsonSub.endpoint);
+        if (!cancelled && statusRes.success && statusRes.data) {
+          setSubscribed(statusRes.data.subscribed && statusRes.data.marketingConsent);
+        }
+      })
+      .catch(() => {
+        // Ignore non-fatal status check errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [restaurant.slug]);
 
   const handleSubscribe = async () => {
     setIsSubscribing(true);
     setError(null);
+    void recordPushOptInEventAction(restaurant.slug, "button_tapped");
     try {
       if (
         typeof window === "undefined" ||
@@ -102,11 +117,15 @@ export function OffersOptInView({
       const requestedPermission = await Notification.requestPermission();
       if (requestedPermission !== "granted") {
         if (requestedPermission === "denied") {
-          throw new Error("Notification permission was denied in your browser settings.");
+          void recordPushOptInEventAction(restaurant.slug, "denied");
+          throw new Error(
+            "Notifications are blocked in your browser settings. Tap the lock icon next to the URL bar and allow Notifications."
+          );
         }
         setIsSubscribing(false);
         return;
       }
+      void recordPushOptInEventAction(restaurant.slug, "granted");
 
       const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!vapidKey) {
@@ -137,7 +156,6 @@ export function OffersOptInView({
         endpoint: jsonSub.endpoint,
         p256dh: jsonSub.keys.p256dh,
         auth: jsonSub.keys.auth,
-        customer_phone: phone.trim() || null,
         marketing_consent: true,
         user_agent: navigator.userAgent,
       });
@@ -146,13 +164,27 @@ export function OffersOptInView({
         throw new Error(res.error || "Failed to register subscription.");
       }
 
-      localStorage.setItem(`push_vapid_key_${restaurant.slug}`, vapidKey);
-      localStorage.setItem(`push_subscribed_${restaurant.slug}`, "true");
-      setManuallySubscribed(true);
+      setEndpoint(jsonSub.endpoint);
+      setSubscribed(true);
+      void recordPushOptInEventAction(restaurant.slug, "saved");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to enable notifications.");
     } finally {
       setIsSubscribing(false);
+    }
+  };
+
+  const handleUnsubscribe = async () => {
+    if (!endpoint) return;
+    setIsUnsubscribing(true);
+    setError(null);
+    // Never call browser subscription.unsubscribe() — keeps other cafés working
+    const res = await unsubscribePushAction(restaurant.slug, endpoint);
+    setIsUnsubscribing(false);
+    if (res.success) {
+      setSubscribed(false);
+    } else {
+      setError(res.error || "Could not unsubscribe from this café.");
     }
   };
 
@@ -268,7 +300,7 @@ export function OffersOptInView({
             <div className="space-y-1">
               <h3 className="font-bold text-base text-ink">You&apos;re Subscribed! 🎉</h3>
               <p className="text-xs text-muted max-w-xs mx-auto">
-                You will receive special offers directly on your phone lock screen.
+                Your device is saved for offers from {restaurant.name} (sent only between 8 AM and 10 PM IST).
               </p>
             </div>
             <Link href={`/${restaurant.slug}`} className="block pt-2">
@@ -277,6 +309,14 @@ export function OffersOptInView({
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </Link>
+            <button
+              type="button"
+              onClick={handleUnsubscribe}
+              disabled={isUnsubscribing}
+              className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer disabled:opacity-50"
+            >
+              {isUnsubscribing ? "Unsubscribing..." : `Unsubscribe from ${restaurant.name}`}
+            </button>
           </div>
         ) : isIOSWeb ? (
           <div className="space-y-3 p-3.5 rounded-2xl bg-blue-50/50 dark:bg-zinc-800/80 border border-blue-200 dark:border-zinc-700 text-xs">
@@ -304,25 +344,6 @@ export function OffersOptInView({
           </div>
         ) : (
           <div className="space-y-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-ink mb-1">
-                Link Mobile Number (Optional for Birthday &amp; VIP Perks)
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted font-medium">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
-                  placeholder="9876543210"
-                  className="w-full text-xs pl-11 pr-3 py-2.5 rounded-xl border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
-                />
-              </div>
-            </div>
-
             <Button
               type="button"
               onClick={handleSubscribe}

@@ -8,9 +8,15 @@ import { CustomerOrderingView } from "@/features/orders/components/customer-orde
 import { CustomerOrderStatusView } from "@/features/orders/components/customer-order-status-view";
 import { UtensilsCrossed, AlertTriangle } from "lucide-react";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; table: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
   return {
     title: "Table QR Ordering | Cryemic",
+    manifest: `/${slug}/manifest.webmanifest`,
     robots: {
       index: false,
       follow: false,

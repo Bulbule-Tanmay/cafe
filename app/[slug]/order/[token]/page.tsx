@@ -7,9 +7,15 @@ import { CustomerOrderStatusView } from "@/features/orders/components/customer-o
 import { OrderRecord } from "@/features/orders/types";
 import { APP_CONFIG } from "@/lib/config";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; token: string }>;
+}): Promise<Metadata> {
+  const { slug, token } = await params;
   return {
     title: `Order Status & Tracking | ${APP_CONFIG.name}`,
+    manifest: `/${slug}/manifest.webmanifest?order=${encodeURIComponent(token)}`,
     robots: {
       index: false,
       follow: false,
