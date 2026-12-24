@@ -758,7 +758,18 @@ export function CustomerOrderingView({
           setHoneypot={setHoneypot}
         />
 
-        {/* Push Notification Opt-in Modal (Platform USP) - manual trigger via bell button */}
+        {/* Prominent Notification Opt-in Modal - shown first on menu open */}
+        <PushOptInBanner
+          slug={restaurant.slug}
+          restaurantName={restaurant.name}
+          pushCashbackPercent={
+            restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
+          }
+          trigger="immediate"
+          variant="sheet"
+        />
+
+        {/* Manual Push Notification Modal - reopened anytime via bell button */}
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
@@ -766,6 +777,7 @@ export function CustomerOrderingView({
             restaurant.push_cashback_enabled ? Number(restaurant.push_cashback_percent || 0) : 0
           }
           trigger="manual"
+          variant="sheet"
           isOpen={isPushSheetOpen}
           onClose={() => setIsPushSheetOpen(false)}
         />
