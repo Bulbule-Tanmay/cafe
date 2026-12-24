@@ -1,5 +1,6 @@
 import {
   ExtendTrialSchema,
+  ExtendCafeDateSchema,
   ImpersonateSchema,
   CafeFilterSchema,
   AuditLogFilterSchema,
@@ -141,5 +142,54 @@ const validStatuses: PlanStatus[] = [
   "suspended",
 ];
 assert(validStatuses.length === 6, "All 6 plan statuses recognized");
+
+// 1b. Validation: ExtendCafeDateSchema (any date for trial or expiry)
+const validTrialDate = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "trial",
+  new_date: "2027-03-15",
+  reason: "Extended trial for cafe launch",
+});
+assert(validTrialDate.success === true, "Valid trial date extension passes");
+
+const validExpiryDate = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "expiry",
+  new_date: "2027-12-31",
+  reason: "Annual offline renewal confirmed",
+});
+assert(validExpiryDate.success === true, "Valid expiry date extension passes");
+
+const invalidTarget = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "billing",
+  new_date: "2027-03-15",
+  reason: "Valid reason here",
+});
+assert(invalidTarget.success === false, "Invalid target rejected");
+
+const invalidDateFormat = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "trial",
+  new_date: "15-03-2027",
+  reason: "Valid reason here",
+});
+assert(invalidDateFormat.success === false, "Non-YYYY-MM-DD date rejected");
+
+const invalidCalendarDate = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "expiry",
+  new_date: "2027-02-31",
+  reason: "Valid reason here",
+});
+assert(invalidCalendarDate.success === false, "Impossible calendar date rejected");
+
+const shortReasonDate = ExtendCafeDateSchema.safeParse({
+  restaurant_id: "d1eef100-0000-0000-0000-000000000001",
+  target: "expiry",
+  new_date: "2027-03-15",
+  reason: "no",
+});
+assert(shortReasonDate.success === false, "Short reason rejected for date extension");
 
 console.log("✓ All Phase 5 Super-Admin test assertions passed successfully!");

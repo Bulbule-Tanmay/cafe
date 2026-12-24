@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { cookies } from "next/headers";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateBill } from "@/lib/money";
@@ -95,13 +96,14 @@ export async function placeOrderAction(
       };
     }
 
-    const cleanPhone = (customer_phone || "").replace(/\D/g, "");
-    if (cleanPhone.length < 10) {
+    const phoneNorm = normalizeIndianPhone(customer_phone);
+    if (!phoneNorm.isValid || !phoneNorm.normalized) {
       return {
         success: false,
-        error: "A valid 10-digit mobile number is required for takeaway orders.",
+        error: phoneNorm.error || "A valid 10-digit mobile number is required for takeaway orders.",
       };
     }
+    const cleanPhone = phoneNorm.normalized;
 
     // Check if phone is blocked
     const { data: isBlocked } = await supabase
@@ -165,6 +167,10 @@ export async function placeOrderAction(
     }
   }
 
+  // Normalize optional dine-in phone too (takeaway was already validated above)
+  const orderPhoneNorm = customer_phone?.trim() ? normalizeIndianPhone(customer_phone) : null;
+  const normalizedOrderPhone = orderPhoneNorm?.isValid ? orderPhoneNorm.normalized : null;
+
   // 5. Execute atomic order placement via Postgres RPC
   const { data: orderRes, error: rpcError } = await supabase.rpc("place_order", {
     p_restaurant_id: restaurant.id,
@@ -172,7 +178,7 @@ export async function placeOrderAction(
     p_source: "qr",
     p_order_type: order_type,
     p_customer_name: customer_name?.trim() || null,
-    p_customer_phone: customer_phone?.trim() || null,
+    p_customer_phone: normalizedOrderPhone,
     p_note: note?.trim() || null,
     p_items: items.map((i) => ({
       menu_item_id: i.menu_item_id,
@@ -256,6 +262,8 @@ export async function createStaffOrderAction(
       const { table_id, order_type, customer_name, customer_phone, note, items } = parsed.data;
 
       const effectiveOrderType = order_type || (table_id ? "dine_in" : "takeaway");
+      const staffPhoneNorm = customer_phone?.trim() ? normalizeIndianPhone(customer_phone) : null;
+      const normalizedStaffPhone = staffPhoneNorm?.isValid ? staffPhoneNorm.normalized : null;
 
       const { data: orderRes, error: rpcError } = await supabase.rpc("place_order", {
         p_restaurant_id: restaurant.id,
@@ -263,7 +271,7 @@ export async function createStaffOrderAction(
         p_source: "staff",
         p_order_type: effectiveOrderType,
         p_customer_name: customer_name?.trim() || null,
-        p_customer_phone: customer_phone?.trim() || null,
+        p_customer_phone: normalizedStaffPhone,
         p_note: note?.trim() || null,
         p_items: items.map((i) => ({
           menu_item_id: i.menu_item_id,
@@ -372,54 +380,94 @@ export async function updateOrderStatusAction(
         return { success: false, error: error.message };
       }
 
-      // Order Ready Push Notification to Diner
-      if (status === "ready") {
-        try {
-          const admin = createAdminClient();
-          let targetSubscriptions: PushSubscriptionRecord[] = [];
+      // Order Ready Push Notification to Diner (dispatched after response, in parallel)
+      // Also handles orders jumped straight to "served" without passing through "ready".
+      const shouldSendOrderReadyPush =
+        status === "ready" || (status === "served" && currentOrder.status !== "ready");
 
-          if (currentOrder.customer_phone) {
-            const phoneNorm = normalizeIndianPhone(currentOrder.customer_phone);
-            if (phoneNorm.isValid && phoneNorm.normalized) {
-              const { data: customer } = await admin
-                .from("customers")
-                .select("id")
-                .eq("restaurant_id", restaurant.id)
-                .eq("phone", phoneNorm.normalized)
-                .maybeSingle();
+      if (shouldSendOrderReadyPush) {
+        const orderIdForPush = currentOrder.id;
+        const orderNoForPush = currentOrder.order_no;
+        const orderPhoneForPush = currentOrder.customer_phone;
+        const orderTokenForPush = currentOrder.public_token;
+        const restIdForPush = restaurant.id;
+        const restSlugForPush = restaurant.slug;
+        const restNameForPush = restaurant.name;
+        const restLogoForPush = restaurant.logo_url;
 
-              if (customer) {
-                const { data: subs } = await admin
-                  .from("push_subscriptions")
-                  .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
-                  .eq("customer_id", customer.id)
-                  .eq("is_active", true);
+        after(async () => {
+          try {
+            const admin = createAdminClient();
+            const subMap = new Map<string, PushSubscriptionRecord>();
 
-                if (subs && subs.length > 0) {
-                  targetSubscriptions = subs as PushSubscriptionRecord[];
+            // 1. Primary: subscriptions explicitly linked to this order via public_token
+            const { data: orderLinks } = await admin
+              .from("order_push_subscriptions")
+              .select(
+                "subscription_id, push_subscriptions!inner(id, endpoint, p256dh, auth, restaurant_id, customer_id, is_active)"
+              )
+              .eq("order_id", orderIdForPush)
+              .eq("restaurant_id", restIdForPush);
+
+            for (const link of orderLinks || []) {
+              const rawSub = (link as unknown as { push_subscriptions?: PushSubscriptionRecord & { is_active?: boolean } }).push_subscriptions;
+              if (rawSub && rawSub.is_active) {
+                subMap.set(rawSub.id, rawSub);
+              }
+            }
+
+            // 2. Fallback for legacy orders with phone-linked subscriptions
+            if (subMap.size === 0 && orderPhoneForPush) {
+              const phoneNorm = normalizeIndianPhone(orderPhoneForPush);
+              if (phoneNorm.isValid && phoneNorm.normalized) {
+                const { data: customer } = await admin
+                  .from("customers")
+                  .select("id")
+                  .eq("restaurant_id", restIdForPush)
+                  .eq("phone", phoneNorm.normalized)
+                  .maybeSingle();
+
+                if (customer) {
+                  const { data: subs } = await admin
+                    .from("push_subscriptions")
+                    .select("id, endpoint, p256dh, auth, restaurant_id, customer_id")
+                    .eq("restaurant_id", restIdForPush)
+                    .eq("customer_id", customer.id)
+                    .eq("is_active", true);
+
+                  for (const sub of subs || []) {
+                    subMap.set(sub.id, sub as PushSubscriptionRecord);
+                  }
                 }
               }
             }
-          }
 
-          if (targetSubscriptions.length > 0) {
-            const trackingUrl = currentOrder.public_token
-              ? `/${restaurant.slug}/order/${currentOrder.public_token}`
-              : `/${restaurant.slug}`;
+            const targetSubscriptions = Array.from(subMap.values());
+            if (targetSubscriptions.length > 0) {
+              const trackingUrl = orderTokenForPush
+                ? `/${restSlugForPush}/order/${orderTokenForPush}`
+                : `/${restSlugForPush}`;
 
-            for (const sub of targetSubscriptions) {
-              await sendPushToSubscription(sub, {
-                title: "Your order is ready! ☕",
-                body: `Order #${currentOrder.order_no} at ${restaurant.name} is ready for pickup.`,
-                icon: restaurant.logo_url || "/icons/icon-192.png",
-                badge: "/icons/badge-72.png",
-                url: trackingUrl,
-              });
+              await Promise.allSettled(
+                targetSubscriptions.map((sub) =>
+                  sendPushToSubscription(
+                    sub,
+                    {
+                      title: "Your order is ready! ☕",
+                      body: `Order #${orderNoForPush} at ${restNameForPush} is ready for pickup.`,
+                      icon: restLogoForPush || "/icons/icon-192.png",
+                      badge: "/icons/badge-72.png",
+                      url: trackingUrl,
+                    },
+                    { TTL: 3600, urgency: "high" }
+                  )
+                )
+              );
             }
+          } catch (pushErr) {
+            console.warn("Failed to dispatch order ready push notification:", pushErr);
           }
-        } catch (pushErr) {
-          console.warn("Failed to dispatch order ready push notification:", pushErr);
-        }
+        });
       }
 
       // Audit log cancellation
@@ -807,10 +855,16 @@ export async function blockCustomerPhoneAction(
         return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
       }
 
+      const phoneNorm = normalizeIndianPhone(parsed.data.phone);
+      if (!phoneNorm.isValid || !phoneNorm.normalized) {
+        return { success: false, error: phoneNorm.error || "Invalid phone number." };
+      }
+      const normPhone = phoneNorm.normalized;
+
       const { error } = await supabase.from("blocked_customers").upsert(
         {
           restaurant_id: restaurant.id,
-          phone: parsed.data.phone,
+          phone: normPhone,
           reason: parsed.data.reason || "Repeated no-show / order abuse",
           blocked_by: user.id,
           blocked_at: new Date().toISOString(),
@@ -827,8 +881,8 @@ export async function blockCustomerPhoneAction(
         userId: user.id,
         action: "customer.blocked",
         entity: "blocked_customers",
-        entityId: parsed.data.phone,
-        meta: { phone: parsed.data.phone, reason: parsed.data.reason },
+        entityId: normPhone,
+        meta: { phone: normPhone, reason: parsed.data.reason },
       });
 
       return { success: true };
@@ -848,7 +902,8 @@ export async function unblockCustomerPhoneAction(
     restaurantSlug,
     ["owner", "manager"],
     async ({ restaurant, user, supabase }) => {
-      const cleanPhone = phone.replace(/\D/g, "");
+      const phoneNorm = normalizeIndianPhone(phone);
+      const cleanPhone = phoneNorm.isValid && phoneNorm.normalized ? phoneNorm.normalized : phone.replace(/\D/g, "");
       const { error } = await supabase
         .from("blocked_customers")
         .delete()
@@ -925,12 +980,18 @@ export async function sendDinerOtpAction(
     return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
   }
 
+  const phoneNorm = normalizeIndianPhone(parsed.data.phone);
+  if (!phoneNorm.isValid || !phoneNorm.normalized) {
+    return { success: false, error: phoneNorm.error || "Invalid phone number." };
+  }
+  const normPhone = phoneNorm.normalized;
+
   const supabase = createAdminClient();
   const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
   const { error } = await supabase.from("diner_otps").insert({
-    phone: parsed.data.phone,
+    phone: normPhone,
     code: otpCode,
     expires_at: expiresAt,
   });
@@ -957,13 +1018,19 @@ export async function verifyDinerOtpAction(
     return { success: false, error: parsed.error.issues[0]?.message || "Validation failed" };
   }
 
+  const phoneNorm = normalizeIndianPhone(parsed.data.phone);
+  if (!phoneNorm.isValid || !phoneNorm.normalized) {
+    return { success: false, error: phoneNorm.error || "Invalid phone number." };
+  }
+  const normPhone = phoneNorm.normalized;
+
   const supabase = createAdminClient();
   const now = new Date().toISOString();
 
   const { data: record, error } = await supabase
     .from("diner_otps")
     .select("id, code, expires_at")
-    .eq("phone", parsed.data.phone)
+    .eq("phone", normPhone)
     .gte("expires_at", now)
     .order("created_at", { ascending: false })
     .limit(1)

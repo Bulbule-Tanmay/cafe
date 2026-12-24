@@ -22,7 +22,7 @@ import {
   uploadCampaignBannerAction,
   sendTestNotificationAction,
 } from "../actions";
-import type { CampaignInput } from "../validations";
+import { normalizeAndValidateDeepLink, type CampaignInput } from "../validations";
 
 interface CampaignDialogProps {
   slug: string;
@@ -172,12 +172,30 @@ function getQuietHoursServerSnapshot() {
     setError(null);
     setTestSentMessage(null);
     try {
+      let currentEndpoint: string | undefined;
+      if (typeof window !== "undefined" && "serviceWorker" in navigator && "Notification" in window) {
+        if (Notification.permission === "granted") {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = reg ? await reg.pushManager.getSubscription() : null;
+          if (sub?.endpoint) {
+            currentEndpoint = sub.endpoint;
+          }
+        }
+      }
+
+      if (!currentEndpoint) {
+        setError("Enable notifications on this device first so the test goes only to your phone/browser.");
+        setIsSendingTest(false);
+        return;
+      }
+
       const res = await sendTestNotificationAction(
         slug,
         title.trim(),
         message.trim(),
         imageUrl || null,
-        deepLink || null
+        deepLink || null,
+        currentEndpoint
       );
       if (res.success) {
         setTestSentMessage("Test notification sent! Check your notification tray.");
@@ -201,6 +219,12 @@ function getQuietHoursServerSnapshot() {
 
     if (scheduleMode === "scheduled" && !scheduledAt) {
       setError("Please select a valid scheduled date and time.");
+      return;
+    }
+
+    const linkCheck = normalizeAndValidateDeepLink(deepLink);
+    if (!linkCheck.valid) {
+      setError(linkCheck.error || "Only links on our own domain are allowed.");
       return;
     }
 
@@ -468,7 +492,7 @@ function getQuietHoursServerSnapshot() {
                         type="text"
                         value={deepLink}
                         onChange={(e) => setDeepLink(e.target.value)}
-                        placeholder={`/${slug}`}
+                        placeholder={`/${slug} or https://cryemic.in/${slug}`}
                         className="w-full text-xs px-3 py-2 rounded-lg border border-line bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-primary/40"
                       />
                     </div>

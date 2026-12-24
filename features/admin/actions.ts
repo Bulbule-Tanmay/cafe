@@ -15,12 +15,14 @@ import {
   RecordSubscriptionSchema,
   ToggleSuspendSchema,
   ExtendTrialSchema,
+  ExtendCafeDateSchema,
   ImpersonateSchema,
   type CreateRestaurantInput,
   type UpdateRestaurantInput,
   type RecordSubscriptionInput,
   type ToggleSuspendInput,
   type ExtendTrialInput,
+  type ExtendCafeDateInput,
   type ImpersonateInput,
 } from "./validations";
 
@@ -204,6 +206,89 @@ export async function extendTrialAction(
     revalidatePath("/admin");
 
     return { success: true, data: { newTrialEndsAt } };
+  });
+}
+
+/**
+ * Sets or extends trial_ends_at or active_until (plan expiry) to any specific date
+ * for any cafe, with a mandatory audit reason.
+ */
+export async function extendCafeDateAction(
+  rawInput: ExtendCafeDateInput
+): Promise<ActionResult<{ target: "trial" | "expiry"; newDate: string; planStatus: string }>> {
+  return withSuperAdminAuth(async ({ user, supabase }) => {
+    const parseResult = ExtendCafeDateSchema.safeParse(rawInput);
+    if (!parseResult.success) {
+      return { success: false, error: parseResult.error.issues[0]?.message || "Validation failed" };
+    }
+
+    const { restaurant_id, target, new_date, reason } = parseResult.data;
+
+    const { data: restaurant, error: fetchErr } = await supabase
+      .from("restaurants")
+      .select("trial_ends_at, active_until, plan_status")
+      .eq("id", restaurant_id)
+      .single();
+
+    if (fetchErr || !restaurant) {
+      return { success: false, error: "Restaurant not found." };
+    }
+
+    const newIso = new Date(`${new_date}T23:59:59.999Z`).toISOString();
+    const isFuture = new Date(newIso).getTime() > Date.now();
+    const previousDate = target === "trial" ? restaurant.trial_ends_at : restaurant.active_until;
+
+    const updateData: {
+      trial_ends_at?: string;
+      active_until?: string;
+      plan_status?: "active" | "trialing" | "expired";
+    } =
+      target === "trial"
+        ? {
+            trial_ends_at: newIso,
+            ...(restaurant.plan_status !== "active"
+              ? { plan_status: isFuture ? "trialing" : "expired" }
+              : {}),
+          }
+        : {
+            active_until: newIso,
+            plan_status: isFuture ? "active" : "expired",
+          };
+
+    const { error: updateErr } = await supabase
+      .from("restaurants")
+      .update(updateData)
+      .eq("id", restaurant_id);
+
+    if (updateErr) {
+      return { success: false, error: updateErr.message };
+    }
+
+    const nextStatus = updateData.plan_status ?? restaurant.plan_status;
+
+    await supabase.from("audit_log").insert({
+      restaurant_id,
+      user_id: user.id,
+      action: target === "trial" ? "trial_date_updated" : "expiry_date_updated",
+      entity: "restaurants",
+      entity_id: restaurant_id,
+      meta: {
+        target,
+        reason,
+        previous_date: previousDate,
+        new_date: newIso,
+        previous_status: restaurant.plan_status,
+        new_status: nextStatus,
+      },
+    });
+
+    revalidatePath(`/admin/restaurants/${restaurant_id}`);
+    revalidatePath("/admin/restaurants");
+    revalidatePath("/admin/trials");
+    revalidatePath("/admin/subscriptions");
+    revalidatePath("/admin");
+
+    return { success: true, data: { target, newDate: newIso, planStatus: nextStatus } };
   });
 }
 

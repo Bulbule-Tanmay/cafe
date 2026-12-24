@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import {
   Coffee,
@@ -15,9 +15,7 @@ import {
   Compass,
   UtensilsCrossed,
   Bell,
-  Download,
 } from "lucide-react";
-import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import type { CafeDiscoveryItem } from "./page";
 
 interface ExploreClientProps {
@@ -27,20 +25,8 @@ interface ExploreClientProps {
 export function ExploreClient({ initialCafes }: ExploreClientProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [isStandalone, setIsStandalone] = useState(false);
-  const [isOptInOpen, setIsOptInOpen] = useState(false);
   const [selectedCity] = useState("Bengaluru");
   const [selectedArea] = useState("Indiranagar");
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const standaloneCheck =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    Promise.resolve().then(() => {
-      setIsStandalone(Boolean(standaloneCheck));
-    });
-  }, []);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -127,44 +113,15 @@ export function ExploreClient({ initialCafes }: ExploreClientProps) {
                 <QrCode className="w-3.5 h-3.5" />
                 <span>Try Demo Table (Cafe Mocha)</span>
               </Link>
-              {!isStandalone && (
-                <button
-                  type="button"
-                  onClick={() => setIsOptInOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-semibold hover:bg-white/20 transition cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5 text-[#E0A526]" />
-                  <span>Install App</span>
-                </button>
-              )}
+              <Link
+                href="/settings"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-semibold hover:bg-white/20 transition cursor-pointer"
+              >
+                <Bell className="w-3.5 h-3.5 text-[#E0A526]" />
+                <span>Manage Alerts</span>
+              </Link>
             </div>
           </div>
-
-          {/* Quick Install Banner (Only if running in browser) */}
-          {!isStandalone && (
-            <div className="bg-white border border-[#d7e3d0] rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-2xs">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#eef7e7] border border-[#d7e3d0] flex items-center justify-center text-[#167a00] shrink-0">
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-[#0f1a0c] leading-tight">
-                    Get Instant Kitchen Chimes
-                  </p>
-                  <p className="text-[11px] text-[#3b4836]">
-                    Install Cryemic &amp; enable lock-screen alerts for secret treats.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOptInOpen(true)}
-                className="px-3 py-1.5 rounded-lg bg-[#167a00] text-white text-xs font-bold shrink-0 hover:bg-[#9E3420] transition cursor-pointer shadow-xs"
-              >
-                Enable
-              </button>
-            </div>
-          )}
 
           {/* Search Bar */}
           <div className="relative">
@@ -339,15 +296,6 @@ export function ExploreClient({ initialCafes }: ExploreClientProps) {
             <span>Settings</span>
           </Link>
         </nav>
-
-        {/* Modal Opt-In Banner Triggered Manually */}
-        <PushOptInBanner
-          slug="cafe-mocha"
-          restaurantName="Cryemic Diner"
-          trigger="manual"
-          isOpen={isOptInOpen}
-          onClose={() => setIsOptInOpen(false)}
-        />
       </div>
     </div>
   );

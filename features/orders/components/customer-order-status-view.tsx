@@ -15,6 +15,7 @@ import { OrderRecord, OrderStatus } from "../types";
 import {
   Clock,
   ChefHat,
+  Bell,
   BellRing,
   CheckCircle2,
   XCircle,
@@ -62,6 +63,8 @@ export function CustomerOrderStatusView({
   const [linkingPhone, setLinkingPhone] = useState(false);
   const [phoneLinked, setPhoneLinked] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [pushSheetOpen, setPushSheetOpen] = useState(false);
 
   // Takeaway cancellation window state
   const [remainingSecs, setRemainingSecs] = useState<number>(() => {
@@ -283,6 +286,7 @@ export function CustomerOrderStatusView({
 
   const currentStep = getStepIndex(order.status);
   const isCancelled = order.status === "cancelled";
+  const isOrderActive = order.status !== "completed" && order.status !== "cancelled";
   const isTakeaway = order.order_type === "takeaway";
 
   const steps = isTakeaway
@@ -359,6 +363,18 @@ export function CustomerOrderStatusView({
             {order.customer_name && ` • ${order.customer_name}`}
           </p>
         </div>
+
+        {/* Main opt-in moment right after order is placed */}
+        {isOrderActive && (
+          <PushOptInBanner
+            slug={restaurant.slug}
+            restaurantName={restaurant.name}
+            orderToken={order.public_token || null}
+            trigger="post_order"
+            variant="inline_card"
+            onSubscribedChange={setPushSubscribed}
+          />
+        )}
 
         {/* Takeaway 4-Digit Pickup Code Banner */}
         {isTakeaway && !isCancelled && (
@@ -753,14 +769,38 @@ export function CustomerOrderStatusView({
           </div>
         ) : null}
 
-        {/* Push Opt-in Soft Prompt */}
+        {/* Controlled sheet opened by the sticky bar */}
         <PushOptInBanner
           slug={restaurant.slug}
           restaurantName={restaurant.name}
-          customerPhone={order.customer_phone || (phoneLinked ? `91${phoneInput}` : null)}
-          trigger="post_order"
+          orderToken={order.public_token || null}
+          trigger="manual"
+          isOpen={pushSheetOpen}
+          onClose={() => setPushSheetOpen(false)}
+          onSubscribedChange={setPushSubscribed}
         />
       </main>
+
+      {/* Slim sticky bar while order is active and notifications are not yet enabled */}
+      {isOrderActive && !pushSubscribed && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-[#0f1a0c] text-white border-t border-white/10 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-lg">
+          <div className="max-w-md mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 min-w-0">
+              <Bell className="w-4 h-4 text-[#E0A526] shrink-0" />
+              <span className="text-xs font-semibold truncate">
+                Get a ping when your order is ready
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPushSheetOpen(true)}
+              className="px-3.5 py-1.5 rounded-lg bg-[#167a00] hover:bg-[#0f5c00] text-white text-xs font-bold shrink-0 cursor-pointer transition"
+            >
+              Notify me
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

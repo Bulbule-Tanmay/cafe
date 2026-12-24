@@ -21,6 +21,7 @@ export async function generateMetadata({
     description: restaurant
       ? `Order online takeaway and pickup from ${restaurant.name}. Pay at counter with instant 4-digit pickup code.`
       : undefined,
+    manifest: `/${slug}/manifest.webmanifest`,
   };
 }
 

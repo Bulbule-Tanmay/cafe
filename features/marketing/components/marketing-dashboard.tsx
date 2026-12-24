@@ -29,7 +29,7 @@ import {
   toggleCouponAction,
   deleteCouponAction,
   sendTestNotificationAction,
-  subscribePushAction,
+  registerStaffTestDeviceAction,
   retryCampaignAction,
 } from "../actions";
 import { urlBase64ToUint8Array, isSameApplicationServerKey } from "./push-opt-in-banner";
@@ -138,12 +138,10 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
         throw new Error("Browser returned an incomplete push subscription.");
       }
 
-      const res = await subscribePushAction(slug, {
+      const res = await registerStaffTestDeviceAction(slug, {
         endpoint: jsonSub.endpoint,
         p256dh: jsonSub.keys.p256dh,
         auth: jsonSub.keys.auth,
-        customer_phone: null,
-        marketing_consent: true,
         user_agent: navigator.userAgent,
       });
 
@@ -194,6 +192,11 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
             // fallback
           }
         }
+      }
+
+      if (!currentEndpoint) {
+        setTestResult("Error: Click 'Enable on this device' first so the test goes only to your device.");
+        return;
       }
 
       const res = await sendTestNotificationAction(
@@ -325,19 +328,21 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
               <Users className="w-3.5 h-3.5 text-primary" />
             </div>
             <p className="text-xl font-bold text-ink">{analytics.activeSubscribers}</p>
-            <p className="text-[10px] text-muted">Active push channels</p>
+            <p className="text-[10px] text-muted">
+              {analytics.offerSubscribers} opted in for offers
+            </p>
           </CardContent>
         </Card>
 
         <Card className="border-line shadow-xs">
           <CardContent className="p-3.5 space-y-1">
             <div className="flex items-center justify-between text-muted text-[11px]">
-              <span>Delivered</span>
+              <span>Accepted</span>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
             </div>
             <p className="text-xl font-bold text-ink">{analytics.totalDelivered}</p>
             <p className="text-[10px] text-emerald-600 font-medium">
-              {analytics.deliveryRatePercent}% delivery rate
+              {analytics.deliveryRatePercent}% accepted by push service
             </p>
           </CardContent>
         </Card>
@@ -387,6 +392,30 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
         </Card>
       </div>
 
+      {/* Push Opt-In Funnel Strip */}
+      <Card className="border-line shadow-xs">
+        <CardContent className="p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <Bell className="w-4 h-4 text-primary shrink-0" />
+            <div>
+              <span className="font-bold text-ink">Push Opt-In Rate: </span>
+              <span className="font-bold text-primary">
+                {analytics.optInFunnel.optInRatePercent}%
+              </span>
+              <span className="text-[11px] text-muted ml-1.5">
+                ({analytics.optInFunnel.saved} saved / {analytics.optInFunnel.cardShown} shown)
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted">
+            <span>Tapped: <strong className="text-ink">{analytics.optInFunnel.buttonTapped}</strong></span>
+            <span>Granted: <strong className="text-emerald-700">{analytics.optInFunnel.granted}</strong></span>
+            <span>Denied: <strong className="text-rose-700">{analytics.optInFunnel.denied}</strong></span>
+            <span>Saved: <strong className="text-primary">{analytics.optInFunnel.saved}</strong></span>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Main Tabs Navigation */}
       <div className="flex items-center gap-2 border-b border-line pb-2">
         <button
@@ -422,7 +451,7 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
           <CardHeader className="pb-3">
             <CardTitle className="text-base">Broadcast Campaigns</CardTitle>
             <CardDescription className="text-xs">
-              Push notifications delivered directly to diner device home-screens and lock-screens.
+              Push notifications submitted to browser push services (counted when accepted, not guaranteed device receipt).
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
@@ -450,7 +479,7 @@ export function MarketingDashboard({ slug, data }: MarketingDashboardProps) {
                       <th className="px-4 py-2.5">Audience</th>
                       <th className="px-4 py-2.5">Status</th>
                       <th className="px-4 py-2.5">Sent</th>
-                      <th className="px-4 py-2.5">Delivered</th>
+                      <th className="px-4 py-2.5">Accepted by push service</th>
                       <th className="px-4 py-2.5">Clicks</th>
                       <th className="px-4 py-2.5">Orders</th>
                       <th className="px-4 py-2.5">Revenue</th>

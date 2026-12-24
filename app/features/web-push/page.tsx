@@ -50,7 +50,7 @@ const WEB_PUSH_FAQS = [
   {
     question: "What are Quiet Hours and how do they protect my café?",
     answer:
-      "Under Indian hospitality norms, sending late-night marketing creates customer resentment. Cryemic enforces an automated blackout window between 10:00 PM and 8:00 AM IST. Any alert scheduled during this window automatically delays until 8:00 AM.",
+      "Cryemic enforces quiet hours between 10:00 PM and 8:00 AM IST for marketing broadcasts, holding scheduled offers until 8:00 AM IST. Order-ready alerts are exempt and send immediately when food is ready.",
   },
 ];
 
@@ -135,7 +135,7 @@ export default function WebPushFeaturePage() {
           </h2>
           <div className="p-5 rounded-2xl bg-white border border-[#d7e3d0] space-y-2">
             <p className="text-xs font-semibold text-[#0f1a0c] leading-relaxed">
-              <strong>Direct Answer:</strong> Web Push messages are transmitted directly from the café&apos;s cloud server to the diner&apos;s mobile operating system over W3C push standards, completely bypassing cellular SMS carriers and Meta&apos;s WhatsApp Business API billing gateway.
+              <strong>Direct Answer:</strong> Web Push messages are sent from Cryemic&apos;s server to the browser&apos;s push service (Google, Mozilla, Microsoft, or Apple) using W3C standards, with zero per-message WhatsApp fees. Diners opt in with a tap; on iPhone, Apple requires adding the café to the Home Screen first. Marketing offers go only to diners who explicitly tick offer consent, and dashboards report counts as accepted by the push service.
             </p>
             <p className="text-xs text-[#3b4836] leading-relaxed">
               In India, broadcasting a marketing update to a modest list of 4,000 customers once a week on WhatsApp costs ₹12,000 to ₹14,400 every month. On Cryemic, that same broadcast costs ₹0, as unlimited notifications are included in the flat ₹499/month platform subscription.

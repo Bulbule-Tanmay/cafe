@@ -146,4 +146,31 @@ assert(
 );
 console.log("✓ Test Push argument ordering verified!");
 
+// 9. Verify per-tenant push subscription uniqueness (migration + upsert)
+const marketingActionsSource = fs.readFileSync(
+  path.join(process.cwd(), "features", "marketing", "actions.ts"),
+  "utf-8"
+);
+assert(
+  marketingActionsSource.includes('onConflict: "restaurant_id,endpoint"'),
+  'subscribePushAction must upsert with onConflict: "restaurant_id,endpoint"'
+);
+assert(
+  marketingActionsSource.includes("parseISTScheduledAt("),
+  "createCampaignAction must use parseISTScheduledAt for scheduled_at"
+);
+const migration23Path = path.join(
+  process.cwd(),
+  "supabase",
+  "migrations",
+  "00023_push_subscriptions_tenant_unique.sql"
+);
+assert(fs.existsSync(migration23Path), "00023_push_subscriptions_tenant_unique.sql must exist");
+const migration23Content = fs.readFileSync(migration23Path, "utf-8");
+assert(
+  migration23Content.includes("unique (restaurant_id, endpoint)"),
+  "Migration 00023 must add unique (restaurant_id, endpoint) constraint"
+);
+console.log("✓ Per-tenant push subscription uniqueness verified!");
+
 console.log("🎉 All Phase 1 Push Notification USP unit tests passed successfully!");
