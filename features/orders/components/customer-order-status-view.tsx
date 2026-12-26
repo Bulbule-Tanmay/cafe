@@ -10,6 +10,9 @@ import {
   getLiveCustomerOrderStatusAction,
   cancelTakeawayOrderAction,
 } from "../actions";
+import { addItemsByCustomerAction } from "../add-items-actions";
+import { AddItemsDialog } from "./add-items-dialog";
+import { isNewAddon } from "../utils/addons";
 import { PushOptInBanner } from "@/features/marketing/components/push-opt-in-banner";
 import { OrderRecord, OrderStatus } from "../types";
 import {
@@ -68,6 +71,8 @@ export function CustomerOrderStatusView({
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [pushSubscribed, setPushSubscribed] = useState(false);
   const [pushSheetOpen, setPushSheetOpen] = useState(false);
+
+  const [showAddItems, setShowAddItems] = useState(false);
 
   // Takeaway cancellation window state
   const [remainingSecs, setRemainingSecs] = useState<number>(() => {
@@ -210,7 +215,9 @@ export function CustomerOrderStatusView({
               prev.discount_total !== incoming.discount_total ||
               prev.accepted_at !== incoming.accepted_at ||
               prev.completed_at !== incoming.completed_at ||
-              prev.note !== incoming.note
+              prev.note !== incoming.note ||
+              JSON.stringify(prev.items?.map((i) => [i.id, i.qty])) !==
+                JSON.stringify(incoming.items?.map((i) => [i.id, i.qty]))
             ) {
               return {
                 ...prev,
@@ -306,6 +313,8 @@ export function CustomerOrderStatusView({
   const isCancelled = order.status === "cancelled";
   const isOrderActive = order.status !== "completed" && order.status !== "cancelled";
   const isTakeaway = order.order_type === "takeaway";
+  const canAddItems =
+    !isTakeaway && isOrderActive && order.payment_status !== "paid" && Boolean(order.public_token);
 
   const steps = isTakeaway
     ? [
@@ -630,6 +639,9 @@ export function CustomerOrderStatusView({
                     <span className="text-xs font-bold text-[#0f1a0c]">
                       {item.name_snapshot}
                     </span>
+                    {isNewAddon(order, item.created_at) && (
+                      <span className="px-1 rounded bg-rose-600 text-white text-[9px] font-extrabold">NEW</span>
+                    )}
                   </div>
 
                   {item.modifiers_snapshot && item.modifiers_snapshot.length > 0 && (
@@ -749,6 +761,16 @@ export function CustomerOrderStatusView({
 
         {/* Add More Items Button */}
         <div className="text-center pt-2 space-y-2">
+          {canAddItems ? (
+            <button
+              type="button"
+              onClick={() => setShowAddItems(true)}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#167a00] text-white text-xs font-bold shadow-sm hover:bg-[#0f5c00] active:scale-[0.98] transition"
+            >
+              <UtensilsCrossed className="w-4 h-4" />
+              <span>Add to this order</span>
+            </button>
+          ) : (
           <Link
             href={
               isTakeaway
@@ -760,6 +782,23 @@ export function CustomerOrderStatusView({
             <UtensilsCrossed className="w-4 h-4" />
             <span>Order More Items</span>
           </Link>
+          )}
+
+          {showAddItems && canAddItems && (
+            <AddItemsDialog
+              slug={restaurant.slug}
+              title={`Add to order #${order.order_no}`}
+              onSubmit={(items, requestId) =>
+                addItemsByCustomerAction(restaurant.slug, {
+                  public_token: order.public_token!,
+                  request_id: requestId,
+                  items,
+                })
+              }
+              onAdded={() => void refreshOrderNow()}
+              onClose={() => setShowAddItems(false)}
+            />
+          )}
 
           {isTakeaway && (
             <Link

@@ -8,7 +8,8 @@ import { APP_CONFIG } from "@/lib/config";
 import { SettleBillSchema, type SettleBillInput } from "./validations";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { neutralizeCsvFormula, ROUNDUP_MAX_INR } from "@/lib/wallet";
-import type { WalletLiabilityReport } from "./types";
+import type { ActiveBillableOrder, WalletLiabilityReport } from "./types";
+import { getActiveOrdersForBilling } from "./queries";
 
 /**
  * Settles a dining order, records single or split payments, generates a sequential
@@ -386,4 +387,17 @@ export async function exportWalletLedgerCsvAction(
       };
     }
   );
+}
+
+/**
+ * Fresh list of unpaid orders, so the billing screen picks up items added after it opened.
+ * Role required: owner, manager, cashier
+ */
+export async function getActiveBillsAction(
+  restaurantSlug: string
+): Promise<ActionResult<ActiveBillableOrder[]>> {
+  return withRestaurantAuth(restaurantSlug, ["owner", "manager", "cashier"], async ({ restaurant }) => ({
+    success: true,
+    data: await getActiveOrdersForBilling(restaurant.id),
+  }));
 }

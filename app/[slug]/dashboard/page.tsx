@@ -13,7 +13,7 @@ export default async function DashboardLiveOrdersPage({
   const { slug } = await params;
 
   // 1. Enforce real auth guard & resolve tenant context with user client
-  const { restaurant } = await requireRestaurantAccess(slug, [
+  const { restaurant, membership, isSuperAdmin } = await requireRestaurantAccess(slug, [
     "owner",
     "manager",
     "cashier",
@@ -84,6 +84,7 @@ export default async function DashboardLiveOrdersPage({
           prices_include_gst: restaurant.prices_include_gst,
           accepts_takeaway: restaurant.accepts_takeaway ?? true,
         }}
+        canRemoveItems={isSuperAdmin || membership?.role === "owner" || membership?.role === "manager"}
         initialOrders={liveOrders}
         initialWaiterCalls={pendingWaiterCalls}
       />

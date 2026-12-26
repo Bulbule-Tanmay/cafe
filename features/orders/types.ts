@@ -60,6 +60,7 @@ export interface OrderRecord {
   is_no_show?: boolean;
   no_show_at?: string | null;
   public_token?: string;
+  addon_since?: string | null;
   items?: OrderItemRecord[];
 }
 

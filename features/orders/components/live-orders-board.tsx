@@ -13,6 +13,9 @@ import {
   markOrderNoShowAction,
   blockCustomerPhoneAction,
 } from "../actions";
+import { addItemsByStaffAction, removeOrderItemAction } from "../add-items-actions";
+import { AddItemsDialog } from "./add-items-dialog";
+import { isNewAddon } from "../utils/addons";
 import { OrderRecord, OrderStatus, CallWaiterTicket } from "../types";
 import {
   Bell,
@@ -51,13 +54,20 @@ interface LiveOrdersBoardProps {
   };
   initialOrders: OrderRecord[];
   initialWaiterCalls: CallWaiterTicket[];
+  canRemoveItems?: boolean;
 }
 
 export function LiveOrdersBoard({
   restaurant,
   initialOrders,
   initialWaiterCalls,
+  canRemoveItems = false,
 }: LiveOrdersBoardProps) {
+  const [addingTo, setAddingTo] = useState<OrderRecord | null>(null);
+  // Item ids already on screen, to chime when food is added to an existing order
+  const seenItemsRef = useRef<Map<string, Set<string>>>(
+    new Map(initialOrders.map((o) => [o.id, new Set((o.items || []).map((i) => i.id))]))
+  );
   const [orders, setOrders] = useState<OrderRecord[]>(initialOrders);
   const [waiterCalls, setWaiterCalls] = useState<CallWaiterTicket[]>(initialWaiterCalls);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -160,6 +170,16 @@ export function LiveOrdersBoard({
         if (res.success && res.data) {
           const incomingOrders = res.data.orders;
           const incomingWaiters = res.data.waiterCalls;
+
+          const seen = seenItemsRef.current;
+          const hasAddedItems = incomingOrders.some((o) => {
+            const known = seen.get(o.id);
+            return Boolean(known) && (o.items || []).some((i) => !known!.has(i.id));
+          });
+          seenItemsRef.current = new Map(
+            incomingOrders.map((o) => [o.id, new Set((o.items || []).map((i) => i.id))])
+          );
+          if (hasAddedItems) soundEffects.playNewOrderChime();
 
           setOrders((prev) => {
             if (playSoundOnNew) {
@@ -399,6 +419,25 @@ export function LiveOrdersBoard({
       void syncLatestOrders(false);
     }
   };
+
+  const handleRemoveItem = async (itemId: string, name: string) => {
+    if (!window.confirm(`Remove 1 × ${name} from this order?`)) return;
+    const res = await removeOrderItemAction(restaurant.slug, itemId);
+    if (!res.success) {
+      setErrorMessage(res.error || "Failed to remove item");
+      setTimeout(() => setErrorMessage(null), 5000);
+    }
+    void syncLatestOrders(false);
+  };
+
+  // Add / remove props shared by every order card
+  const editProps = (order: OrderRecord) => ({
+    onAddItems:
+      order.order_type !== "takeaway" && order.payment_status !== "paid"
+        ? () => setAddingTo(order)
+        : undefined,
+    onRemoveItem: canRemoveItems && order.payment_status !== "paid" ? handleRemoveItem : undefined,
+  });
 
   // Filter & sort orders
   const filteredOrders = useMemo(() => {
@@ -706,6 +745,7 @@ export function LiveOrdersBoard({
               pendingOrders.map((order) => (
                 <OrderCard
                   key={order.id}
+                  {...editProps(order)}
                   order={order}
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
@@ -743,6 +783,7 @@ export function LiveOrdersBoard({
               preparingOrders.map((order) => (
                 <OrderCard
                   key={order.id}
+                  {...editProps(order)}
                   order={order}
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
@@ -778,6 +819,7 @@ export function LiveOrdersBoard({
               readyOrders.map((order) => (
                 <OrderCard
                   key={order.id}
+                  {...editProps(order)}
                   order={order}
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
@@ -813,6 +855,7 @@ export function LiveOrdersBoard({
               servedOrders.map((order) => (
                 <OrderCard
                   key={order.id}
+                  {...editProps(order)}
                   order={order}
                   currency={restaurant.currency}
                   formatElapsed={formatElapsed}
@@ -956,11 +999,25 @@ export function LiveOrdersBoard({
           </div>
         </div>
       )}
+
+      {addingTo && (
+        <AddItemsDialog
+          slug={restaurant.slug}
+          title={`Add to ${addingTo.table_label} #${addingTo.order_no}`}
+          onSubmit={(items, requestId) =>
+            addItemsByStaffAction(restaurant.slug, { order_id: addingTo.id, request_id: requestId, items })
+          }
+          onAdded={() => void syncLatestOrders(false)}
+          onClose={() => setAddingTo(null)}
+        />
+      )}
     </div>
   );
 }
 
 interface OrderCardProps {
+  onAddItems?: () => void;
+  onRemoveItem?: (itemId: string, name: string) => void;
   order: OrderRecord;
   currency: string;
   formatElapsed: (time: string) => string;
@@ -989,6 +1046,8 @@ function OrderCard({
   onMarkNoShow,
   onBlockCustomer,
   restaurantSlug,
+  onAddItems,
+  onRemoveItem,
 }: OrderCardProps) {
   const elapsedText = formatElapsed(order.created_at);
   const isTakeaway = order.order_type === "takeaway";
@@ -1076,7 +1135,21 @@ function OrderCard({
                 <span>
                   <strong className="text-[#167a00] mr-1.5">{item.qty}×</strong>
                   {item.name_snapshot}
+                  {isNewAddon(order, item.created_at) && (
+                    <span className="ml-1.5 px-1 rounded bg-rose-600 text-white text-[9px] font-extrabold">NEW</span>
+                  )}
                 </span>
+                {onRemoveItem && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveItem(item.id, item.name_snapshot)}
+                    className="px-1.5 text-slate-400 hover:text-rose-600 font-bold cursor-pointer"
+                    title="Remove one"
+                    aria-label={`Remove one ${item.name_snapshot}`}
+                  >
+                    −
+                  </button>
+                )}
               </div>
 
               {item.modifiers_snapshot && item.modifiers_snapshot.length > 0 && (
@@ -1093,6 +1166,16 @@ function OrderCard({
             </div>
           ))}
         </div>
+
+        {onAddItems && (
+          <button
+            type="button"
+            onClick={onAddItems}
+            className="w-full mb-3 py-1.5 rounded-lg border border-dashed border-[#167a00] text-[#167a00] text-[11px] font-bold hover:bg-[#eef7e7] cursor-pointer"
+          >
+            + Add item
+          </button>
+        )}
 
         {/* Order-level note */}
         {order.note && (
