@@ -614,9 +614,10 @@ export async function getOrderByPublicTokenAction(publicToken: string) {
         round_off,
         grand_total,
         payment_status,
+        addon_since,
         restaurant:restaurants(name, slug),
         table:dining_tables(label),
-        items:order_items(id, name_snapshot, price_snapshot, qty, modifiers_snapshot, item_note, status)
+        items:order_items(id, name_snapshot, price_snapshot, qty, modifiers_snapshot, item_note, status, created_at)
       `)
       .eq("public_token", publicToken)
       .maybeSingle();

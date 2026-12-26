@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { formatINR, calculateBill } from "@/lib/money";
 import { ActiveBillableOrder, PaymentEntry, PrintableReceiptData } from "../types";
-import { settleBillAction, getWalletBalanceAction } from "../actions";
+import { settleBillAction, getWalletBalanceAction, getActiveBillsAction } from "../actions";
+import { addItemsByStaffAction, removeOrderItemAction } from "@/features/orders/add-items-actions";
+import { AddItemsDialog } from "@/features/orders/components/add-items-dialog";
 import { calculateRoundup, ROUNDUP_MAX_INR } from "@/lib/wallet";
 import { normalizeIndianPhone } from "@/lib/phone";
 import { UPIQRModal } from "./upi-qr-modal";
@@ -48,13 +50,16 @@ interface BillingViewProps {
   };
   initialActiveOrders: ActiveBillableOrder[];
   initialSettledBills: ActiveBillableOrder[];
+  canRemoveItems?: boolean;
 }
 
 export function BillingView({
   restaurant,
   initialActiveOrders,
   initialSettledBills,
+  canRemoveItems = false,
 }: BillingViewProps) {
+  const [showAddItems, setShowAddItems] = useState(false);
   const [activeOrders, setActiveOrders] = useState<ActiveBillableOrder[]>(initialActiveOrders);
   const [settledBills, setSettledBills] = useState<ActiveBillableOrder[]>(initialSettledBills);
 
@@ -109,6 +114,29 @@ export function BillingView({
     () => activeOrders.find((o) => o.id === selectedOrderId) || null,
     [activeOrders, selectedOrderId]
   );
+
+  // Keep unpaid orders current, so added items reach the bill without reloading.
+  // Paused while a payment is in progress; the server rejects a stale total anyway.
+  const refreshActiveOrders = useCallback(async () => {
+    const res = await getActiveBillsAction(restaurant.slug);
+    if (res.success && res.data) {
+      const next = res.data;
+      setActiveOrders((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    }
+  }, [restaurant.slug]);
+
+  useEffect(() => {
+    if (isSettling || showUpiModal) return;
+    const timer = setInterval(() => void refreshActiveOrders().catch(() => {}), 5000);
+    return () => clearInterval(timer);
+  }, [isSettling, showUpiModal, refreshActiveOrders]);
+
+  const handleRemoveItem = async (itemId: string, name: string) => {
+    if (!window.confirm(`Remove 1 × ${name} from this order?`)) return;
+    const res = await removeOrderItemAction(restaurant.slug, itemId);
+    setSettleError(res.success ? null : res.error || "Failed to remove item");
+    await refreshActiveOrders();
+  };
 
   // Live bill calculation for current order
   const billBreakdown = useMemo(() => {
@@ -181,7 +209,9 @@ export function BillingView({
         Promise.resolve().then(() => setWalletBalance(0));
       }
     }
-  }, [selectedOrderId, currentOrder, restaurant.slug]);
+    // Only reset inputs when the order, its discount or its phone changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOrderId, currentOrder?.id, currentOrder?.discount_total, currentOrder?.customer_phone, restaurant.slug]);
 
   // Function to manually re-query wallet balance on phone change
   const handleLookupWallet = async (phone: string) => {
@@ -650,7 +680,7 @@ export function BillingView({
                             </p>
                           )}
                         </div>
-                        <span className="font-bold text-[#0f1a0c] tabular-nums">
+                        <span className="font-bold text-[#0f1a0c] tabular-nums flex items-start gap-1.5">
                           {formatINR(
                             (item.price_snapshot +
                               item.modifiers_snapshot.reduce(
@@ -659,11 +689,44 @@ export function BillingView({
                               )) *
                               item.qty
                           )}
+                          {canRemoveItems && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveItem(item.id, item.name_snapshot)}
+                              className="px-1 text-slate-400 hover:text-rose-600"
+                              title="Remove one"
+                              aria-label={`Remove one ${item.name_snapshot}`}
+                            >
+                              −
+                            </button>
+                          )}
                         </span>
                       </div>
                     ))}
                   </div>
+                  {/* Takeaway orders have no table */}
+                  {currentOrder.table_id && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAddItems(true)}
+                      className="w-full py-1.5 rounded-lg border border-dashed border-[#167a00] text-[#167a00] text-[11px] font-bold bg-white hover:bg-[#eef7e7]"
+                    >
+                      + Add item
+                    </button>
+                  )}
                 </div>
+
+                {showAddItems && (
+                  <AddItemsDialog
+                    slug={restaurant.slug}
+                    title={`Add to ${currentOrder.table_label} #${currentOrder.order_no}`}
+                    onSubmit={(items, requestId) =>
+                      addItemsByStaffAction(restaurant.slug, { order_id: currentOrder.id, request_id: requestId, items })
+                    }
+                    onAdded={() => void refreshActiveOrders()}
+                    onClose={() => setShowAddItems(false)}
+                  />
+                )}
 
                 {/* Discounts & Adjustments */}
                 <div className="bg-[#eef7e7] rounded-xl p-3.5 border border-[#d7e3d0] space-y-3">

@@ -86,6 +86,7 @@ export async function getLiveOrders(restaurantId: string): Promise<OrderRecord[]
       cancellation_deadline,
       is_no_show,
       public_token,
+      addon_since,
       dining_tables (
         label
       ),
@@ -172,6 +173,7 @@ export async function getOrderById(orderId: string): Promise<OrderRecord | null>
       cancellation_deadline,
       is_no_show,
       public_token,
+      addon_since,
       dining_tables (
         label
       ),

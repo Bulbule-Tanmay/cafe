@@ -8,7 +8,7 @@ export default async function BillingPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { restaurant } = await requireRestaurantAccess(slug, [
+  const { restaurant, membership, isSuperAdmin } = await requireRestaurantAccess(slug, [
     "owner",
     "manager",
     "cashier",
@@ -40,6 +40,7 @@ export default async function BillingPage({
         roundup_enabled: Boolean(restaurant.roundup_enabled),
         roundup_max_inr: Number(restaurant.roundup_max_inr ?? 9),
       }}
+      canRemoveItems={isSuperAdmin || membership?.role === "owner" || membership?.role === "manager"}
       initialActiveOrders={activeOrders}
       initialSettledBills={settledBills}
     />
